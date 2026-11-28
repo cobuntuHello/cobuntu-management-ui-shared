@@ -7,7 +7,7 @@
  * such as a host answering with the key itself, falls back to en-GB.
  */
 import * as React from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi } from "vitest";
 import { ManagementCopyProvider } from "../i18n";
@@ -61,9 +61,10 @@ describe("money in the reader's locale", () => {
       </ManagementCopyProvider>,
     );
     await userEvent.type(screen.getAllByPlaceholderText("10")[0]!, "15");
-    const split = screen.getAllByTestId("referral-split")[0]!.textContent ?? "";
-    expect(split).toMatch(/4,50\s€/);
-    expect(split).toMatch(/25,50\s€/);
+    // The figures count up to each new value (money changes animate): wait for it.
+    const split = () => screen.getAllByTestId("referral-split")[0]!.textContent ?? "";
+    await waitFor(() => expect(split()).toMatch(/4,50\s€/));
+    await waitFor(() => expect(split()).toMatch(/25,50\s€/));
   });
 
   it("a host with no provider keeps the English format", () => {
