@@ -5,6 +5,7 @@ import { formatMoney } from "../overview/format";
 import { downloadTable, type ExportColumn, type ExportFormat } from "../export/tableExport";
 import { ExportMenu } from "../export/ExportMenu";
 import { EmptyState, LedgerIcon } from "../overview/EmptyState";
+import { ManageSectionHeader } from "../ui/ManageSectionHeader";
 import { LAYERS } from "../ui/layers";
 
 /**
@@ -265,12 +266,17 @@ export function ManageLedger({
          * reader can fix -- you cannot make someone buy -- so a button would
          * only offer a way out of a state that is simply early.
          */
+        /* The header shows even with nothing in it: the tab had no title at
+           all while empty (manage-tabs redesign, 2026-11-28). */
         return (
-            <EmptyState
-                icon={<LedgerIcon />}
-                title={t("ledgerEmptyTitle")}
-                body={t("ledgerEmptyBody")}
-            />
+            <div>
+                <ManageSectionHeader title={t("ledgerTitle")} subtitle={t("ledgerSubtitle")} />
+                <EmptyState
+                    icon={<LedgerIcon />}
+                    title={t("ledgerEmptyTitle")}
+                    body={t("ledgerEmptyBody")}
+                />
+            </div>
         );
     }
 
@@ -361,14 +367,17 @@ export function ManageLedger({
 
     return (
         <div className="space-y-4">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                <h2 className="text-[16px] font-semibold text-zinc-900">{t("ledgerTitle")}</h2>
-                <ExportMenu
-                    label={t("ledgerExportCsv")}
-                    onExport={exportLedger}
-                    className="cursor-pointer text-[12.5px] font-semibold text-zinc-500 hover:text-zinc-800"
-                />
-            </div>
+            <ManageSectionHeader
+                title={t("ledgerTitle")}
+                subtitle={t("ledgerSubtitle")}
+                actions={
+                    <ExportMenu
+                        label={t("ledgerExportCsv")}
+                        onExport={exportLedger}
+                        className="cursor-pointer text-[12.5px] font-semibold text-zinc-500 hover:text-zinc-800"
+                    />
+                }
+            />
 
             {/* Summary band, mirroring the admin ledger's SummaryTile row.
                 Three tiles, not four: no per-row "ready to pay out vs still

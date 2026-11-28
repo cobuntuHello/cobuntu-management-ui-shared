@@ -1,7 +1,8 @@
 import { useState } from "react";
 import type { ArtifactReferralLink, ArtifactReferralCopy } from "./types";
 import { formatMoney } from "../overview/format";
-import { PricingSectionHeading } from "../ui/PricingSectionHeading";
+import { ManageSectionHeader } from "../ui/ManageSectionHeader";
+import { EmptyState, LinkIcon } from "../overview/EmptyState";
 import { useSharedT, type SharedT } from "../i18n";
 
 /**
@@ -73,11 +74,17 @@ export function ManageReferrals({
     const muted = "color-mix(in srgb, var(--text-color, #18181b) 58%, transparent)";
     const line = "color-mix(in srgb, var(--text-color, #18181b) 10%, transparent)";
     const soft = "color-mix(in srgb, var(--text-color, #18181b) 6%, transparent)";
+    /*
+     * The action lives in the header, beside the title, whether or not a link
+     * exists yet -- the same place on every manage tab (ManageSectionHeader).
+     * It used to sit INSIDE the empty card and only move up once there were
+     * links, so the button jumped.
+     */
     const heading = (
-        <PricingSectionHeading
+        <ManageSectionHeader
             title={t("title")}
-            description={t("description", { unit })}
-            action={links.length > 0 && canManage && onInvite ? (
+            subtitle={t("description", { unit })}
+            actions={canManage && onInvite ? (
                 <button type="button" onClick={onInvite} className={`${btn} text-white`} style={{ background: "var(--brand-color, #18181b)" }}>
                     {t("inviteSomeone")}
                 </button>
@@ -89,27 +96,11 @@ export function ManageReferrals({
         return (
             <div data-testid="referrals">
                 {heading}
-                <div className="rounded-2xl border border-dashed px-5 py-6 text-center" style={{ borderColor: "color-mix(in srgb, var(--text-color, #18181b) 25%, transparent)" }}>
-                    <p className="text-[14.5px] font-semibold" style={{ color: ink }}>{t("emptyTitle")}</p>
-                    <p className="mx-auto mt-1 max-w-[46ch] text-[12.5px]" style={{ color: muted }}>
-                        {canManage ? t("emptyBody", { unit }) : t("emptyReadOnly")}
-                    </p>
-                    {canManage && onInvite ? (
-                        <>
-                            <ol className="mx-auto mt-4 mb-4 flex flex-wrap justify-center gap-x-4 gap-y-2 text-[12px]" style={{ color: muted }}>
-                                {[t("stepPick"), t("stepShare"), t("stepLink")].map((step, i) => (
-                                    <li key={step} className="flex items-center gap-1.5">
-                                        <span className="grid h-5 w-5 place-items-center rounded-full text-[11px] font-semibold" style={{ background: soft, color: ink }}>{i + 1}</span>
-                                        {step}
-                                    </li>
-                                ))}
-                            </ol>
-                            <button type="button" onClick={onInvite} className={`${btn} text-white`} style={{ background: "var(--brand-color, #18181b)" }}>
-                                {t("inviteSomeone")}
-                            </button>
-                        </>
-                    ) : null}
-                </div>
+                <EmptyState
+                    icon={<LinkIcon />}
+                    title={t("emptyTitle")}
+                    body={canManage ? t("emptyBody", { unit }) : t("emptyReadOnly")}
+                />
             </div>
         );
     }

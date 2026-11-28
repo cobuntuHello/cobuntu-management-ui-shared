@@ -88,6 +88,15 @@ describe("ManageReferrals", () => {
     expect(screen.getByText(/you stay the seller, you invoice the buyer/i)).toBeInTheDocument();
   });
 
+  it("keeps Invite someone in the header, beside the title, even with no links, and never inside the empty card", () => {
+    render(<ManageReferrals links={[]} copy={copy} canManage onInvite={vi.fn()} />);
+    const header = screen.getByTestId("manage-section-header");
+    const invites = screen.getAllByRole("button", { name: /invite someone/i });
+    expect(invites).toHaveLength(1);
+    expect(header.contains(invites[0])).toBe(true);
+    expect(screen.getByTestId("manage-empty-state").querySelector("button")).toBeNull();
+  });
+
   it("uses the artifact's own noun for a sale", () => {
     const { unmount } = render(<ManageReferrals links={[link()]} copy={{ unit: "tickets" }} canManage />);
     expect(screen.getByText(/10% per ticket/)).toBeInTheDocument();
