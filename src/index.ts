@@ -1,5 +1,6 @@
 export { ModalShell } from "./ui/ModalShell";
 export { PricingSectionHeading } from "./ui/PricingSectionHeading";
+export { ManageSectionHeader } from "./ui/ManageSectionHeader";
 export type { ModalShellProps, ModalShellWidth } from "./ui/ModalShell";
 
 export { ResponsiveDrawer } from "./ui/ResponsiveDrawer";
@@ -257,7 +258,7 @@ export {
 /* The manage page's Ledger tab: every money movement for one item. */
 export { ManageLedger } from "./ledger/ManageLedger";
 export type { ItemLedger, LedgerMovement } from "./ledger/types";
-export { EmptyState, LedgerIcon, ShelfIcon } from "./overview/EmptyState";
+export { EmptyState, LedgerIcon, ShelfIcon, PeopleIcon, HostsIcon, LinkIcon, StarIcon, CalendarIcon, ActivityIcon, InviteIcon, BookIcon } from "./overview/EmptyState";
 
 /*
  * The manage page's Referrals tab: who promotes this item and what they earn.

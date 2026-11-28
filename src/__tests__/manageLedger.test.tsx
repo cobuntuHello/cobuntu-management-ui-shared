@@ -146,6 +146,14 @@ describe("the community column", () => {
 });
 
 describe("an item nothing has happened to", () => {
+    it("still has the tab's title and subtitle above the empty card", () => {
+        renderIt([]);
+        const header = screen.getByTestId("manage-section-header");
+        expect(header.textContent).toContain("Ledger");
+        expect(header.textContent).toContain("Every sale, refund and payout here, as it happens.");
+        expect(screen.getByTestId("manage-empty-state")).toBeInTheDocument();
+    });
+
     it("says so rather than drawing an empty table", () => {
         renderIt([]);
         expect(screen.getByText("Nothing has moved yet")).toBeInTheDocument();
