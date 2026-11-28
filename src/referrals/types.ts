@@ -15,8 +15,24 @@ export interface ArtifactReferralOwner {
     profileImage: string | null;
 }
 
+/**
+ * The community a link sells on (28 Nov 2026). Its share URL is built on THIS
+ * community's site: a link used on another community's checkout earns nothing,
+ * so building it on whatever site the manage page is open on cost affiliates
+ * every sale they brought. `customDomain` is set only once it is live.
+ */
+export interface ArtifactReferralCommunity {
+    id: string;
+    name: string;
+    communityTag: string;
+    iconUrl: string | null;
+    customDomain: string | null;
+}
+
 export interface ArtifactReferralLink {
     id: string;
+    /** Absent from a backend older than 28 Nov 2026; null if the community is gone. */
+    community?: ArtifactReferralCommunity | null;
     /**
      * NULL UNTIL THE PERSON HAS CONNECTED STRIPE, and that is the whole point.
      *

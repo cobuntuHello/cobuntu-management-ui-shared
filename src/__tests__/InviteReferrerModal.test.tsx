@@ -69,12 +69,47 @@ describe("InviteReferrerModal", () => {
     }));
   });
 
-  it("shows what the rate is worth in money, because an owner decides in euros", async () => {
-    render(<InviteReferrerModal {...base} priceCents={2200} currency="EUR" onInvite={vi.fn()} />);
+  it("shows the split in money on the real price, because an owner decides in euros", async () => {
+    // Impact Hub Porto's "Food for Thought #2": a EUR 30 ticket, 15% to the affiliate.
+    render(<InviteReferrerModal {...base} priceCents={3000} currency="EUR" sellerName="Impact Hub Porto" onInvite={vi.fn()} />);
     await pickDrew();
-    await userEvent.type(screen.getAllByPlaceholderText("10")[0]!, "10");
+    await userEvent.type(screen.getAllByPlaceholderText("10")[0]!, "15");
 
-    expect(screen.getAllByText(/They earn €2\.20 per €22\.00 ticket/)[0]!).toBeInTheDocument();
+    const split = screen.getAllByTestId("referral-split")[0]!;
+    expect(split).toHaveTextContent("On a €30.00 ticket");
+    expect(split).toHaveTextContent("Drew Milligan gets");
+    // The figures count to their new value (money changes animate), so wait.
+    await waitFor(() => expect(screen.getAllByTestId("referral-split-cut")[0]!).toHaveTextContent("€4.50"));
+    await waitFor(() => expect(split).toHaveTextContent("Impact Hub Porto keeps€25.50 before fees"));
+    expect(split).toHaveTextContent("The buyer pays€30.00 the same price");
+  });
+
+  it("says You keep when the host names no seller, and shows no split without a price", async () => {
+    const { unmount } = render(<InviteReferrerModal {...base} priceCents={3000} onInvite={vi.fn()} />);
+    await userEvent.type(screen.getAllByPlaceholderText("10")[0]!, "10");
+    expect(screen.getAllByTestId("referral-split")[0]!).toHaveTextContent("They get");
+    expect(screen.getAllByTestId("referral-split")[0]!).toHaveTextContent("You keep");
+    unmount();
+
+    render(<InviteReferrerModal {...base} onInvite={vi.fn()} />);
+    await userEvent.type(screen.getAllByPlaceholderText("10")[0]!, "10");
+    expect(screen.queryByTestId("referral-split")).toBeNull();
+  });
+
+  it("offers 10/15/20 quick picks, none chosen to start with, and a pick fills the rate", async () => {
+    const onInvite = vi.fn(async () => {});
+    render(<InviteReferrerModal {...base} onInvite={onInvite} />);
+    const picks = () => screen.getAllByRole("button", { name: /^(10|15|20)%$/ });
+    // The founder's rule: no default. Nothing is pressed until the owner picks.
+    expect(picks().every((b) => b.getAttribute("aria-pressed") === "false")).toBe(true);
+
+    await pickDrew();
+    await userEvent.click(screen.getAllByRole("button", { name: "15%" })[0]!);
+    expect(screen.getAllByPlaceholderText("10")[0]!).toHaveValue("15");
+    expect(screen.getAllByRole("button", { name: "15%" })[0]!).toHaveAttribute("aria-pressed", "true");
+
+    await userEvent.click(screen.getAllByRole("button", { name: /send invite/i })[0]!);
+    await waitFor(() => expect(onInvite).toHaveBeenCalledWith({ ownerUserId: "u-drew", commissionPct: 0.15, label: null }));
   });
 
   it("rejects a rate of 0 or 100 and over", async () => {
@@ -94,7 +129,7 @@ describe("InviteReferrerModal", () => {
     // Not after. An owner who assigns a link, tells someone to share it, and
     // learns days later that nothing was tracked has lost real sales.
     render(<InviteReferrerModal {...base} onInvite={vi.fn()} />);
-    expect(screen.getAllByText(/the link stays off and records nothing/i)[0]!).toBeInTheDocument();
+    expect(screen.getAllByText(/the invite still goes out\. their link waits, and starts counting once they connect/i)[0]!).toBeInTheDocument();
   });
 
   it("surfaces a failure instead of closing silently", async () => {

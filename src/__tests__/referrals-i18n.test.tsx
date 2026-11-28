@@ -43,7 +43,7 @@ describe("the referral window and tab use the host's translations", () => {
     expect(screen.getByText("T:shared.managementUi.referrals.inviteTitle")).toBeTruthy();
     expect(screen.getByText("T:shared.managementUi.referrals.theirShare")).toBeTruthy();
     expect(screen.getByText("T:shared.managementUi.referrals.payoutNote")).toBeTruthy();
-    for (const english of ["Invite someone to promote this", "Person", "Their share", "Send invite", "Only you see this."]) {
+    for (const english of ["Invite an affiliate", "Person", "Affiliate's share", "Send invite", "Only people who manage this see the label."]) {
       expect(screen.queryByText(english)).toBeNull();
     }
   });
@@ -51,22 +51,26 @@ describe("the referral window and tab use the host's translations", () => {
   it("the tab asks for every word by key, a link row and the empty state alike", () => {
     const { unmount } = render(
       <ManagementCopyProvider t={mark}>
-        <ManageReferrals links={[link(), link({ id: "l2", status: "PENDING_STRIPE" })]} copy={{ unit: "tickets" }} canManage onInvite={() => {}} onDisable={() => {}} onCopyLink={() => {}} />
+        <ManageReferrals links={[link(), link({ id: "l2", status: "PENDING_STRIPE" })]} copy={{ unit: "tickets" }} canManage onInvite={() => {}} onDisable={() => {}} onCopyLink={() => {}}
+          priceCents={3000} capacity={30} onOpenOverview={() => {}} linkUrlFor={() => "https://impact-hub-porto.cobuntu.com/events/x?ref=abc"} />
       </ManagementCopyProvider>,
     );
     expect(screen.getByText("T:shared.managementUi.referrals.title")).toBeTruthy();
-    expect(screen.getByText("T:shared.managementUi.referrals.linkOffTitle")).toBeTruthy();
-    expect(screen.queryByText("Referral links")).toBeNull();
-    expect(screen.queryByText("Active links")).toBeNull();
+    expect(screen.getByText("T:shared.managementUi.referrals.statusNotConnected")).toBeTruthy();
+    expect(screen.getByText("T:shared.managementUi.referrals.linkOffBody")).toBeTruthy();
+    expect(screen.getByText("T:shared.managementUi.referrals.communitiesNote", { exact: false })).toBeTruthy();
+    expect(screen.queryByText("Affiliate links")).toBeNull();
+    expect(screen.queryByText("Active affiliates")).toBeNull();
+    expect(screen.queryByText(/see them in overview/i)).toBeNull();
     unmount();
 
     render(
       <ManagementCopyProvider t={mark}>
-        <ManageReferrals links={[]} copy={{ unit: "tickets" }} canManage onInvite={() => {}} />
+        <ManageReferrals links={[]} copy={{ unit: "tickets" }} canManage onInvite={() => {}} priceCents={3000} />
       </ManagementCopyProvider>,
     );
     expect(screen.getByText("T:shared.managementUi.referrals.emptyTitle")).toBeTruthy();
-    expect(screen.queryByText("No referral links yet")).toBeNull();
+    expect(screen.queryByText("No affiliates yet")).toBeNull();
   });
 
   it("every key they ask for exists in the package's English (what hosts translate from)", () => {
@@ -82,7 +86,12 @@ describe("the referral window and tab use the host's translations", () => {
     expect(formatMessage(r.pctOfEach, { unit: "enrolments" })).toBe("% of each enrolment");
     expect(formatMessage(r.pctOfEach, { unit: "purchases" })).toBe("% of each purchase");
     expect(formatMessage(r.perUnit, { unit: "tickets", pct: "8%" })).toBe("8% per ticket");
-    expect(formatMessage(r.earnPerPrice, { unit: "tickets", amount: "€2.40", price: "€30.00" })).toBe("They earn €2.40 per €30.00 ticket.");
+    expect(formatMessage(r.perUnitAmount, { unit: "enrolments", amount: "€4.50" })).toBe("€4.50 per enrolment");
+    expect(formatMessage(r.splitOn, { unit: "tickets", price: "€30.00" })).toBe("On a €30.00 ticket");
+    expect(formatMessage(r.emptyExample, { unit: "purchases", pct: "15%", price: "€30.00", amount: "€4.50" }))
+      .toBe("At 15% of a €30.00 purchase, an affiliate earns €4.50. The buyer pays the same price.");
+    expect(formatMessage(r.heldSub, { unit: "tickets" })).toBe("paid the day after the event");
+    expect(formatMessage(r.heldSub, { unit: "purchases" })).toBe("in the refund window");
     expect(formatMessage(r.turnOffNote, { unit: "tickets", name: "Art" })).toBe("Art’s link stops recording new tickets. Commission they have already earned is not affected.");
   });
 });
