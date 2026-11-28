@@ -16,6 +16,9 @@
 export const MANAGEMENT_UI_MESSAGES_EN = {
   shared: {
     managementUi: {
+      // The reader's locale for numbers and money (Intl), e.g. "pt-PT". The app
+      // sets it in each messages/<locale>.json; a host with no provider keeps en-GB.
+      locale: "en-GB",
       // Discount codes on an item's Pricing tab (backend docs/features/discount-codes.md, Phase 3).
       discountCodes: {
         title: "Discount codes",
