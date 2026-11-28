@@ -25,9 +25,13 @@ import { useSharedT } from "../i18n";
  *
  * ── It says what the rate is worth in money ─────────────────────────────────
  *
- * An owner decides in euros, not percentages. Given the artifact's price, the
- * hint shows the cash value of the rate they have typed, because "10%" and
- * "€2.20 of every €22.00 ticket" are not equally easy to judge.
+ * An owner decides in euros, not percentages. Given the artifact's price, a
+ * split shows what the rate they have typed is worth: what the affiliate gets,
+ * what the seller keeps before fees, and that the buyer pays the same price,
+ * because "10%" and "€2.20 of every €22.00 ticket" are not equally easy to
+ * judge. The figures count to each new value (money changes animate), so an
+ * owner nudging the rate sees the split move. 10/15/20 quick picks fill the
+ * box; none is picked to start with.
  *
  * ── It warns BEFORE inviting, not after ─────────────────────────────────────
  *
@@ -47,6 +51,7 @@ export function InviteReferrerModal({
     unit,
     priceCents,
     currency = "EUR",
+    sellerName,
     onInvite,
 }: {
     isOpen: boolean;
@@ -63,6 +68,12 @@ export function InviteReferrerModal({
     /** The artifact's own price, for the money hint. Null hides the hint. */
     priceCents?: number | null;
     currency?: string;
+    /**
+     * Who keeps the rest of the sale, named in the split ("Impact Hub Porto
+     * keeps"): the owning community for a community's own item, the host for a
+     * personal one. Absent reads "You keep".
+     */
+    sellerName?: string | null;
     /** Performs the write. Throw an Error to surface its message. */
     onInvite: (input: { ownerUserId: string; commissionPct: number; label: string | null }) => Promise<void>;
 }) {
@@ -140,16 +151,23 @@ export function InviteReferrerModal({
         }
     };
 
-    const perSale = priceCents != null && pctValid
-        ? formatMoney(Math.round(priceCents * (pctNumber / 100)), currency)
-        : null;
+    /*
+     * The split, in money, on the item's real price: what the affiliate gets,
+     * what the seller keeps (before fees, which this window cannot know), and
+     * that the buyer pays the same. Only once a valid rate is typed.
+     */
+    const price = priceCents != null && priceCents > 0 ? priceCents : null;
+    const cutCents = price != null && pctValid ? Math.round(price * (pctNumber / 100)) : null;
+    const shownCut = useTweenedCents(cutCents) ?? 0;
+    const shownKeep = useTweenedCents(price != null && cutCents != null ? price - cutCents : null) ?? 0;
+    const personName = person ? (person.name || person.usertag || null) : null;
 
     const ink = "var(--text-color, #18181b)";
     const muted = "color-mix(in srgb, var(--text-color, #18181b) 58%, transparent)";
     const soft = "color-mix(in srgb, var(--text-color, #18181b) 7%, transparent)";
     const label12 = "mb-1.5 block text-[12px] font-semibold";
     const field = "flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5";
-    const priceShown = priceCents != null ? formatMoney(priceCents, currency) : null;
+    const priceShown = price != null ? formatMoney(price, currency) : null;
 
     return (
         <ActionModalShell
@@ -181,7 +199,7 @@ export function InviteReferrerModal({
                                 {person.name || person.usertag || t("thisPerson")}
                                 {person.usertag && person.name ? <span className="ml-1.5 font-normal" style={{ color: muted }}>@{person.usertag}</span> : null}
                             </span>
-                            <button type="button" className="cursor-pointer text-[12.5px] font-semibold" style={{ color: ink }}
+                            <button type="button" className="-my-2 min-h-[44px] cursor-pointer px-2 text-[12.5px] font-semibold" style={{ color: ink }}
                                     onClick={() => { setPerson(null); setQuery(""); }}>
                                 {t("change")}
                             </button>
@@ -219,29 +237,68 @@ export function InviteReferrerModal({
 
                 <div>
                     <label htmlFor="mui-referral-pct" className={label12} style={{ color: muted }}>{t("theirShare")}</label>
-                    {/* A text box, no spinner (same as the discount amount box). */}
-                    <div className={field} style={{ background: soft }}>
-                        <input
-                            id="mui-referral-pct"
-                            value={pct}
-                            onChange={(e) => setPct(e.target.value.replace(/[^0-9.]/g, ""))}
-                            inputMode="decimal"
-                            placeholder="10"
-                            aria-describedby="mui-referral-pct-hint"
-                            className="min-w-0 flex-1 bg-transparent text-[13.5px] tabular-nums outline-none"
-                            style={{ color: ink }}
-                        />
-                        <span aria-hidden="true" className="text-[12.5px]" style={{ color: muted }}>{t("pctOfEach", { unit })}</span>
+                    <div className="flex flex-wrap items-stretch gap-2">
+                        {/* A text box, no spinner (same as the discount amount box). */}
+                        <div className={`${field} min-w-[150px] flex-1`} style={{ background: soft }}>
+                            <input
+                                id="mui-referral-pct"
+                                value={pct}
+                                onChange={(e) => setPct(e.target.value.replace(/[^0-9.]/g, ""))}
+                                inputMode="decimal"
+                                placeholder="10"
+                                aria-describedby="mui-referral-pct-hint"
+                                className="min-w-0 flex-1 bg-transparent text-[13.5px] tabular-nums outline-none"
+                                style={{ color: ink }}
+                            />
+                            <span aria-hidden="true" className="text-[12.5px]" style={{ color: muted }}>{t("pctOfEach", { unit })}</span>
+                        </div>
+                        {/*
+                          * Quick picks fill the box; nothing is picked to start
+                          * with. The founder's rule stands: no inherited
+                          * default, the owner chooses every time.
+                          */}
+                        {QUICK_PCTS.map((q) => {
+                            const on = pct === String(q);
+                            return (
+                                <button key={q} type="button" aria-pressed={on} onClick={() => setPct(String(q))}
+                                    className="min-h-[44px] min-w-[58px] cursor-pointer rounded-xl px-3 text-[13px] font-semibold tabular-nums"
+                                    style={on ? { background: ink, color: "var(--bg-color, #fff)" } : { background: soft, color: ink }}>
+                                    {q}%
+                                </button>
+                            );
+                        })}
                     </div>
                     <p id="mui-referral-pct-hint" className="mt-1.5 text-[12px]" style={{ color: muted }}>
                         {t("shareHint")}
                     </p>
-                    {perSale ? (
-                        <p className="mt-1 text-[12.5px] font-medium" style={{ color: "#147a4b" }}>
-                            {priceShown
-                                ? t("earnPerPrice", { unit, amount: perSale, price: priceShown })
-                                : t("earnPer", { unit, amount: perSale })}
-                        </p>
+                    {price != null && cutCents != null ? (
+                        <div data-testid="referral-split" className="mt-3 space-y-2 rounded-xl px-3.5 py-3" style={{ background: soft }}>
+                            <p className="text-[12px]" style={{ color: muted }}>{t("splitOn", { unit, price: priceShown })}</p>
+                            <p className="flex items-baseline justify-between gap-3">
+                                <span className="text-[13.5px]" style={{ color: ink }}>
+                                    {personName ? t("splitGets", { name: personName }) : t("splitTheyGet")}
+                                </span>
+                                <span className="text-[20px] font-semibold tabular-nums" style={{ color: "var(--brand-color, #18181b)" }} data-testid="referral-split-cut">
+                                    {formatMoney(shownCut, currency)}
+                                </span>
+                            </p>
+                            <p className="flex items-baseline justify-between gap-3 border-t pt-2" style={{ borderColor: "color-mix(in srgb, var(--text-color, #18181b) 9%, transparent)" }}>
+                                <span className="text-[12.5px]" style={{ color: muted }}>
+                                    {sellerName ? t("splitKeeps", { seller: sellerName }) : t("splitYouKeep")}
+                                </span>
+                                <span className="text-[13.5px] font-semibold tabular-nums" style={{ color: ink }}>
+                                    {formatMoney(shownKeep, currency)}{" "}
+                                    <span className="text-[11.5px] font-normal" style={{ color: muted }}>{t("beforeFees")}</span>
+                                </span>
+                            </p>
+                            <p className="flex items-baseline justify-between gap-3">
+                                <span className="text-[12.5px]" style={{ color: muted }}>{t("splitBuyerPays")}</span>
+                                <span className="text-[13.5px] font-semibold tabular-nums" style={{ color: ink }}>
+                                    {priceShown}{" "}
+                                    <span className="text-[11.5px] font-normal" style={{ color: muted }}>{t("samePrice")}</span>
+                                </span>
+                            </p>
+                        </div>
                     ) : null}
                 </div>
 
@@ -265,3 +322,40 @@ export function InviteReferrerModal({
     );
 }
 
+/** One tap for the common rates. Never pre-selected. */
+const QUICK_PCTS = [10, 15, 20];
+
+/**
+ * A money figure that counts to its new value instead of jumping (house rule:
+ * money changes always animate), so an owner nudging the rate SEES the split
+ * move. The first value shows at once: nothing to animate from. Reduced
+ * motion, or no requestAnimationFrame, jumps straight there.
+ */
+function useTweenedCents(target: number | null, ms = 280): number | null {
+    const [shown, setShown] = React.useState<number | null>(target);
+    const from = React.useRef<number | null>(target);
+    React.useEffect(() => {
+        const start = from.current;
+        if (start === target) return;
+        const reduce = typeof window === "undefined"
+            || typeof window.requestAnimationFrame !== "function"
+            || window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+        // Appearing or disappearing is not a change of amount: no count-up from 0.
+        if (start == null || target == null || reduce) { from.current = target; setShown(target); return; }
+        let raf = 0;
+        const t0 = performance.now();
+        const step = (now: number) => {
+            const k = Math.min(1, (now - t0) / ms);
+            const eased = 1 - Math.pow(1 - k, 3);
+            const v = Math.round(start + (target - start) * eased);
+            from.current = v;
+            setShown(v);
+            if (k < 1) raf = window.requestAnimationFrame(step);
+        };
+        raf = window.requestAnimationFrame(step);
+        return () => window.cancelAnimationFrame(raf);
+    }, [target, ms]);
+    // The first render after appearing reads the target directly, so the split
+    // never flashes the previous amount (or nothing) for a frame.
+    return from.current == null ? target : shown;
+}

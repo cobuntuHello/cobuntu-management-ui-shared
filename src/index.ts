@@ -261,17 +261,18 @@ export type { ItemLedger, LedgerMovement } from "./ledger/types";
 export { EmptyState, LedgerIcon, ShelfIcon, PeopleIcon, HostsIcon, LinkIcon, StarIcon, CalendarIcon, ActivityIcon, InviteIcon, BookIcon } from "./overview/EmptyState";
 
 /*
- * The manage page's Referrals tab: who promotes this item and what they earn.
+ * The manage page's Affiliates tab (formerly Referrals): the people who share
+ * this item's link for a cut of each sale, and what they earn.
  *
  * Shared rather than written twice because a course IS a products row and so
  * already lives on the product manage page, while an event has its own
  * package. Two hand-mirrored copies of a money view is the pattern T-177 is
  * open about, and the two would drift on the first copy change.
  */
-export { ManageReferrals, formatPct } from "./referrals/ManageReferrals";
+export { ManageReferrals, formatPct, shortUrl, sortForDisplay } from "./referrals/ManageReferrals";
 export { InviteReferrerModal } from "./referrals/InviteReferrerModal";
 export type {
-  ArtifactReferralLink, ArtifactReferralOwner, ArtifactReferralCopy,
+  ArtifactReferralLink, ArtifactReferralOwner, ArtifactReferralCopy, ArtifactReferralCommunity,
 } from "./referrals/types";
 /*
  * TOPIC_LIMITS only. The panel's TextField/TextArea are NOT exported: this
