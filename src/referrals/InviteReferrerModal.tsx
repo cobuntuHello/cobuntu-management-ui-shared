@@ -273,7 +273,7 @@ export function InviteReferrerModal({
                     </p>
                     {price != null && cutCents != null ? (
                         <div data-testid="referral-split" className="mt-3 space-y-2 rounded-xl px-3.5 py-3" style={{ background: soft }}>
-                            <p className="text-[12px]" style={{ color: muted }}>{t("splitOn", { unit, price: priceShown })}</p>
+                            <p className="text-[12px]" style={{ color: muted }}>{t("splitOn", { unit, price: formatMoney(price, currency) })}</p>
                             <p className="flex items-baseline justify-between gap-3">
                                 <span className="text-[13.5px]" style={{ color: ink }}>
                                     {personName ? t("splitGets", { name: personName }) : t("splitTheyGet")}
