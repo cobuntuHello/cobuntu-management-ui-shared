@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ArtifactReferralLink, ArtifactReferralCopy } from "./types";
-import { formatMoney } from "../overview/format";
+import { useMoney } from "./money";
 import { ManageSectionHeader } from "../ui/ManageSectionHeader";
 import { EmptyState, LinkIcon } from "../overview/EmptyState";
 import { useSharedT } from "../i18n";
@@ -106,6 +106,7 @@ export function ManageReferrals({
     // Every word through the host's translations; `unit` picks the item kind's
     // sentence (tickets, enrolments, purchases) so each language agrees its nouns.
     const t = useSharedT("shared.managementUi.referrals");
+    const money = useMoney(currency);
     const unit = copy.unit;
 
     const live = links.filter((l) => l.status !== "DISABLED");
@@ -157,8 +158,8 @@ export function ManageReferrals({
             ? " " + t("emptyExample", {
                 unit,
                 pct: formatPct(EXAMPLE_PCT),
-                price: formatMoney(price, currency),
-                amount: formatMoney(Math.round(price * EXAMPLE_PCT), currency),
+                price: money(price),
+                amount: money(Math.round(price * EXAMPLE_PCT)),
             })
             : "";
         return (
@@ -181,8 +182,8 @@ export function ManageReferrals({
             <dl className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <Stat k={t("activeLinks")} v={String(live.filter((l) => l.status === "ACTIVE").length)} sub={t("ofTotal", { count: links.length })} />
                 <Stat k={t("referred", { unit })} v={String(totalSales)} sub={capacity ? t("ofPlaces", { count: capacity }) : undefined} />
-                <Stat k={t("held")} v={formatMoney(totalHeld, currency)} sub={t("heldSub", { unit })} />
-                <Stat k={t("paid")} v={formatMoney(totalPaid, currency)} />
+                <Stat k={t("held")} v={money(totalHeld)} sub={t("heldSub", { unit })} />
+                <Stat k={t("paid")} v={money(totalPaid)} />
             </dl>
 
             <ul className="overflow-hidden rounded-2xl border" style={{ borderColor: line }}>
@@ -205,7 +206,7 @@ export function ManageReferrals({
                                                 <>
                                                     <strong className="font-semibold" style={{ color: ink }}>{pct}</strong>
                                                     {" · "}
-                                                    {t("perUnitAmount", { unit, amount: formatMoney(Math.round(price * l.commissionPct), currency) })}
+                                                    {t("perUnitAmount", { unit, amount: money(Math.round(price * l.commissionPct)) })}
                                                 </>
                                             ) : t("perUnit", { unit, pct })}
                                             {l.label ? <> · {l.label}</> : null}
@@ -229,8 +230,8 @@ export function ManageReferrals({
                                 </div>
                                 <div className={`flex gap-4 tabular-nums ${disabled ? "opacity-55" : ""}`}>
                                     <Figure k={t("unitColumn", { unit })} v={pending ? "–" : String(l.sales)} />
-                                    <Figure k={t("held")} v={pending ? "–" : formatMoney(l.earnedHeldCents, currency)} />
-                                    <Figure k={t("paid")} v={pending ? "–" : formatMoney(l.earnedPaidCents, currency)} />
+                                    <Figure k={t("held")} v={pending ? "–" : money(l.earnedHeldCents)} />
+                                    <Figure k={t("paid")} v={pending ? "–" : money(l.earnedPaidCents)} />
                                 </div>
                                 <div className="ml-auto flex gap-1.5">
                                     {/* No copy control on a pending link. Not disabled: absent. */}

@@ -2,7 +2,7 @@ import * as React from "react";
 import { ActionModalShell } from "../ui/ActionModalShell";
 import { searchPeople, minQueryLength } from "../lib/searchPeople";
 import type { PersonSearchResult } from "../lib/searchPeople";
-import { formatMoney } from "../overview/format";
+import { useMoney } from "./money";
 import { useSharedT } from "../i18n";
 
 /**
@@ -87,6 +87,7 @@ export function InviteReferrerModal({
     // Every word through the host's translations (shared.managementUi.referrals);
     // a host that mounts no copy provider gets the package's English.
     const t = useSharedT("shared.managementUi.referrals");
+    const money = useMoney(currency);
 
     // Reset on open, so a second invite does not inherit the first's answers.
     React.useEffect(() => {
@@ -167,7 +168,7 @@ export function InviteReferrerModal({
     const soft = "color-mix(in srgb, var(--text-color, #18181b) 7%, transparent)";
     const label12 = "mb-1.5 block text-[12px] font-semibold";
     const field = "flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5";
-    const priceShown = price != null ? formatMoney(price, currency) : null;
+    const priceShown = price != null ? money(price) : null;
 
     return (
         <ActionModalShell
@@ -190,7 +191,8 @@ export function InviteReferrerModal({
                 </div>
             }
         >
-            <div className="space-y-4">
+            {/* ActionModalShell leaves the body's padding to its content. */}
+            <div className="space-y-4 px-5 py-4 sm:px-6">
                 <div>
                     <span className={label12} style={{ color: muted }}>{t("person")}</span>
                     {person ? (
@@ -273,13 +275,13 @@ export function InviteReferrerModal({
                     </p>
                     {price != null && cutCents != null ? (
                         <div data-testid="referral-split" className="mt-3 space-y-2 rounded-xl px-3.5 py-3" style={{ background: soft }}>
-                            <p className="text-[12px]" style={{ color: muted }}>{t("splitOn", { unit, price: formatMoney(price, currency) })}</p>
+                            <p className="text-[12px]" style={{ color: muted }}>{t("splitOn", { unit, price: money(price) })}</p>
                             <p className="flex items-baseline justify-between gap-3">
                                 <span className="text-[13.5px]" style={{ color: ink }}>
                                     {personName ? t("splitGets", { name: personName }) : t("splitTheyGet")}
                                 </span>
                                 <span className="text-[20px] font-semibold tabular-nums" style={{ color: "var(--brand-color, #18181b)" }} data-testid="referral-split-cut">
-                                    {formatMoney(shownCut, currency)}
+                                    {money(shownCut)}
                                 </span>
                             </p>
                             <p className="flex items-baseline justify-between gap-3 border-t pt-2" style={{ borderColor: "color-mix(in srgb, var(--text-color, #18181b) 9%, transparent)" }}>
@@ -287,7 +289,7 @@ export function InviteReferrerModal({
                                     {sellerName ? t("splitKeeps", { seller: sellerName }) : t("splitYouKeep")}
                                 </span>
                                 <span className="text-[13.5px] font-semibold tabular-nums" style={{ color: ink }}>
-                                    {formatMoney(shownKeep, currency)}{" "}
+                                    {money(shownKeep)}{" "}
                                     <span className="text-[11.5px] font-normal" style={{ color: muted }}>{t("beforeFees")}</span>
                                 </span>
                             </p>
