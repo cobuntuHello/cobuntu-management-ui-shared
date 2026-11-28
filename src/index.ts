@@ -465,3 +465,41 @@ export { discountCodesApi, DiscountCodeApiError } from "./discountCodes/api";
 export type { DiscountCodesEndpoint } from "./discountCodes/api";
 export { money as discountMoney, suggestCode, discountLabel, optionsSummary, usesLabel, minorUnits } from "./discountCodes/format";
 export type { DiscountCode, DiscountCodeDraft, DiscountCodeMode, DiscountPreview, DiscountTierOption, DiscountWarning } from "./discountCodes/types";
+
+// ─── Settings drawer (T-444) ─────────────────────────────────
+// The manage page's one Settings drawer for events, products and courses
+// (direction C: grouped cards, square edges), the approval modal every item
+// kind opens from its Approval row, and who can see / register for a
+// MEMBER-owned item. The drawer owns no form state: the host builds the groups
+// (words from useSettingsDrawerCopy) and opens its own modals from onClick.
+export { SettingsDrawer, type SettingsDrawerProps } from "./settings/SettingsDrawer";
+export { ApprovalModal, type ApprovalModalProps } from "./settings/ApprovalModal";
+export { MemberAccessModal, type MemberAccessModalProps } from "./settings/MemberAccessModal";
+export {
+  useSettingsDrawerCopy,
+  useCommunityList,
+  formatCommunityList,
+  SETTINGS_DRAWER_NS,
+  type SettingsDrawerCopy,
+} from "./settings/copy";
+export {
+  memberViewChoice,
+  memberViewPatch,
+  memberBuyChoice,
+  memberBuyPatch,
+  canChooseBuy,
+} from "./settings/memberAccess";
+export type {
+  SettingsUnit,
+  SettingsIconName,
+  SettingsRow,
+  SettingsActionRow,
+  SettingsLockedRow,
+  SettingsDisabledRow,
+  SettingsGroup,
+  CommunityVisibility,
+  MemberAccessState,
+  MemberAccessPatch,
+  MemberViewChoice,
+  MemberBuyChoice,
+} from "./settings/types";
