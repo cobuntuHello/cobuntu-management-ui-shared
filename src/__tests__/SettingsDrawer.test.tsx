@@ -159,8 +159,7 @@ describe("SettingsDrawer", () => {
         expect(panel).toHaveAttribute("role", "dialog");
         expect(panel).toHaveAttribute("aria-modal", "true");
 
-        const card = screen.getByTestId("settings-row-visibility").parentElement!;
-        expect(card.style.borderRadius).toBe("var(--card-radius, 16px)");
+        expect(screen.getByTestId("settings-card-find").className).toContain("rounded-[var(--card-radius,16px)]");
     });
 
     it("every row is at least 44px tall, and the close button is 44px", () => {

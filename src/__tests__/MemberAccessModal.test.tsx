@@ -71,7 +71,7 @@ describe("member access: the mapping", () => {
 describe("MemberAccessModal, who can see it", () => {
     it("asks about the item by name and starts on what is saved", async () => {
         await open({ listed: false });
-        expect(screen.getByText("Who can see The Build Room?")).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Who can see The Build Room?" })).toBeInTheDocument();
         expect(screen.getByLabelText(/Only people with the link/)).toBeChecked();
         expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
     });
@@ -130,7 +130,7 @@ describe("MemberAccessModal, who can see it", () => {
 describe("MemberAccessModal, who can register", () => {
     it("asks per item kind", async () => {
         await open({ axis: "buy", unit: "purchases", itemName: "Notion Pack" });
-        expect(screen.getByText("Who can buy Notion Pack?")).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Who can buy Notion Pack?" })).toBeInTheDocument();
     });
 
     it("maps both cards to accessibility", async () => {

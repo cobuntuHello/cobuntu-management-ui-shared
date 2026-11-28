@@ -252,8 +252,9 @@ function Group({ group, idBase }: { group: SettingsGroup; idBase: string }) {
                 ) : null}
             </div>
             <div
-                className="overflow-hidden border"
-                style={{ background: SURFACE, borderColor: HAIRLINE, borderRadius: "var(--card-radius, 16px)" }}
+                data-testid={`settings-card-${group.id}`}
+                className="overflow-hidden rounded-[var(--card-radius,16px)] border"
+                style={{ background: SURFACE, borderColor: HAIRLINE }}
             >
                 {group.rows.map((row, i) => <Row key={row.id} row={row} first={i === 0} />)}
             </div>
