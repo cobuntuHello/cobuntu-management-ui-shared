@@ -323,6 +323,18 @@ export {
 } from "./create/createWizard";
 export type { CreateStepId, CreateStepsInput } from "./create/createWizard";
 
+// Creation wizard v2 (T-445): beside v1 until every wizard has moved over.
+export {
+  resolveCreateStepsV2,
+  isAfterCreate,
+  createStepOf,
+  nextStepV2,
+  previousStepV2,
+  stepCounterV2,
+  trackerPosition,
+} from "./create/createWizardV2";
+export type { CreateKindV2, CreateStepV2, CreateStepsV2Input, TrackerPosition } from "./create/createWizardV2";
+
 export { CreateStepRail, StepPane, StepTransition, WizardButton, stepLabel } from "./create/CreateStepRail";
 export type { CreateWizardKind } from "./create/CreateStepRail";
 
