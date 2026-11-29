@@ -3,7 +3,7 @@ import type { OverviewListing, OverviewViewerRole } from "./types";
 import { CommunityPicker } from "./CommunityPicker";
 import {
     LISTING_PICKER_MIN, LISTING_TOP_N,
-    conversion, converted, countByStatus, formatCount, rollupOthers, sortListings, type ListingSort,
+    conversion, converted, countByStatus, formatCount, formatNumber, formatPercent, rollupOthers, sortListings, type ListingSort,
 } from "./format";
 
 type T = (key: string, vars?: Record<string, string | number>) => string;
@@ -129,7 +129,7 @@ export function ListingsTable({
     const agreement = (l: OverviewListing) =>
         [
             l.packageName,
-            l.commissionRate !== null ? t("overviewCommission", { rate: l.commissionRate }) : null,
+            l.commissionRate !== null ? t("overviewCommission", { rate: formatNumber(Number(l.commissionRate), locale, { maximumFractionDigits: 2 }) }) : null,
             l.approvedAt
                 ? t("overviewApprovedOn", { date: new Date(l.approvedAt).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }) })
                 : l.requestedAt
@@ -137,10 +137,9 @@ export function ListingsTable({
                     : null,
         ].filter(Boolean).join(" · ");
 
-    const pct = (l: OverviewListing) => {
-        const c = conversion(converted(l), l.views);
-        return c === null ? "—" : `${c.toFixed(1)}%`;
-    };
+    /* "12.5%", "12,5%" in pt-PT: one decimal, so the column lines up. */
+    const rate = (c: number | null) => (c === null ? "—" : formatPercent(c, locale, 1, 1));
+    const pct = (l: OverviewListing) => rate(conversion(converted(l), l.views));
 
     const name = (l: OverviewListing) => (
         <div className="min-w-0">
@@ -161,7 +160,7 @@ export function ListingsTable({
                     <p className="text-[14px] text-zinc-700">
                         <span className="font-semibold text-zinc-900">{t("overviewCommunitiesCount", { count: listings.length })}</span>
                         {countByStatus(listings).map((s) => (
-                            <span key={s.status} className="text-zinc-500">{" · "}{s.count} {t(`overviewStatus_${s.status}`).toLowerCase()}</span>
+                            <span key={s.status} className="text-zinc-500">{" · "}{formatCount(s.count, locale)} {t(`overviewStatus_${s.status}`).toLowerCase()}</span>
                         ))}
                     </p>
                     <div className="flex flex-wrap items-center gap-2 text-[13px]">
@@ -235,7 +234,7 @@ export function ListingsTable({
                                 <td className="px-5 py-3.5 font-semibold">{t("overviewOthers", { count: rest.length })}</td>
                                 <td className="px-3 py-3.5 text-right">{formatCount(others.views, locale)}</td>
                                 <td className="px-3 py-3.5 text-right font-semibold">{formatCount(others.sold, locale)}</td>
-                                <td className="px-3 py-3.5 text-right">{(() => { const c = conversion(others.signups, others.views); return c === null ? "—" : `${c.toFixed(1)}%`; })()}</td>
+                                <td className="px-3 py-3.5 text-right">{rate(conversion(others.signups, others.views))}</td>
                                 <td className="px-3 py-3.5 text-right">{cash(others.gross)}</td>
                                 {keeps.map((k) => <td key={k.label} className="px-3 py-3.5 text-right font-semibold">{cash(rest.filter((l) => l.status === "ACTIVE").reduce((n, l) => n + k.of(l), 0))}</td>)}
                                 <td className="px-3 py-3.5" /><td className="px-5 py-3.5" />

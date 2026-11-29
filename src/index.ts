@@ -198,7 +198,7 @@ export type {
 } from "./overview/types";
 export {
   conversion, delta, recentWindows, daysUntil, isSellable, hasUnattributedViews,
-  formatMoney, formatCount,
+  formatMoney, formatCount, formatNumber, formatPercent,
 } from "./overview/format";
 /*
  * The WHOLE surface of both modules, not the subset this panel happens to use.
@@ -405,6 +405,11 @@ export {
   type SharedT,
 } from "./i18n/core";
 export { MANAGEMENT_UI_MESSAGES_EN, flattenMessageKeys } from "./i18n/messages.en";
+/*
+ * The READER's locale for money and numbers, from the host's copy
+ * (`shared.managementUi.locale`), en-GB when it gives none.
+ */
+export { safeLocale, useLocale, useMoney, useNumber, currentLocale } from "./i18n/locale";
 
 // ─── Description editor (T-321) ─────────────────────────────
 // The one markdown editor for event / product / course descriptions, with

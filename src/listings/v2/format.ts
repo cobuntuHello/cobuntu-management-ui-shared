@@ -1,10 +1,15 @@
+import { currentLocale } from "../../i18n/locale";
+import { formatPercent } from "../../overview/format";
+
 /**
  * Money and dates for the listing page v2.
  *
  * Money arrives in the currency's smallest unit (cents; whole yen). It is
- * printed in en-GB with the currency's own decimals, so "€16.98" and "¥1,800"
- * both read right. Dates are short and named ("18 Nov"), never numeric, and in
- * the event's own time zone when the page knows it.
+ * printed in the READER's locale (the host's `shared.managementUi.locale`,
+ * en-GB without one) with the currency's own decimals, so "€16.98", "16,98 €"
+ * and "¥1,800" all read right. The page's Earnings used to print en-GB inside
+ * a Portuguese page, as the Overview did. Dates are short and named ("18 Nov"),
+ * never numeric, and in the event's own time zone when the page knows it.
  */
 
 const decimalsCache = new Map<string, number>();
@@ -20,12 +25,12 @@ export function minorPerMajor(currency: string): number {
     return 10 ** (decimalsCache.get(c) ?? 2);
 }
 
-/** "€16.98", "€369.00", "¥1,800". Always the full decimals: this is money, not a headline. */
-export function money(minor: number, currency = "EUR"): string {
+/** "€16.98", "€369.00", "¥1,800" ("16,98 €" in pt-PT). Always the full decimals: this is money, not a headline. */
+export function money(minor: number, currency = "EUR", locale: string = currentLocale()): string {
     const c = (currency || "EUR").toUpperCase();
     const per = minorPerMajor(c);
     try {
-        return new Intl.NumberFormat("en-GB", { style: "currency", currency: c }).format((minor || 0) / per);
+        return new Intl.NumberFormat(locale, { style: "currency", currency: c }).format((minor || 0) / per);
     } catch {
         return `${((minor || 0) / per).toFixed(per === 1 ? 0 : 2)} ${c}`;
     }
@@ -41,10 +46,9 @@ export function signed(minor: number, currency = "EUR"): string {
     return minor < 0 ? `− ${money(-minor, currency)}` : `+ ${money(minor, currency)}`;
 }
 
-/** A percent as people write it: 10%, 12.5%, 0%. */
-export function percent(rate: number): string {
-    const r = Math.round(rate * 100) / 100;
-    return `${r % 1 === 0 ? r.toFixed(0) : r}%`;
+/** A percent as people write it: 10%, 12.5%, 0% (12,5% in pt-PT). */
+export function percent(rate: number, locale: string = currentLocale()): string {
+    return formatPercent(Math.round(rate * 100) / 100, locale, 2);
 }
 
 const parse = (iso: string | null | undefined): Date | null => {

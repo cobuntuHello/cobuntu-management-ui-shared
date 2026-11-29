@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { EventExtras, OverviewListing, OverviewStats } from "./types";
 import {
-    conversion, daysUntil, delta, formatCount, formatMoney,
+    conversion, daysUntil, delta, formatCount, formatMoney, formatPercent,
     isSellable, recentWindows,
 } from "./format";
 import { EmptyState, ShelfIcon } from "./EmptyState";
@@ -11,6 +11,7 @@ import { OverviewHero } from "./OverviewHero";
 import { StatsStrip } from "./StatsStrip";
 import { ListingsTable } from "./ListingsTable";
 import { ByCommunityChart } from "./ByCommunityChart";
+import { useLocale } from "../i18n/locale";
 
 /**
  * The manage page's first tab: how this is doing, and whether it can be sold.
@@ -63,6 +64,11 @@ export interface ManageOverviewProps {
      * a press that takes a live listing down.
      */
     t: T;
+    /**
+     * The locale money, counts and dates are printed in. Omitted: the host's
+     * (`shared.managementUi.locale` through ManagementCopyProvider), so a
+     * Portuguese reader sees "0,00 €"; en-GB when the host gives none.
+     */
     locale?: string;
     /** Rendered under the listings; the host owns any further actions. */
     footer?: ReactNode;
@@ -115,12 +121,12 @@ function brokerOf(listings: OverviewListing[]): { kind: "community"; name: strin
 }
 
 /** A signed change, or nothing at all when there is no baseline to compare to. */
-function Delta({ pct, t }: { pct: number | null; t: T }) {
+function Delta({ pct, t, locale }: { pct: number | null; t: T; locale: string }) {
     if (pct === null) return null;
     const up = pct >= 0;
     return (
         <span className={`font-semibold ${up ? "text-emerald-700" : "text-zinc-500"}`}>
-            {up ? "↑" : "↓"} {Math.abs(Math.round(pct))}%{" "}
+            {up ? "↑" : "↓"} {formatPercent(Math.abs(Math.round(pct)), locale, 0)}{" "}
             <span className="font-normal text-zinc-500">{t("overviewVsPrevious")}</span>
         </span>
     );
@@ -128,8 +134,14 @@ function Delta({ pct, t }: { pct: number | null; t: T }) {
 
 export function ManageOverview({
     stats, extras, listingHref, onSelfList, onPublish, itemType,
-    t, locale = "en-GB", footer, requestOn, connectStripeHref,
+    t, locale: localeProp, footer, requestOn, connectStripeHref,
 }: ManageOverviewProps) {
+    /*
+     * The READER's locale. The community app passes no `locale`, so this used
+     * to print en-GB inside a Portuguese page: "A COMUNIDADE FICA COM €0.00",
+     * "de €0.00 recebidos" (Impact Hub Porto, 29 Nov 2026).
+     */
+    const locale = useLocale(localeProp);
     const { money, views, listings, weekly } = stats;
     /*
      * A Premium member's own item, carried elsewhere but not by this community:
@@ -206,7 +218,7 @@ export function ManageOverview({
         </div>
     ) : null;
 
-    const viewsDelta = <Delta pct={delta(viewWindow.current, viewWindow.previous)} t={t} />;
+    const viewsDelta = <Delta pct={delta(viewWindow.current, viewWindow.previous)} t={t} locale={locale} />;
     const unitLabel = itemType === "course" ? t("overviewStudents") : isEvent ? t("overviewAttending") : t("overviewSales");
 
     /*
@@ -224,7 +236,7 @@ export function ManageOverview({
                 {
                     label: t("overviewAttending"),
                     value: formatCount(extras.going, locale),
-                    sub: extras.capacity ? t("overviewOfCapacity", { capacity: extras.capacity }) : t("overviewAttendingSub"),
+                    sub: extras.capacity ? t("overviewOfCapacity", { capacity: formatCount(extras.capacity, locale) }) : t("overviewAttendingSub"),
                 },
                 { label: t("overviewTicketsSold"), value: formatCount(soldShown, locale), sub: t("overviewInLastWeeks", { count: soldWindow.current }) },
             ]
@@ -232,7 +244,7 @@ export function ManageOverview({
                 label: unitLabel,
                 value: formatCount(soldShown, locale),
                 sub: extras?.capacity
-                    ? t(isEvent ? "overviewOfCapacity" : "overviewOfStock", { capacity: extras.capacity })
+                    ? t(isEvent ? "overviewOfCapacity" : "overviewOfStock", { capacity: formatCount(extras.capacity, locale) })
                     : t("overviewInLastWeeks", { count: soldWindow.current }),
             }]),
         { label: t("overviewGrossEarnings"), value: cash(grossShown), sub: t("overviewGrossSub") },

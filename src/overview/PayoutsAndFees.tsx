@@ -2,6 +2,8 @@ import type { CSSProperties, ReactNode } from "react";
 import type { OverviewMoney, FeeRates, StripeDestination, OwnershipModel, FeeBreakdown } from "./types";
 import { CobuntuMark } from "../listings/ui/marks";
 import { FallbackImg, StripeGlyph, personAvatarCandidates } from "../listings/v2/ui";
+import { formatNumber, formatPercent } from "./format";
+import { useLocale } from "../i18n/locale";
 
 /**
  * WHERE THE MONEY GOES (Overview). Option A of the 25 Nov 2026 mock, built
@@ -87,16 +89,16 @@ function CobuntuBadge() {
     );
 }
 
-/** A percent that shows decimals only when it has them: 8, not 8.00. */
-function pct(n: number): string {
-    return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, "");
+/** A percent that shows decimals only when it has them: 8, not 8.00; 6,5 in pt-PT. */
+function pct(n: number, locale: string): string {
+    return formatNumber(n, locale, { maximumFractionDigits: 2 });
 }
 
-/** A share of the whole, as people say it: 89%, 6.5%, 2.2%. */
-function share(part: number, whole: number): string {
+/** A share of the whole, as people say it: 89%, 6.5%, 2.2% (6,5% in pt-PT). */
+function share(part: number, whole: number, locale: string): string {
     if (whole <= 0) return "";
     const p = (part / whole) * 100;
-    return `${p >= 10 ? Math.round(p) : Math.round(p * 10) / 10}%`;
+    return formatPercent(p >= 10 ? Math.round(p) : Math.round(p * 10) / 10, locale, 1);
 }
 
 /**
@@ -255,7 +257,7 @@ function ClockDisc() {
 }
 
 export function PayoutsAndFees({
-    money, ownership, rates, destination, t, cash, locale = "en-GB", owner = null, broker = null, connectStripeHref = null,
+    money, ownership, rates, destination, t, cash, locale: localeProp, owner = null, broker = null, connectStripeHref = null,
     kind = "product", sold = 0,
 }: {
     money: OverviewMoney;
@@ -280,6 +282,8 @@ export function PayoutsAndFees({
     /** How many were sold, for "10 tickets". */
     sold?: number;
 }) {
+    /* The caller's locale, else the host's: rates and shares print in it, as `cash` does. */
+    const locale = useLocale(localeProp);
     if (!money.breakdown || !ownership) return null;
 
     const hasSales = money.gross > 0;
@@ -339,7 +343,7 @@ export function PayoutsAndFees({
                 key: "community" as const,
                 label: broker?.name ? t("feesPartyCommission", { name: broker.name }) : t("feesCommunityCommission"),
                 sub: [
-                    commissionRate != null ? t(b.vat > 0 ? "feesRateOfPriceBeforeVat" : "feesRateOfPrice", { rate: pct(commissionRate) }) : null,
+                    commissionRate != null ? t(b.vat > 0 ? "feesRateOfPriceBeforeVat" : "feesRateOfPrice", { rate: pct(commissionRate, locale) }) : null,
                     perUnitText,
                 ].filter(Boolean).join(" · ") || null,
                 /*
@@ -349,7 +353,7 @@ export function PayoutsAndFees({
                  * "Food for Thought #1" read as 6.5% (26 Nov 2026) and looked
                  * like a changed deal. The ring's arc stays the share.
                  */
-                figure: commissionRate != null ? `${pct(commissionRate)}%` : undefined,
+                figure: commissionRate != null ? `${pct(commissionRate, locale)}%` : undefined,
                 amount: b.community,
                 display: cash(b.community),
                 color: COLOR.community,
@@ -361,11 +365,11 @@ export function PayoutsAndFees({
             key: "cobuntu",
             label: t("feesCobuntu"),
             sub: cobuntuRate != null
-                ? t(isEvent ? "feesPlatformFeeRateTickets" : "feesPlatformFeeRate", { rate: pct(cobuntuRate) })
+                ? t(isEvent ? "feesPlatformFeeRateTickets" : "feesPlatformFeeRate", { rate: pct(cobuntuRate, locale) })
                 : sellerFeePct != null && sellerFeePct > 0
                     ? (sellerFeeFixed > 0
-                        ? t("feesPlatformFeeYourShare", { rate: pct(sellerFeePct), fixed: cash(sellerFeeFixed) })
-                        : t("feesPlatformFeeYourShareRate", { rate: pct(sellerFeePct) }))
+                        ? t("feesPlatformFeeYourShare", { rate: pct(sellerFeePct, locale), fixed: cash(sellerFeeFixed) })
+                        : t("feesPlatformFeeYourShareRate", { rate: pct(sellerFeePct, locale) }))
                     : t("feesPlatformFee"),
             amount: b.cobuntu,
             display: cash(b.cobuntu),
@@ -468,7 +472,7 @@ export function PayoutsAndFees({
                     <Line
                         key={s.key}
                         slice={shown ? s : { ...s, display: "" }}
-                        share={shown ? (s.figure ?? share(s.amount, whole)) : ""}
+                        share={shown ? (s.figure ?? share(s.amount, whole, locale)) : ""}
                         last={i === slices.length - 1}
                     />
                 ))}

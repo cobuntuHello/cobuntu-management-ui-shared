@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useSharedT } from "../i18n";
-import { safeLocale } from "../referrals/money";
+import { safeLocale } from "../i18n/locale";
 import { memberBuyChoice, memberViewChoice } from "./memberAccess";
 import type { MemberAccessState, SettingsUnit } from "./types";
 

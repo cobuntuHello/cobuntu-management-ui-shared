@@ -22,6 +22,23 @@ export function formatCount(n: number, locale = "en-GB"): string {
     return new Intl.NumberFormat(locale).format(n ?? 0);
 }
 
+/** A plain number in `locale`, with the caller's Intl options: 6.5 is "6,5" in pt-PT. */
+export function formatNumber(n: number, locale = "en-GB", options?: Intl.NumberFormatOptions): string {
+    return new Intl.NumberFormat(locale, options).format(n ?? 0);
+}
+
+/**
+ * A figure already in percent ("12.5" for 12.5%), as "12.5%" or "12,5%".
+ *
+ * The number in the reader's locale, then the sign, the way the copy writes a
+ * rate ("{rate}% commission"), so a figure and a sentence on one page agree.
+ * Decimals only when there are some, up to `maxDigits`; `minDigits` pins them
+ * where a column should line up ("0.0%").
+ */
+export function formatPercent(pct: number, locale = "en-GB", maxDigits = 2, minDigits = 0): string {
+    return `${formatNumber(pct, locale, { minimumFractionDigits: minDigits, maximumFractionDigits: Math.max(minDigits, maxDigits) })}%`;
+}
+
 /**
  * Viewed to bought.
  *
