@@ -3,6 +3,7 @@
 import { useSharedT } from "../i18n";
 import * as React from "react";
 import { ActionModalShell } from "./ActionModalShell";
+import { ItemRoleCards, type ItemRoleOption } from "./ItemRoles";
 import { searchPeople, minQueryLength, type PersonSearchResult, lookupUsertag, looksLikeUsertag } from "../lib/searchPeople";
 import { fetchCommunityRoster, groupRoster, rosterRoles, type RosterPerson, type RosterGroup } from "../lib/communityRoster";
 import {
@@ -155,6 +156,20 @@ export interface PersonPickerPerRecipient {
 export type PersonPickerStepTwo =
     /** Says what the action will do. Used by add-directly, host, co-seller. */
     | { kind: "consequences"; items: React.ReactNode[] }
+    /**
+     * Pick one option for the people being added: their role on the item
+     * (item roles). The caller holds the value, so its onConfirm reads it.
+     * `confirmLabel` replaces copy.confirm, so the button can say what
+     * happens ("Add as Editor").
+     */
+    | {
+        kind: "choice";
+        label: string;
+        options: ItemRoleOption[];
+        value: string;
+        onChange: (value: string) => void;
+        confirmLabel?: string;
+    }
     /** Write a note and see the email. Used by invitations. */
     | {
         kind: "compose";
@@ -715,7 +730,9 @@ export function PersonPickerModal({
                                 disabled={submitting}
                                 className="px-5 py-2.5 text-[13px] font-medium bg-zinc-900 text-white rounded-lg hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                             >
-                                {submitting ? copy.confirming : copy.confirm}
+                                {submitting
+                                    ? copy.confirming
+                                    : stepTwo.kind === "choice" && stepTwo.confirmLabel ? stepTwo.confirmLabel : copy.confirm}
                             </button>
                         )
                     )}
@@ -1201,6 +1218,13 @@ export function PersonPickerModal({
                                     {stepTwo.items.map((item, i) => <li key={i}>{item}</li>)}
                                 </ul>
                             </div>
+                        ) : stepTwo.kind === "choice" ? (
+                            <ItemRoleCards
+                                label={stepTwo.label}
+                                options={stepTwo.options}
+                                value={stepTwo.value}
+                                onChange={stepTwo.onChange}
+                            />
                         ) : (
                             <>
                                 <div>
