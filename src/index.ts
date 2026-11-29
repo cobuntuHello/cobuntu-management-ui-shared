@@ -334,6 +334,19 @@ export {
   trackerPosition,
 } from "./create/createWizardV2";
 export type { CreateKindV2, CreateStepV2, CreateStepsV2Input, TrackerPosition } from "./create/createWizardV2";
+export { CreateTracker } from "./create/v2/CreateTracker";
+export { CreatedStep, LiveStep, RequestSentStep } from "./create/v2/AfterCreate";
+export type { CreatedStepProps, LiveStepProps, RequestSentStepProps } from "./create/v2/AfterCreate";
+export { PackageStep, canRequest } from "./create/v2/PackageStep";
+export type { PackageOption, PricedTier, PackageStepProps } from "./create/v2/PackageStep";
+export { AccessSummaryCard } from "./create/v2/AccessSummaryCard";
+export { accessCombination, actChoicesFor, stopReason } from "./create/v2/access";
+export type { SeeChoice, ActChoice, Reach, AccessCombination } from "./create/v2/access";
+export { StepProgressV2, StepTitleV2 } from "./create/v2/StepChrome";
+export { CelebrationBadge, ConfettiRain } from "./create/v2/Celebration";
+export { WizardMotionStyles } from "./create/v2/motion";
+export { splitSale, keepPercent } from "./create/v2/split";
+export type { SaleSplit } from "./create/v2/split";
 
 export { CreateStepRail, StepPane, StepTransition, WizardButton, stepLabel } from "./create/CreateStepRail";
 export type { CreateWizardKind } from "./create/CreateStepRail";
