@@ -15,7 +15,7 @@
  * same call that asked a community to list it. Most hosts read "created" as
  * "live" and never learned a second step existed. v2 splits the two:
  *
- *   form steps     details -> tickets -> access (or content, for courses)
+ *   form steps     details -> tickets -> access (courses: content, then access)
  *   CREATE         on the last form step's footer ("Create event")
  *   after create   personal:  created -> package -> sent
  *                  community: live (and that is the end)
@@ -72,11 +72,13 @@ export function resolveCreateStepsV2({ kind, canChooseOwnership, ownership, canC
     if (kind === "product" && canChooseType) steps.push("type");
     steps.push("details", "tickets");
     /*
-     * A course's third step is its content (modules, lessons), as mocked. Its
-     * access settings for a community-owned course are an OPEN question in the
-     * plan doc: decide before the courses phase, then add them here.
+     * A course's third step is its content (modules, lessons), as mocked, and
+     * then the same Access & privacy step every other kind has (decided 29 Nov
+     * 2026: who can see it and who can enrol, with the "what this adds up to"
+     * card). The course is created on that step.
      */
-    steps.push(kind === "course" ? "content" : "access");
+    if (kind === "course") steps.push("content");
+    steps.push("access");
     if (ownership === "community") steps.push("live");
     else steps.push("created", "package", "sent");
     return steps;

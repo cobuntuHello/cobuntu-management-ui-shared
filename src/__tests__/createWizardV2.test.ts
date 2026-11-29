@@ -49,9 +49,11 @@ describe("resolveCreateStepsV2", () => {
       .not.toContain("type");
   });
 
-  it("a course's third step is its content", () => {
+  it("a course has its content, then the same access step as everything else (decided 29 Nov)", () => {
     expect(resolveCreateStepsV2({ kind: "course", canChooseOwnership: false, ownership: "personal" }))
-      .toEqual(["details", "tickets", "content", "created", "package", "sent"]);
+      .toEqual(["details", "tickets", "content", "access", "created", "package", "sent"]);
+    expect(resolveCreateStepsV2({ kind: "course", canChooseOwnership: true, ownership: "community" }))
+      .toEqual(["ownership", "details", "tickets", "content", "access", "live"]);
   });
 });
 
@@ -62,7 +64,7 @@ describe("moving through v2", () => {
   it("creates on the last form step", () => {
     expect(createStepOf(member)).toBe("access");
     expect(createStepOf(community)).toBe("access");
-    expect(createStepOf(resolveCreateStepsV2({ kind: "course", canChooseOwnership: false, ownership: "personal" }))).toBe("content");
+    expect(createStepOf(resolveCreateStepsV2({ kind: "course", canChooseOwnership: false, ownership: "personal" }))).toBe("access");
   });
 
   it("no way back into the form once the item exists", () => {
