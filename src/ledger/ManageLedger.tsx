@@ -1,7 +1,8 @@
 import { Fragment, useState } from "react";
 import type { ItemLedger, LedgerMovement } from "./types";
 import type { StripeDestination } from "../overview/types";
-import { formatMoney } from "../overview/format";
+import { formatMoney, formatNumber } from "../overview/format";
+import { useLocale } from "../i18n/locale";
 import { downloadTable, type ExportColumn, type ExportFormat } from "../export/tableExport";
 import { ExportMenu } from "../export/ExportMenu";
 import { EmptyState, LedgerIcon } from "../overview/EmptyState";
@@ -181,10 +182,10 @@ const TONE: Record<string, string> = {
 };
 
 /** "SUMMER20, 20% off" (or "SUMMER20, €5.00 off" when the percent is unknown). */
-function discountLabel(m: LedgerMovement, cash: (n: number) => string, t: (key: string, vars?: Record<string, string | number>) => string): string | null {
+function discountLabel(m: LedgerMovement, cash: (n: number) => string, num: (n: number) => string, t: (key: string, vars?: Record<string, string | number>) => string): string | null {
     if (!m.discount) return null;
     return m.discount.percentOff != null
-        ? t("ledgerCodePercent", { code: m.discount.code, percent: m.discount.percentOff })
+        ? t("ledgerCodePercent", { code: m.discount.code, percent: num(m.discount.percentOff) })
         : t("ledgerCodeAmount", { code: m.discount.code, amount: cash(m.discount.amount) });
 }
 
@@ -194,13 +195,14 @@ const isFreeAccess = (m: LedgerMovement) => m.kind === "add" || m.kind === "gift
 export function ManageLedger({
     ledger,
     showCommunity = true,
-    locale = "en-GB",
+    locale: localeProp,
     t,
     onRefund,
 }: {
     ledger: ItemLedger;
     /** Show the community's cut as its own column. */
     showCommunity?: boolean;
+    /** Omitted: the host's (`shared.managementUi.locale`), en-GB when it gives none. */
     locale?: string;
     t: (key: string, vars?: Record<string, string | number>) => string;
     /**
@@ -222,7 +224,10 @@ export function ManageLedger({
     onRefund?: (saleId: string, reason: string) => Promise<{ ok: boolean; error?: string }>;
 }) {
     const { movements, currency } = ledger;
+    /* The READER's locale: the community app passes none, so this printed en-GB in a Portuguese tab. */
+    const locale = useLocale(localeProp);
     const cash = (n: number) => formatMoney(n, currency, locale);
+    const num = (n: number) => formatNumber(n, locale, { maximumFractionDigits: 2 });
     const day = (iso: string) =>
         new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
     const dayTime = (iso: string) =>
@@ -439,6 +444,7 @@ export function ManageLedger({
                                             paired={paired}
                                             showCommunity={showCommunity}
                                             cash={cash}
+                                            num={num}
                                             day={day}
                                             t={t}
                                             onOpen={openPanel}
@@ -462,6 +468,7 @@ export function ManageLedger({
                     m={selectedMovement}
                     visible={panelVisible}
                     cash={cash}
+                    num={num}
                     day={day}
                     dayTime={dayTime}
                     t={t}
@@ -475,7 +482,7 @@ export function ManageLedger({
 }
 
 function Row({
-    m, paired, showCommunity, cash, day, t, onOpen,
+    m, paired, showCommunity, cash, num, day, t, onOpen,
 }: {
     m: LedgerMovement;
     /** A refund rendered directly under its sale — indented, muted background,
@@ -483,6 +490,7 @@ function Row({
     paired: boolean;
     showCommunity: boolean;
     cash: (n: number) => string;
+    num: (n: number) => string;
     day: (iso: string) => string;
     t: (key: string, vars?: Record<string, string | number>) => string;
     onOpen: (m: LedgerMovement) => void;
@@ -518,7 +526,7 @@ function Row({
         /* A bought gift is the buyer's sale; say who has it. */
         m.kind === "sale" && m.giftRecipient ? t("ledgerGiftFor", { name: m.giftRecipient }) : null,
         /* "SUMMER20, 20% off": the code is why this sale is smaller. */
-        m.kind === "sale" ? discountLabel(m, cash, t) : null,
+        m.kind === "sale" ? discountLabel(m, cash, num, t) : null,
         /* Who gave it away. */
         isFreeAccess(m) && m.byName ? t("ledgerGivenBy", { name: m.byName }) : null,
         m.reason,
@@ -670,11 +678,12 @@ function FilterDropdown({
  * other way round.
  */
 function BreakdownPanel({
-    m, visible, cash, day, dayTime, t, onClose, onRefund, alreadyRefunded,
+    m, visible, cash, num, day, dayTime, t, onClose, onRefund, alreadyRefunded,
 }: {
     m: LedgerMovement;
     visible: boolean;
     cash: (n: number) => string;
+    num: (n: number) => string;
     day: (iso: string) => string;
     dayTime: (iso: string) => string;
     t: (key: string, vars?: Record<string, string | number>) => string;
@@ -760,7 +769,7 @@ function BreakdownPanel({
                                         "SUMMER20, 20% off  -€5.00". */}
                                     {m.discount && (
                                         <tr className="border-b border-zinc-100">
-                                            <td className="px-4 py-2.5 text-zinc-500">{discountLabel(m, cash, t)}</td>
+                                            <td className="px-4 py-2.5 text-zinc-500">{discountLabel(m, cash, num, t)}</td>
                                             <td className="px-4 py-2.5 text-zinc-500 text-right tabular-nums">{`-${cash(m.discount.amount)}`}</td>
                                         </tr>
                                     )}

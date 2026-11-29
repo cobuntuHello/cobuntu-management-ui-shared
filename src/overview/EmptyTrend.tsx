@@ -1,5 +1,6 @@
 import type { OverviewStats } from "./types";
 import { emptyTrendSpan, type OverviewRange } from "./format";
+import { useLocale } from "../i18n/locale";
 
 /**
  * The trend's place before there is a trend: fewer than two weeks of data.
@@ -20,7 +21,7 @@ const W = 600;
 const H = 200;
 
 export function EmptyTrend({
-    weekly, range, locale = "en-GB", t, now,
+    weekly, range, locale: localeProp, t, now,
 }: {
     weekly: OverviewStats["weekly"];
     range: OverviewRange;
@@ -29,6 +30,7 @@ export function EmptyTrend({
     /** For tests: the day the axis counts back from when there is no data. */
     now?: Date;
 }) {
+    const locale = useLocale(localeProp);
     const span = emptyTrendSpan(weekly ?? [], range, now);
     const shortDate = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" });
 

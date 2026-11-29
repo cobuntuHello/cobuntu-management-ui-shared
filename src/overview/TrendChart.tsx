@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import type { OverviewStats } from "./types";
-import { formatMoney } from "./format";
+import { formatCount, formatMoney } from "./format";
+import { useLocale } from "../i18n/locale";
 
 /**
  * Views and earnings over time.
@@ -57,7 +58,7 @@ function niceTop(max: number): number {
 }
 
 export function TrendChart({
-    weekly, currency = "EUR", locale = "en-GB", t,
+    weekly, currency = "EUR", locale: localeProp, t,
 }: {
     weekly: OverviewStats["weekly"];
     currency?: string;
@@ -66,6 +67,8 @@ export function TrendChart({
 }) {
     const uid = useId().replace(/:/g, "");
     const [hover, setHover] = useState<number | null>(null);
+    /* The caller's locale, else the host's: the readout and the scale print in it. */
+    const locale = useLocale(localeProp);
 
     if (!hasTrend(weekly)) return null;
 
@@ -110,11 +113,11 @@ export function TrendChart({
             <div className="mt-1.5 flex min-h-[20px] flex-wrap items-baseline gap-x-3.5 gap-y-0.5">
                 <span className="text-[12.5px] font-semibold text-zinc-900">{shortDate(shown.week)}</span>
                 <span className="text-[12.5px] text-zinc-600">
-                    <span className="font-semibold text-sky-700">{shown.views}</span>{" "}
+                    <span className="font-semibold text-sky-700">{formatCount(shown.views, locale)}</span>{" "}
                     {t("overviewViews").toLowerCase()}
                 </span>
                 <span className="text-[12.5px] text-zinc-600">
-                    <span className="font-semibold">{shown.sold}</span> {t("overviewSold").toLowerCase()}
+                    <span className="font-semibold">{formatCount(shown.sold, locale)}</span> {t("overviewSold").toLowerCase()}
                 </span>
                 {earned && (
                     <span className="text-[12.5px] text-zinc-600">
@@ -135,7 +138,7 @@ export function TrendChart({
                 <div className="pointer-events-none absolute inset-y-0 left-0 flex w-9 flex-col justify-between">
                     {[viewTop, viewTop / 2, 0].map((v) => (
                         <span key={v} className="text-[10px] leading-none text-zinc-400 tabular-nums">
-                            {Math.round(v)}
+                            {formatCount(Math.round(v), locale)}
                         </span>
                     ))}
                 </div>
