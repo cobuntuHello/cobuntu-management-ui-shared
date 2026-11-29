@@ -75,6 +75,11 @@ const CSS = `
 .cw2 .cw2-tog[aria-checked=true]{background:var(--cw2-accent)}.cw2 .cw2-tog[aria-checked=true]::after{left:19px}
 .cw2 .cw2-add{font:inherit;width:100%;height:44px;border:1px dashed #d4d4d8;background:transparent;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:#3f3f46;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
 .cw2 .cw2-add:hover{border-color:var(--cw2-accent);color:var(--cw2-edge);background:var(--cw2-wash)}
+.cw2 .cw2-don .group{background:#fff!important;border:2px solid var(--cw2-line,#efe6dd)!important;border-bottom-width:4px!important;border-radius:18px!important;padding:12px 16px!important;min-height:64px;gap:14px!important;transition:transform .2s cubic-bezier(.3,1.6,.5,1),border-color .15s}
+.cw2 .cw2-don .group:hover{transform:translateY(-3px);border-color:var(--cw2-accent)!important}
+.cw2 .cw2-don .group>div:first-child{width:40px!important;height:40px!important;border-radius:13px!important;background:#ffe4e6!important;color:#be123c!important}
+.cw2 .cw2-don .group p:first-child{font-size:15px!important;font-weight:600!important;color:#18181b!important}
+.cw2 .cw2-don .group p:nth-child(2){font-size:12.5px!important;color:#71717a!important}
 @media (prefers-reduced-motion:reduce){.cw2 *,.cw2 *::before,.cw2 *::after{animation:none!important;transition:none!important}.cw2 .cw2-rain{display:none}}
 `;
 
