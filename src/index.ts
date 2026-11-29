@@ -19,6 +19,10 @@ export type {
   PersonPickerModalProps, PersonPickerCopy, PersonPickerStepTwo,
   PersonPickerEmails, PersonPickerPerRecipient, PersonPickerTierStep,
 } from "./ui/PersonPickerModal";
+// Item roles: the role list in a person's panel, the role cards in Add, and
+// what a role can change.
+export { ItemRoleRadioList, ItemRoleCards, ItemRoleCapabilityList } from "./ui/ItemRoles";
+export type { ItemRoleOption } from "./ui/ItemRoles";
 
 /*
  * Staging people. Exported whole because the wrappers need the same identity
