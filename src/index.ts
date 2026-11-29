@@ -346,9 +346,11 @@ export type { PackageOption, PricedTier, PackageStepProps } from "./create/v2/Pa
 export { AccessSummaryCard } from "./create/v2/AccessSummaryCard";
 export { accessCombination, actChoicesFor, stopReason } from "./create/v2/access";
 export type { SeeChoice, ActChoice, Reach, AccessCombination } from "./create/v2/access";
-export { StepProgressV2, StepTitleV2 } from "./create/v2/StepChrome";
+export { StepProgressV2, StepStage, StepTitleV2 } from "./create/v2/StepChrome";
 export { CelebrationBadge, ConfettiRain } from "./create/v2/Celebration";
 export { WizardMotionStyles } from "./create/v2/motion";
+export { NewChip, ROW_TINT, SectionLabel, V2AddButton, V2Row, V2TicketRow, V2ToggleRow } from "./create/v2/Rows";
+export type { RowTint } from "./create/v2/Rows";
 export { splitSale, keepPercent } from "./create/v2/split";
 export type { SaleSplit } from "./create/v2/split";
 

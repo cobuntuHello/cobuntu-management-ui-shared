@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useSharedT } from "../../i18n";
 import { WizardMotionStyles } from "./motion";
 
@@ -37,17 +37,60 @@ export function StepProgressV2({ n, total, title, next, icon }: {
         className="relative mb-1 mt-3.5 h-4 rounded-full bg-[#efe8e1]"
         style={{ boxShadow: "inset 0 2px 0 rgba(0,0,0,.05)" }}
       >
-        <div className="cw2-grow relative h-full overflow-hidden rounded-full" style={{ width: `${pct}%`, background: "var(--cw2-accent)" }}>
+        <div
+          className="cw2-grow cw2-shine relative h-full overflow-hidden rounded-full"
+          style={{ width: `${pct}%`, background: "var(--cw2-accent)", transition: "width .6s cubic-bezier(.3,1.25,.5,1)" }}
+        >
           <span aria-hidden className="absolute left-2 right-2 top-[3px] h-1 rounded-full bg-white/40" />
         </div>
+        {/*
+          * The step's icon rides the fill. Inverted: a solid accent knob with a
+          * white glyph and a white ring, the same language as the tilted badge
+          * beside the title. The first cut was a white disc on the accent bar,
+          * which read as a muddy half-transparent circle where the two met.
+          * It slides to the next step instead of jumping.
+          */}
         <span
           aria-hidden
-          className="absolute top-1/2 -ml-[18px] -mt-[18px] flex h-9 w-9 items-center justify-center rounded-full border-[3px] bg-white"
-          style={{ left: `${pct}%`, borderColor: "var(--cw2-accent)", color: "var(--cw2-edge)", boxShadow: "0 3px 0 var(--cw2-edge)" }}
+          className="absolute top-1/2 -ml-[18px] -mt-[18px] flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-white text-white"
+          style={{
+            left: `${pct}%`,
+            background: "var(--cw2-accent)",
+            boxShadow: "0 3px 0 var(--cw2-edge)",
+            transition: "left .6s cubic-bezier(.3,1.25,.5,1)",
+          }}
         >
           {icon}
         </span>
       </div>
+    </div>
+  );
+}
+
+/**
+ * What sits under the progress bar and title: each time the step changes its
+ * parts rise in one after another (the approved playful motion).
+ *
+ * It re-triggers by hand rather than re-mounting: the form behind these steps is
+ * one mounted component that holds the seller's work, so a `key` here would
+ * throw it away. Dropping the class, forcing a reflow and putting it back
+ * restarts the CSS animation on elements that never left the tree.
+ *
+ * Put `cw2-rows` on a container to make ITS children rise too, a little later.
+ */
+export function StepStage({ step, children, className }: { step: string; children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.classList.remove("cw2-go");
+    void el.offsetWidth;
+    el.classList.add("cw2-go");
+  }, [step]);
+  return (
+    <div ref={ref} className={`cw2 cw2-stage${className ? ` ${className}` : ""}`}>
+      <WizardMotionStyles />
+      {children}
     </div>
   );
 }
