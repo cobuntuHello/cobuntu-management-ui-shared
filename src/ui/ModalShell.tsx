@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { usePortalTarget } from "./portalContainer";
+import { useV2Window } from "../create/v2/window";
 
 /**
  * Fixed-height modal with header/body/footer slots.
@@ -49,6 +50,8 @@ export interface ModalShellProps {
    * default so the 49 existing dialogs look exactly as before.
    */
   plain?: boolean;
+  /** v2 wizard windows only: the glyph in the round chip above the title. */
+  icon?: React.ReactNode;
 }
 
 export function ModalShell({
@@ -65,7 +68,10 @@ export function ModalShell({
   dismissOnBackdrop = true,
   className,
   plain = false,
+  icon,
 }: ModalShellProps) {
+  // Inside a v2 create wizard every window takes the playful look.
+  const v2 = useV2Window();
   // Inside an embedding host's themed wrapper when it provides one.
   const portalTarget = usePortalTarget();
   const tChrome = useSharedT("shared.managementUi.modalChrome");
@@ -124,31 +130,34 @@ export function ModalShell({
     >
       <div
         className={cn(
-          "rounded-xl shadow-xl flex flex-col",
+          v2 ? "rounded-[22px] shadow-2xl flex flex-col cw2-shell" : "rounded-xl shadow-xl flex flex-col",
           widthClass,
           className,
         )}
         // Theme-aware: consuming apps that set --bg-color / --text-color / --brand-color
         // (the community-app, per community) get the community's theme; apps that don't
         // (the admin) fall back to the original white/zinc light look.
-        style={{ maxHeight, background: "var(--bg-color, #ffffff)", color: "var(--text-color, #18181b)" }}
+        style={{ maxHeight, background: v2 ? "#ffffff" : "var(--bg-color, #ffffff)", color: "var(--text-color, #18181b)" }}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
       >
         {(title || headerExtra || !hideCloseButton) && (
           <header
-            className={`flex items-start gap-3 px-6 pt-5 ${plain ? "pb-1" : "pb-4 border-b"}`}
-            style={{ borderColor: "color-mix(in srgb, var(--text-color, #18181b) 10%, transparent)" }}
+            className={v2 ? "flex items-start gap-3 px-7 pt-7 pb-1" : `flex items-start gap-3 px-6 pt-5 ${plain ? "pb-1" : "pb-4 border-b"}`}
+            style={v2 ? undefined : { borderColor: "color-mix(in srgb, var(--text-color, #18181b) 10%, transparent)" }}
           >
             <div className="flex-1 min-w-0">
+              {v2 && icon && (
+                <span aria-hidden className="mb-4 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-[#ececee] text-zinc-700">{icon}</span>
+              )}
               {title && (
-                <h2 className="text-[15px] font-semibold leading-tight truncate">
+                <h2 className={v2 ? "text-[22px] font-bold leading-tight tracking-tight" : "text-[15px] font-semibold leading-tight truncate"}>
                   {title}
                 </h2>
               )}
               {subtitle && (
-                <p className="text-[13px] mt-0.5" style={{ color: "color-mix(in srgb, var(--text-color, #18181b) 55%, transparent)" }}>{subtitle}</p>
+                <p className={v2 ? "mt-1.5 text-[14px] leading-relaxed text-zinc-600" : "text-[13px] mt-0.5"} style={v2 ? undefined : { color: "color-mix(in srgb, var(--text-color, #18181b) 55%, transparent)" }}>{subtitle}</p>
               )}
               {headerExtra && <div className="mt-3">{headerExtra}</div>}
             </div>
@@ -162,26 +171,26 @@ export function ModalShell({
                 // tip banner) -- this shell's own X used to be a bare
                 // unfilled icon, the one dismiss affordance in the product
                 // that didn't match the rest.
-                className="shrink-0 -mr-1 -mt-1 w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-colors"
-                style={{
+                className={v2 ? "shrink-0 -mr-2 -mt-2 w-11 h-11 rounded-full flex items-center justify-center cursor-pointer" : "shrink-0 -mr-1 -mt-1 w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-colors"}
+                style={v2 ? undefined : {
                   color: "color-mix(in srgb, var(--text-color, #18181b) 55%, transparent)",
                   background: "color-mix(in srgb, var(--text-color, #18181b) 6%, transparent)",
                 }}
               >
-                <X className="size-4" />
+                {v2 ? (<span className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-[#ececee] text-zinc-600"><X className="size-4" /></span>) : <X className="size-4" />}
               </button>
             )}
           </header>
         )}
 
-        <div className="flex-1 min-h-0 overflow-y-auto px-6 py-5">
+        <div className={v2 ? "flex-1 min-h-0 overflow-y-auto px-7 py-5" : "flex-1 min-h-0 overflow-y-auto px-6 py-5"}>
           {children}
         </div>
 
         {footer && (
           <footer
-            className={`px-6 py-4 rounded-b-xl ${plain ? "pt-2" : "border-t"}`}
-            style={plain ? undefined : {
+            className={v2 ? "px-7 py-4 rounded-b-[22px] border-t border-[#ececee] bg-white" : `px-6 py-4 rounded-b-xl ${plain ? "pt-2" : "border-t"}`}
+            style={plain || v2 ? undefined : {
               borderColor: "color-mix(in srgb, var(--text-color, #18181b) 10%, transparent)",
               background: "color-mix(in srgb, var(--text-color, #18181b) 3%, transparent)",
             }}
