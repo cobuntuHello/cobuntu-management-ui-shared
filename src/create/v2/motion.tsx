@@ -73,7 +73,7 @@ const CSS = `
 .cw2 .cw2-tog{display:block;width:40px;height:24px;border-radius:999px;background:#d4d4d8;position:relative;flex:none;transition:background .2s}
 .cw2 .cw2-tog::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:999px;background:#fff;transition:left .35s cubic-bezier(.3,1.7,.5,1)}
 .cw2 .cw2-tog[data-on=true]{background:var(--cw2-accent)}
-.cw2 .cw2-row[role=switch]>.cw2-tog{background:#d4d4d8}.cw2 .cw2-row[role=switch]>.cw2-tog[data-on=true]{background:var(--cw2-accent)}.cw2 .cw2-tog[data-on=true]::after{left:19px}
+.cw2 .cw2-row[role=switch]>.cw2-tog{background-color:#d4d4d8!important}.cw2 .cw2-row[role=switch]>.cw2-tog[data-on=true]{background-color:var(--cw2-accent)!important}.cw2 .cw2-tog[data-on=true]::after{left:19px}
 .cw2 .cw2-add{font:inherit;width:100%;height:44px;border:1px dashed #d4d4d8;background:transparent;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:#3f3f46;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
 .cw2 .cw2-add:hover{border-color:var(--cw2-accent);color:var(--cw2-edge);background:var(--cw2-wash)}
 .cw2 .cw2-don .group{background:#fff!important;border:2px solid var(--cw2-line,#efe6dd)!important;border-bottom-width:4px!important;border-radius:18px!important;padding:12px 16px!important;min-height:64px;gap:14px!important;transition:transform .2s cubic-bezier(.3,1.6,.5,1),border-color .15s}
