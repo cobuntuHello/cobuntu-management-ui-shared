@@ -123,7 +123,13 @@ export function V2TicketRow({
   );
 }
 
-/** A row with an on/off switch instead of a chevron. */
+/**
+ * A row with an on/off switch instead of a chevron.
+ *
+ * The WHOLE row is the control (a switch you can hit anywhere on its card); the
+ * pill on the right only shows whether it is on. It was a card with a tiny
+ * switch inside, which asked for a precise click on a 40px target.
+ */
 export function V2ToggleRow({
   icon,
   tint,
@@ -144,22 +150,23 @@ export function V2ToggleRow({
   testId?: string;
 }) {
   return (
-    <div className="cw2-row" data-static data-testid={testId}>
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={typeof title === "string" ? title : undefined}
+      className="cw2-row"
+      disabled={disabled}
+      onClick={onToggle}
+      data-testid={testId}
+    >
       <Bubble icon={icon} tint={tint} />
       <span className="cw2-t">
         <b>{title}</b>
         {sub ? <span>{sub}</span> : null}
       </span>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-label={typeof title === "string" ? title : undefined}
-        className="cw2-tog"
-        disabled={disabled}
-        onClick={onToggle}
-      />
-    </div>
+      <span aria-hidden className="cw2-tog" data-on={checked ? "true" : "false"} />
+    </button>
   );
 }
 

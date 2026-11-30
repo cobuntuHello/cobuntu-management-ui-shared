@@ -31,7 +31,9 @@
  * before details. The user compared both with a picker on step 1 and chose
  * the steps.
  *
- * `resume` is gone as a step: drafts become a banner on details.
+ * `resume` is a step again (30 Nov): a host with unfinished drafts sees them on
+ * a step of their own before anything else, not as a banner on details. It is
+ * only there while there are drafts to offer.
  * `commerce`, `members` and `settings` fold into `tickets`.
  * `listing` becomes `package`, after create. `done` becomes created/live/sent.
  */
@@ -39,6 +41,7 @@
 export type CreateKindV2 = "event" | "product" | "course";
 
 export type CreateStepV2 =
+    | "resume"
     | "ownership"
     | "type"
     | "details"
@@ -61,13 +64,16 @@ export interface CreateStepsV2Input {
      * `physicalProductsEnabled`). Ignored for events and courses.
      */
     canChooseType?: boolean;
+    /** Unfinished drafts to offer: adds the `resume` step first. */
+    hasDrafts?: boolean;
 }
 
 /** Steps that exist only once the item does. */
 const AFTER_CREATE: ReadonlySet<CreateStepV2> = new Set(["created", "live", "package", "sent"]);
 
-export function resolveCreateStepsV2({ kind, canChooseOwnership, ownership, canChooseType = false }: CreateStepsV2Input): CreateStepV2[] {
+export function resolveCreateStepsV2({ kind, canChooseOwnership, ownership, canChooseType = false, hasDrafts = false }: CreateStepsV2Input): CreateStepV2[] {
     const steps: CreateStepV2[] = [];
+    if (hasDrafts) steps.push("resume");
     if (canChooseOwnership) steps.push("ownership");
     if (kind === "product" && canChooseType) steps.push("type");
     steps.push("details", "tickets");
