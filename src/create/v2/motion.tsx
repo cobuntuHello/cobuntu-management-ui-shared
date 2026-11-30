@@ -84,6 +84,16 @@ const CSS = `
 .cw2-window h2{font-size:22px!important;font-weight:700!important;letter-spacing:-.01em;line-height:1.2!important;font-family:inherit!important;color:#18181b}
 .cw2-window h2+p{margin-top:6px;font-size:14px!important;line-height:1.5;color:#52525b!important}
 .cw2-window [data-slot=dialog-footer],.cw2-window footer{border-top:1px solid #ececee;margin:20px -28px -28px;padding:16px 28px;background:#fff;border-radius:0 0 22px 22px}
+.cw2-shell label.uppercase,.cw2-window label.uppercase{font-size:11px!important;font-weight:700!important;letter-spacing:.1em!important;color:#8a6a52!important}
+.cw2-shell input:not([type=checkbox]):not([type=radio]):not([role=switch]):not([type=range]),.cw2-shell textarea,.cw2-shell select,.cw2-window input:not([type=checkbox]):not([type=radio]):not([role=switch]):not([type=range]),.cw2-window textarea,.cw2-window select{border:2px solid #efe6dd!important;border-radius:12px!important;background:#fff!important;font-size:14px!important;transition:border-color .15s}
+.cw2-shell input:focus,.cw2-shell textarea:focus,.cw2-shell select:focus,.cw2-window input:focus,.cw2-window textarea:focus,.cw2-window select:focus{border-color:var(--brand-color,#cc8450)!important;box-shadow:none!important;outline:none!important}
+.cw2-shell div.flex.items-center.border.rounded-lg,.cw2-window div.flex.items-center.border.rounded-lg{border:2px solid #efe6dd!important;border-radius:12px!important;background:#fff!important}
+.cw2-shell div.flex.items-center.border.rounded-lg input,.cw2-window div.flex.items-center.border.rounded-lg input{border:0!important;border-radius:0!important}
+.cw2-shell .rounded-xl.border,.cw2-shell .rounded-2xl.border,.cw2-window .rounded-xl.border,.cw2-window .rounded-2xl.border{border:2px solid #efe6dd!important;border-bottom-width:4px!important;border-radius:18px!important;background:#fff!important}
+.cw2-shell .rounded-2xl.bg-zinc-50,.cw2-shell .rounded-xl.bg-zinc-50{background:#fff!important;border:2px solid #efe6dd!important;border-bottom-width:4px!important;border-radius:18px!important}
+.cw2-window .flex.flex-wrap>button:not([data-slot]),.cw2-shell .flex.flex-wrap>button.border{border:2px solid #efe6dd!important;border-bottom-width:4px!important;border-radius:14px!important;background:#fff!important;padding:8px 14px!important;font-weight:500;transition:transform .2s cubic-bezier(.3,1.6,.5,1),border-color .15s,background .15s}
+.cw2-window .flex.flex-wrap>button:not([data-slot]):hover{transform:translateY(-2px);border-color:var(--brand-color,#cc8450)!important}
+.cw2-window .flex.flex-wrap>button[aria-pressed=true],.cw2-window .flex.flex-wrap>button[aria-checked=true],.cw2-window .flex.flex-wrap>button[data-state=on]{border-color:var(--brand-color,#cc8450)!important;background:color-mix(in srgb,var(--brand-color,#cc8450) 9%,#fff)!important}
 @media (prefers-reduced-motion:reduce){.cw2 *,.cw2 *::before,.cw2 *::after{animation:none!important;transition:none!important}.cw2 .cw2-rain{display:none}}
 `;
 
