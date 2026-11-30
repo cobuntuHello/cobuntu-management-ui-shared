@@ -123,6 +123,8 @@ div.cw2-tile{cursor:default}div.cw2-tile:hover{transform:none;border-color:#efe6
 .cw2-ticketcard .cw2-tear{position:relative;width:0;border-left:2px dashed #e7e2dc;margin:14px 0}
 .cw2-ticketcard .cw2-tear::before,.cw2-ticketcard .cw2-tear::after{content:"";position:absolute;left:-12px;width:22px;height:22px;border-radius:999px;background:#fffaf5;border:2px solid #efe6dd}
 .cw2-ticketcard .cw2-tear::before{top:-26px}.cw2-ticketcard .cw2-tear::after{bottom:-26px}
+.cw2-shell .cw2-bare,.cw2-window .cw2-bare,.cw2-shell input.cw2-bare{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;height:auto!important;min-height:0!important;padding:0!important;outline:none!important}
+.cw2-shell footer{background:#fff!important}
 .cw2-bare{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;height:auto!important;min-height:0!important;padding:0!important;outline:none!important}
 .cw2-gbtn{font:inherit;font-size:14px;font-weight:500;background:transparent;border:0;border-radius:10px;padding:0 14px;height:44px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:#3f3f46}
 .cw2-gbtn:hover{background:#f4f4f5}.cw2-gbtn[data-danger]{color:#b91c1c}
