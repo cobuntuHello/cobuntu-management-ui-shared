@@ -149,7 +149,7 @@ export function ModalShell({
           >
             <div className="flex-1 min-w-0">
               {v2 && icon && (
-                <span aria-hidden className="mb-4 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-[#ececee] text-zinc-700">{icon}</span>
+                <span aria-hidden className="cw2-wbadge mb-4">{icon}</span>
               )}
               {title && (
                 <h2 className={v2 ? "text-[22px] font-bold leading-tight tracking-tight" : "text-[15px] font-semibold leading-tight truncate"}>

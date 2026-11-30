@@ -95,6 +95,40 @@ const CSS = `
 .cw2-window .flex.flex-wrap>button:not([data-slot]):hover{transform:translateY(-2px);border-color:var(--brand-color,#cc8450)!important}
 .cw2-window .flex.flex-wrap>button[aria-pressed=true],.cw2-window .flex.flex-wrap>button[aria-checked=true],.cw2-window .flex.flex-wrap>button[data-state=on]{border-color:var(--brand-color,#cc8450)!important;background:color-mix(in srgb,var(--brand-color,#cc8450) 9%,#fff)!important}
 @media (prefers-reduced-motion:reduce){.cw2 *,.cw2 *::before,.cw2 *::after{animation:none!important;transition:none!important}.cw2 .cw2-rain{display:none}}
+
+.cw2-shell{background:#fffaf5!important;position:relative;overflow:hidden;--pw-c:var(--brand-color,#cc8450);--pw-cd:color-mix(in srgb,var(--brand-color,#cc8450) 70%,#000);--pw-cl:color-mix(in srgb,var(--brand-color,#cc8450) 12%,#fff)}
+.cw2-shell::before{content:"";position:absolute;left:-90px;top:-130px;width:460px;height:320px;pointer-events:none;filter:blur(36px);background:radial-gradient(50% 50% at 50% 50%,var(--pw-cl),transparent 72%);animation:cw2Aura 12s ease-in-out infinite alternate}
+@keyframes cw2Aura{to{transform:translate(40px,26px) scale(1.06)}}
+.cw2-shell>*{position:relative;z-index:1}
+.cw2-wbadge{position:relative;width:56px;height:56px;border-radius:18px;background:var(--pw-c);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 5px 0 var(--pw-cd);transform:rotate(-6deg);animation:cw2BadgeIn .7s cubic-bezier(.3,1.7,.5,1) .1s both,cw2Wiggle 5s ease-in-out 2s infinite}
+.cw2-wbadge svg{width:26px;height:26px}
+@keyframes cw2BadgeIn{from{transform:scale(0) rotate(-45deg)}}
+@keyframes cw2Wiggle{0%,84%,100%{transform:rotate(-6deg)}88%{transform:rotate(7deg)}92%{transform:rotate(-11deg)}96%{transform:rotate(1deg)}}
+@keyframes cw2WinRise{from{opacity:0;transform:translateY(14px)}}
+.cw2-shell .cw2-wrise>*{animation:cw2WinRise .55s cubic-bezier(.2,.9,.3,1.15) both}
+.cw2-shell .cw2-wrise>*:nth-child(2){animation-delay:.05s}.cw2-shell .cw2-wrise>*:nth-child(3){animation-delay:.1s}.cw2-shell .cw2-wrise>*:nth-child(4){animation-delay:.15s}.cw2-shell .cw2-wrise>*:nth-child(5){animation-delay:.2s}.cw2-shell .cw2-wrise>*:nth-child(6){animation-delay:.25s}.cw2-shell .cw2-wrise>*:nth-child(n+7){animation-delay:.3s}
+.cw2-wsec{display:flex;align-items:center;gap:10px;margin:26px 0 10px;font-size:15px;font-weight:600;color:#18181b}
+.cw2-sq{width:26px;height:26px;border-radius:8px;background:var(--pw-c,#cc8450);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 2px 0 var(--pw-cd,#a65a2a);transform:rotate(-6deg)}
+.cw2-sq svg{width:15px;height:15px}
+.cw2-tile{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;min-height:64px;padding:10px 12px 10px 16px;background:#fff!important;border:2px solid #efe6dd!important;border-bottom-width:4px!important;border-radius:16px!important;box-shadow:none!important;font:inherit;text-align:left;color:#18181b;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.6,.5,1),border-color .2s}
+.cw2-tile:hover{transform:translateY(-2px);border-color:var(--pw-c,#cc8450)!important}
+div.cw2-tile{cursor:default}div.cw2-tile:hover{transform:none;border-color:#efe6dd!important}
+.cw2-tile[aria-checked=true]{border-color:var(--pw-c,#cc8450)!important;background:var(--pw-cl,#fbf1ea)!important}
+.cw2-tile .cw2-ico{color:var(--pw-cd,#a65a2a);display:flex;flex:none}
+.cw2-tile .cw2-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cw2-tile .cw2-tt b{font-size:15px;font-weight:500}
+.cw2-tile .cw2-tt span{font-size:13px;color:#71717a}
+.cw2-tile .cw2-st{font-size:14px;color:#52525b;display:flex;align-items:center;gap:2px}
+.cw2-ticketcard{position:relative;display:flex;background:#fff;border-radius:18px;min-height:118px;border:2px solid #efe6dd;box-shadow:0 4px 0 #efe6dd}
+.cw2-ticketcard .cw2-tear{position:relative;width:0;border-left:2px dashed #e7e2dc;margin:14px 0}
+.cw2-ticketcard .cw2-tear::before,.cw2-ticketcard .cw2-tear::after{content:"";position:absolute;left:-12px;width:22px;height:22px;border-radius:999px;background:#fffaf5;border:2px solid #efe6dd}
+.cw2-ticketcard .cw2-tear::before{top:-26px}.cw2-ticketcard .cw2-tear::after{bottom:-26px}
+.cw2-bare{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;height:auto!important;min-height:0!important;padding:0!important;outline:none!important}
+.cw2-gbtn{font:inherit;font-size:14px;font-weight:500;background:transparent;border:0;border-radius:10px;padding:0 14px;height:44px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:#3f3f46}
+.cw2-gbtn:hover{background:#f4f4f5}.cw2-gbtn[data-danger]{color:#b91c1c}
+.cw2-pribtn{font:inherit;font-size:15px;font-weight:600;background:var(--primary-btn-bg,var(--brand-color,#cc8450));color:var(--brand-contrast,#fff);border:0;border-radius:10px;padding:0 28px;height:44px;cursor:pointer;flex:none}
+.cw2-pribtn:disabled{opacity:.4}
+@media (prefers-reduced-motion:reduce){.cw2-shell *,.cw2-shell::before{animation:none!important}}
 `;
 
 /*
