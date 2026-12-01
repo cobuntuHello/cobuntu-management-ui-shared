@@ -17,6 +17,7 @@ import { money, shortDate } from "./format";
 import type { DateOptions, DateQuote, ListingTransport } from "./transport";
 import type { BookingView } from "./types";
 import { Sheet } from "./ui";
+import { Select } from "../../ui/Select";
 
 // ── the card ────────────────────────────────────────────────────────────────
 
@@ -171,9 +172,15 @@ export function RequestSheet({ say, transport, eventId, booking, guestCount, loc
                             <p>{say("sheetDateHint")}</p>
                             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                                 <input className="cbtl-input" type="date" value={day} disabled={busy} onChange={(e) => setDay(e.target.value)} aria-label={say("sheetDay")} style={{ flex: "1 1 160px" }} />
-                                <select className="cbtl-select" value={hours} disabled={busy} onChange={(e) => setHours(Number(e.target.value))} aria-label={say("sheetHours")} style={{ flex: "0 0 120px", height: 42 }}>
-                                    {(options?.durations ?? DEFAULT_DURATIONS).map((h) => <option key={h} value={h}>{h}h</option>)}
-                                </select>
+                                <Select
+                                    value={String(hours)}
+                                    disabled={busy}
+                                    onChange={(v) => setHours(Number(v))}
+                                    ariaLabel={say("sheetHours")}
+                                    options={(options?.durations ?? DEFAULT_DURATIONS).map((h) => ({ value: String(h), label: `${h}h` }))}
+                                    // The sheet's own field look (cbtl tokens), not the host theme.
+                                    style={{ flex: "0 0 120px", border: "1px solid var(--cbtl-line)", borderRadius: 10, background: "var(--cbtl-bg)", color: "var(--cbtl-ink)" }}
+                                />
                             </div>
                             {options && (
                                 <div className="cbtl-slots" role="group" aria-label={say("sheetStart")}>

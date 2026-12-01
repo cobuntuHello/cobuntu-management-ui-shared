@@ -25,6 +25,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CobuntuMark } from "../ui/marks";
+import { useScrollLock } from "../../ui/useScrollLock";
 import type { Say } from "./copy";
 import { money, percent } from "./format";
 import { useGlide } from "./glide";
@@ -135,6 +136,7 @@ export function PackageSwitchSheet({ say, transport, names, parties, currentId, 
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
     const ref = useRef<HTMLDivElement>(null);
+    useScrollLock(true);
 
     // Every package's split up front: each card says what you keep on it.
     useEffect(() => {

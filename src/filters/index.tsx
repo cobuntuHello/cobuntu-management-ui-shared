@@ -6,6 +6,7 @@
  * next-intl-free bar (copy via props) both surfaces can render.
  */
 import { useEffect, useId, useMemo, useState } from "react";
+import { useScrollLock } from "../ui/useScrollLock";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 export interface CategoryOption {
@@ -223,13 +224,9 @@ export function ListingFilterBar({
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
     document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
+    return () => document.removeEventListener("keydown", onKey);
   }, [open]);
+  useScrollLock(open);
 
   function pick(f: Facet, option: string) {
     const neutral = f.neutral ?? "";

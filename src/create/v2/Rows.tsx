@@ -18,19 +18,50 @@ import { WizardMotionStyles } from "./motion";
  * the accent, its edge and the wash.
  */
 
+/**
+ * The tile tone of each "For the whole event / product / course" row.
+ *
+ * Every row there gets its own tone so they stop reading as one undifferentiated
+ * stack: capacity and the registration form were both indigo, and require
+ * approval had no tile at all, so the three most different settings on the step
+ * looked like the same kind of thing. One table, shared by the event, product
+ * and course steps, so the three cannot drift.
+ */
+export const WHOLE_ROW_TONES = {
+  /** Event capacity / product stock. */
+  capacity: { bg: "#e0f2fe", fg: "#0369a1" },
+  /** Registration form / product form. */
+  form: { bg: "#f3e8ff", fg: "#7e22ce" },
+  /** Member prices. */
+  memberPrices: { bg: "#fef3c7", fg: "#b45309" },
+  /** Require approval. */
+  approval: { bg: "#ccfbf1", fg: "#0f766e" },
+  /** What buyers get. */
+  included: { bg: "#dcfce7", fg: "#15803d" },
+  /** Donations. */
+  donations: { bg: "#ffe4e6", fg: "#be123c" },
+} as const;
+export type WholeRowTone = keyof typeof WHOLE_ROW_TONES;
+
+const tone = (k: WholeRowTone) => ({ background: WHOLE_ROW_TONES[k].bg, color: WHOLE_ROW_TONES[k].fg });
+
 /** The bubble colours the boards use, by what the row is about. */
 export const ROW_TINT = {
+  /** The whole-item rows, by name (see WHOLE_ROW_TONES). Prefer these. */
+  capacity: tone("capacity"),
+  form: tone("form"),
+  memberPrices: tone("memberPrices"),
+  approval: tone("approval"),
+  included: tone("included"),
+  donations: tone("donations"),
   /** A ticket / variant: the accent's own light tint. */
   accent: { background: "color-mix(in srgb, var(--cw2-accent) 14%, #fff)", color: "var(--cw2-edge)" },
-  /** Whole-event things: capacity, registration form. */
+  /** Older names, kept so callers that have not moved over still compile. */
   indigo: { background: "#e0e7ff", color: "#3730a3" },
-  /** Money: member prices. */
-  amber: { background: "#fef3c7", color: "#b45309" },
-  /** What buyers get. */
-  green: { background: "#dcfce7", color: "#15803d" },
-  /** Donations. */
-  rose: { background: "#ffe4e6", color: "#be123c" },
-  /** Plain: the approval row, drawn without a tint. */
+  amber: tone("memberPrices"),
+  green: tone("included"),
+  rose: tone("donations"),
+  /** No tint (the approval row now takes "approval" instead). */
   plain: { background: "transparent", color: "#52525b" },
 } as const;
 export type RowTint = keyof typeof ROW_TINT;

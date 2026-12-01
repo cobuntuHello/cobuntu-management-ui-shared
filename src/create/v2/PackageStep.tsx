@@ -6,6 +6,7 @@ import { useSharedT } from "../../i18n";
 import { formatFixedFee, type MemberFee } from "../../lib/memberFee";
 import { WizardButton } from "../CreateStepRail";
 import type { CreateKindV2 } from "../createWizardV2";
+import { Select } from "../../ui/Select";
 import { CreateTracker } from "./CreateTracker";
 import { WizardMotionStyles } from "./motion";
 import { keepPercent, splitSale } from "./split";
@@ -90,20 +91,20 @@ export function PackageStep({ kind, itemName, communityName, packages, tiers, va
       <CreateTracker kind={kind} position={{ at: 1, listIt: "now" }} className="cw2-rise mt-2.5" />
 
       {menu.length > 1 && tier && (
-        <label className="cw2-card cw2-rise mt-5 flex h-[54px] items-center gap-2.5 px-3.5">
+        <div className="cw2-card cw2-rise mt-5 flex h-[54px] items-center gap-2.5 px-3.5">
           <span className="text-xs text-zinc-500">{t("ticket", { kind })}</span>
-          <select
+          {/* The card is the field's frame, so the trigger drops its own edge. */}
+          <Select
+            variant="wizard"
+            align="start"
+            ariaLabel={t("ticket", { kind })}
             value={tier.id}
-            onChange={(e) => setTierId(e.target.value)}
-            className="min-w-0 flex-1 cursor-pointer appearance-none bg-transparent text-[15px] font-semibold text-zinc-900 outline-none"
-          >
-            {menu.map((x) => (
-              <option key={x.id} value={x.id}>
-                {x.name} · {formatFixedFee(x.priceMinor, x.currency)}
-              </option>
-            ))}
-          </select>
-        </label>
+            onChange={setTierId}
+            options={menu.map((x) => ({ value: x.id, label: `${x.name} · ${formatFixedFee(x.priceMinor, x.currency)}` }))}
+            className="min-w-0 flex-1"
+            style={{ border: 0, boxShadow: "none", background: "transparent", padding: 0, fontSize: 15, fontWeight: 600 }}
+          />
+        </div>
       )}
 
       <div className="mt-6 flex items-baseline gap-2">

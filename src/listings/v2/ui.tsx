@@ -6,6 +6,7 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CobuntuMark } from "../ui/marks";
+import { useScrollLock } from "../../ui/useScrollLock";
 import { initials } from "./format";
 
 export const ICON = {
@@ -136,6 +137,7 @@ export function Avatar({ image, name, size = 28, person }: { image?: string | nu
  */
 export function Sheet({ title, onClose, busy, children, label }: { title: string; onClose: () => void; busy?: boolean; children: ReactNode; label?: string }) {
     const ref = useRef<HTMLDivElement>(null);
+    useScrollLock(true);
     useEffect(() => {
         const prev = document.activeElement as HTMLElement | null;
         ref.current?.focus();

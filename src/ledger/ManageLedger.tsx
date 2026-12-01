@@ -8,6 +8,7 @@ import { ExportMenu } from "../export/ExportMenu";
 import { EmptyState, LedgerIcon } from "../overview/EmptyState";
 import { ManageSectionHeader } from "../ui/ManageSectionHeader";
 import { LAYERS } from "../ui/layers";
+import { useScrollLock } from "../ui/useScrollLock";
 
 /**
  * Every money movement for one product or event.
@@ -691,6 +692,8 @@ function BreakdownPanel({
     onRefund?: (saleId: string, reason: string) => Promise<{ ok: boolean; error?: string }>;
     alreadyRefunded: boolean;
 }) {
+    // Mounted only while a movement is open, so it locks for its whole life.
+    useScrollLock(true);
     const won = m.kind === "dispute" && m.status === "DISPUTE_WON";
     const negative = m.sign === -1 && !won;
 

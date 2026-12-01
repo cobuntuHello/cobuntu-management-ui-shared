@@ -5,8 +5,17 @@ import {
     LISTING_PICKER_MIN, LISTING_TOP_N,
     conversion, converted, countByStatus, formatCount, formatNumber, formatPercent, rollupOthers, sortListings, type ListingSort,
 } from "./format";
+import { Select } from "../ui/Select";
 
 type T = (key: string, vars?: Record<string, string | number>) => string;
+
+/** The sort menu, in the order it lists: value and its label's message key. */
+const SORTS: ReadonlyArray<readonly [ListingSort, string]> = [
+    ["sold", "overviewSortSold"],
+    ["views", "overviewSortViews"],
+    ["converts", "overviewSortConverts"],
+    ["keep", "overviewSortKeep"],
+];
 
 const STATUS_TONE: Record<string, string> = {
     ACTIVE: "bg-emerald-50 text-emerald-700",
@@ -165,17 +174,13 @@ export function ListingsTable({
                     </p>
                     <div className="flex flex-wrap items-center gap-2 text-[13px]">
                         <CommunityPicker listings={listings} value={scopeId} onChange={onScope} t={t} />
-                        <select
-                            aria-label={t("overviewSortBy")}
+                        <Select
+                            ariaLabel={t("overviewSortBy")}
                             value={sort}
-                            onChange={(e) => setSort(e.target.value as ListingSort)}
-                            className="min-h-[40px] cursor-pointer rounded-lg border border-zinc-200 bg-white px-3 font-semibold text-zinc-800"
-                        >
-                            <option value="sold">{t("overviewSortBy")}: {t("overviewSortSold")}</option>
-                            <option value="views">{t("overviewSortBy")}: {t("overviewSortViews")}</option>
-                            <option value="converts">{t("overviewSortBy")}: {t("overviewSortConverts")}</option>
-                            <option value="keep">{t("overviewSortBy")}: {t("overviewSortKeep")}</option>
-                        </select>
+                            onChange={(v) => setSort(v as ListingSort)}
+                            options={SORTS.map(([v, key]) => ({ value: v, label: `${t("overviewSortBy")}: ${t(key)}` }))}
+                            style={{ borderRadius: 8, borderColor: "#e4e4e7", background: "#fff", color: "#27272a", fontSize: 13, fontWeight: 600 }}
+                        />
                     </div>
                 </div>
             )}

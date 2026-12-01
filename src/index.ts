@@ -287,6 +287,10 @@ export type {
 export { TOPIC_LIMITS } from "./listings/ui/topicLimits";
 export { LAYERS, type LayerName } from "./ui/layers";
 export { PortalContainerProvider, usePortalContainer, usePortalTarget } from "./ui/portalContainer";
+export { Select } from "./ui/Select";
+export type { SelectOption, SelectProps } from "./ui/Select";
+export { useScrollLock, scrollLockCount } from "./ui/useScrollLock";
+export type { ScrollLockOptions } from "./ui/useScrollLock";
 
 /*
  * Unsplash. The three stock-photo pickers each held their own copy of the
@@ -352,8 +356,8 @@ export { WizardMotionStyles } from "./create/v2/motion";
 export { OwnerAvatarV2, OwnerCardV2, type OwnerRowV2, type OwnerStatusV2 } from "./create/v2/OwnerCard";
 export { useOwnerFees, formatFeePair, type OwnerFees } from "./create/v2/ownerFees";
 export { V2WindowProvider, useV2Window } from "./create/v2/window";
-export { NewChip, ROW_TINT, SectionLabel, V2AddButton, V2Row, V2TicketRow, V2ToggleRow } from "./create/v2/Rows";
-export type { RowTint } from "./create/v2/Rows";
+export { NewChip, ROW_TINT, SectionLabel, V2AddButton, V2Row, V2TicketRow, V2ToggleRow, WHOLE_ROW_TONES } from "./create/v2/Rows";
+export type { RowTint, WholeRowTone } from "./create/v2/Rows";
 export { splitSale, keepPercent } from "./create/v2/split";
 export type { SaleSplit } from "./create/v2/split";
 

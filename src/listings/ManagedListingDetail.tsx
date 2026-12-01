@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { createPortal } from "react-dom";
+import { useScrollLock } from "../ui/useScrollLock";
 import { Clock } from "lucide-react";
 import { defaultTranslate } from "./copy";
 import { DealSpine } from "./ui/DealSpine";
@@ -1493,6 +1494,7 @@ function ConfirmWithdraw({
      sheet cannot end up speaking a different language from the page. */
   t: (key: string, vars?: Record<string, unknown>) => string;
 }) {
+  useScrollLock(true);
   return createPortal(
     <div className="fixed inset-0 z-[120] bg-black/40 flex items-center justify-center" onClick={onClose}>
       <div className="bg-white rounded-2xl shadow-2xl w-[calc(100vw-2rem)] md:w-[420px] overflow-hidden" onClick={(e) => e.stopPropagation()}>
@@ -1580,6 +1582,7 @@ function ConfirmAction({
   onClose: () => void;
   t: (key: string, vars?: Record<string, unknown>) => string;
 }) {
+  useScrollLock(true);
   return createPortal(
     <div
       className="fixed inset-0 z-[120] flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4"

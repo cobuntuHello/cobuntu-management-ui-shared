@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useSharedT } from "../i18n";
 import { LAYERS } from "../ui/layers";
 import { usePortalTarget } from "../ui/portalContainer";
+import { useScrollLock } from "../ui/useScrollLock";
 import { SETTINGS_DRAWER_NS } from "./copy";
 import { ChevronIcon, CloseChevronsIcon, InfoIcon, LockIcon, RowIcon } from "./icons";
 import { DIVIDER, FAINT, FOCUS_RING, HAIRLINE, INK, MUTED, SOFT, SURFACE } from "./tokens";
@@ -149,12 +150,7 @@ export function SettingsDrawer({ isOpen, onClose, groups, title, note, returnFoc
     }, [isOpen]);
 
     // The page behind does not scroll while the drawer is open.
-    React.useEffect(() => {
-        if (!isOpen || typeof document === "undefined") return;
-        const prev = document.body.style.overflow;
-        document.body.style.overflow = "hidden";
-        return () => { document.body.style.overflow = prev; };
-    }, [isOpen]);
+    useScrollLock(isOpen);
 
     function trapTab(e: React.KeyboardEvent<HTMLDivElement>) {
         if (e.key !== "Tab" || !panelRef.current) return;
