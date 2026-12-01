@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Check, CircleAlert, CreditCard, Eye, Percent, Tag, Wallet } from "lucide-react";
+import { Check, CircleAlert, Clock, CreditCard, Eye, Percent, Tag, Wallet } from "lucide-react";
 
 /**
  * The two "who owns this" cards of the creation wizards (Playful "Own step"
@@ -30,8 +30,25 @@ export function OwnerAvatarV2({ shape, src, name }: { shape: "square" | "round";
   );
 }
 
+/** One line of the scannable card: a short label, and what it comes to for this owner. */
+export interface OwnerRowV2 {
+  label: ReactNode;
+  value: ReactNode;
+}
+
+/**
+ * What happens to the item once it is created, as a quiet band at the foot of
+ * the card. `live` goes on the shelf at once; `review` waits for the
+ * community's leaders. Told apart by the icon and the words, never by colour
+ * alone, and the band is the card's only coloured element.
+ */
+export interface OwnerStatusV2 {
+  tone: "live" | "review";
+  text: ReactNode;
+}
+
 export function OwnerCardV2({
-  picked, single, disabled, onSelect, avatar, name, sub, facts, warnIndex, footer,
+  picked, single, disabled, onSelect, avatar, name, sub, facts, warnIndex, footer, rows, status,
 }: {
   picked: boolean;
   /** Only card on the step: nothing to choose, so it is a plain card, always "decided". */
@@ -41,7 +58,16 @@ export function OwnerCardV2({
   avatar: ReactNode;
   name: ReactNode;
   sub: ReactNode;
-  facts: ReactNode[];
+  /** The card's body as sentences. Used when `rows` is not given. */
+  facts?: ReactNode[];
+  /**
+   * The card's body as label / value lines, one short value each. Two cards
+   * given the same labels line up row for row, which is what makes the choice
+   * between them readable at a glance. Takes the place of `facts`.
+   */
+  rows?: OwnerRowV2[];
+  /** With `rows`: the outcome band under them. */
+  status?: OwnerStatusV2;
   /** Index of a fact to show as a warning. */
   warnIndex?: number;
   /** Extra row under the facts (the single card's reason). */
@@ -58,6 +84,35 @@ export function OwnerCardV2({
       {active && !single && (
         <span className="cw2-pickmark" aria-hidden><Check size={16} strokeWidth={3} /></span>
       )}
+      {rows ? (
+        <>
+          <span className="flex flex-col gap-3">
+            {avatar}
+            <span className="flex min-w-0 flex-col gap-0.5">
+              <b className="text-[21px] font-bold leading-tight tracking-tight text-zinc-900">{name}</b>
+              <span className="text-[13.5px] leading-snug text-zinc-500">{sub}</span>
+            </span>
+          </span>
+          <span className="flex flex-col border-t border-[#f1e8e1]">
+            {rows.map((r, i) => (
+              <span key={i} className="flex min-h-[52px] items-center justify-between gap-3 border-b border-[#f1e8e1] text-[13px]">
+                <span className="text-zinc-500">{r.label}</span>
+                <b className="text-right text-[14.5px] font-bold text-zinc-900">{r.value}</b>
+              </span>
+            ))}
+          </span>
+          {status ? (
+            <span
+              className={`mt-auto flex min-h-[52px] items-center gap-2.5 rounded-[14px] px-3.5 text-[14px] font-semibold text-zinc-900 ${status.tone === "live" ? "bg-[#e8f4ec]" : "bg-[#fbf1dc]"}`}
+              data-status={status.tone}
+            >
+              {status.tone === "live" ? <Check size={20} strokeWidth={2} aria-hidden /> : <Clock size={20} strokeWidth={2} aria-hidden />}
+              <span>{status.text}</span>
+            </span>
+          ) : null}
+        </>
+      ) : (
+      <>
       <span className="flex items-center gap-3.5">
         {avatar}
         <span className="flex min-w-0 flex-col gap-0.5">
@@ -66,7 +121,7 @@ export function OwnerCardV2({
         </span>
       </span>
       <span className="flex flex-col gap-[11px]">
-        {facts.map((fact, i) => {
+        {(facts ?? []).map((fact, i) => {
           const warn = i === warnIndex;
           const Icon = warn ? CircleAlert : FACT_ICONS[i % FACT_ICONS.length];
           return (
@@ -88,6 +143,8 @@ export function OwnerCardV2({
           </span>
         ) : null}
       </span>
+      </>
+      )}
     </Tag_>
   );
 }
