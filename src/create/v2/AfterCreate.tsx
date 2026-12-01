@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronRight, Copy, ExternalLink, Lock, Send, Settings, Share2, Store } from "lucide-react";
+import { Check, ChevronRight, Clock, Copy, ExternalLink, Lock, Send, Settings, Share2, Store } from "lucide-react";
 import { useSharedT } from "../../i18n";
 import type { CreateKindV2 } from "../createWizardV2";
 import { CreateTracker } from "./CreateTracker";
@@ -69,12 +69,12 @@ function NavCard({ icon, tint, title, sub, onClick }: Omit<Tile, "label"> & { ti
 /** The community's heading font, as every shared heading uses it. */
 export const HEADING: React.CSSProperties = { fontFamily: "var(--heading-font, inherit)" };
 
-function Hero({ title, body }: { title: string; body: string }) {
+function Hero({ title, body, icon }: { title: string; body: string; icon?: React.ReactNode }) {
   return (
     <div className="mt-7 flex items-center gap-4">
       <span className="mx-1.5 my-1.5">
         <CelebrationBadge>
-          <Check size={34} strokeWidth={3} />
+          {icon ?? <Check size={34} strokeWidth={3} />}
         </CelebrationBadge>
       </span>
       <div>
@@ -167,6 +167,46 @@ export function LiveStep({ kind, name, communityName, preview, link, onViewPage,
         <ActionTile icon={<ExternalLink size={18} className="text-blue-700" />} tint={VIEW_TINT} label={t("viewPage")} onClick={onViewPage} />
         <ActionTile icon={<Settings size={18} className="text-purple-700" />} tint={MANAGE_TINT} label={t("manage", { kind })} onClick={onManage} />
         <ActionTile icon={<Share2 size={18} className="text-pink-700" />} tint="#fce7f3" label={t("share")} onClick={onShare} />
+      </div>
+    </div>
+  );
+}
+
+export interface WaitingStepProps {
+  kind: CreateKindV2;
+  name: string;
+  communityName: string;
+  /** The app's preview card for the item. */
+  preview: React.ReactNode;
+  onManage: () => void;
+}
+
+/**
+ * The item exists, but the SERVER says its listing is waiting for the
+ * community's leaders. Shown instead of LiveStep when the create response's
+ * listing status is PENDING, so the confirmation follows what the server did
+ * and never claims "live" over a queue.
+ *
+ * A community's own item self-lists and never lands here, so this is the
+ * safety net for a mismatch between what the browser believed about the
+ * creator's role and what the server saw. No package, no link, no Share:
+ * nothing about it works until it is approved.
+ */
+export function WaitingStep({ kind, name, communityName, preview, onManage }: WaitingStepProps) {
+  const t = useSharedT("shared.managementUi.createV2.waiting");
+  return (
+    <div className="cw2 relative">
+      <WizardMotionStyles />
+      <Hero title={t("title")} body={t("body", { name, community: communityName })} icon={<Clock size={34} strokeWidth={3} />} />
+      <div className="cw2-rise cw2-tilt mt-[18px] rounded-[22px] border-2 border-b-4 p-3.5" style={{ background: "var(--cw2-wash)", borderColor: "#f1dccb" }}>
+        <p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-zinc-600">
+          <Lock size={13} />
+          {t("privateNote")}
+        </p>
+        {preview}
+      </div>
+      <div className="cw2-rise mt-3.5 flex gap-2.5">
+        <ActionTile icon={<Settings size={18} className="text-purple-700" />} tint={MANAGE_TINT} label={t("manage", { kind })} onClick={onManage} />
       </div>
     </div>
   );
