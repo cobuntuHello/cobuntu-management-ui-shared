@@ -4,6 +4,7 @@ import * as React from "react";
 import { useSharedT } from "../i18n";
 import { createPortal } from "react-dom";
 import { usePortalTarget } from "./portalContainer";
+import { useScrollLock } from "./useScrollLock";
 
 /**
  * The full-bleed-on-mobile action modal used by every "do something to people"
@@ -128,13 +129,8 @@ export function ActionModalShell({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isOpen, unsavedCount]);
 
-    // Lock body scroll while open
-    React.useEffect(() => {
-        if (!isOpen) return;
-        const prev = document.body.style.overflow;
-        document.body.style.overflow = "hidden";
-        return () => { document.body.style.overflow = prev; };
-    }, [isOpen]);
+    // The page behind does not scroll while open (iOS too; nests safely).
+    useScrollLock(isOpen);
 
     function onTouchStart(e: React.TouchEvent) {
         dragStartY.current = e.touches[0]?.clientY ?? null;

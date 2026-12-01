@@ -155,7 +155,8 @@ describe("ten communities", () => {
 
     it("sorts by the chosen measure", () => {
         renderIt(ten(), {});
-        fireEvent.change(screen.getByRole("combobox", { name: "Sort by" }), { target: { value: "views" } });
+        fireEvent.click(screen.getByRole("combobox", { name: "Sort by" }));
+        fireEvent.click(screen.getByRole("option", { name: "Sort by: Views" }));
         const rows = screen.getAllByRole("row").slice(1, 3);
         expect(within(rows[0]).getByText("Community 1")).toBeInTheDocument();
     });

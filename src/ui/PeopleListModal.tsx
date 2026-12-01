@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useScrollLock } from "./useScrollLock";
 
 /**
  * PeopleListModal — one list of people, one design, both apps.
@@ -115,13 +116,9 @@ export function PeopleListModal({
     useEffect(() => {
         const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
         window.addEventListener("keydown", handler);
-        const prev = document.body.style.overflow;
-        document.body.style.overflow = "hidden";
-        return () => {
-            window.removeEventListener("keydown", handler);
-            document.body.style.overflow = prev;
-        };
+        return () => window.removeEventListener("keydown", handler);
     }, [onClose]);
+    useScrollLock(true);
 
     /*
      * A usertag is stored WITHOUT its "@" and only displayed with one, so the

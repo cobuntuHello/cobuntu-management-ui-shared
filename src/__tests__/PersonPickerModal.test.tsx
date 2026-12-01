@@ -123,9 +123,14 @@ describe("the roster is the list", () => {
         vi.stubGlobal("fetch", mockApi());
         setup();
         await screen.findByText("Ana Neto");
+        // The custom Select: a combobox trigger whose list is portalled to body.
         const select = screen.getByRole("combobox");
-        expect(within(select).getByRole("option", { name: "Leaders" })).toBeInTheDocument();
-        await userEvent.selectOptions(select, "Leaders");
+        await userEvent.click(select);
+        const list = screen.getByRole("listbox");
+        expect(within(list).getByRole("option", { name: "All members" })).toBeInTheDocument();
+        await userEvent.click(within(list).getByRole("option", { name: "Leaders" }));
+        expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+        expect(select).toHaveTextContent("Leaders");
         expect(screen.queryByText("Jamie Joana")).not.toBeInTheDocument();
         expect(screen.getByText("Ana Neto")).toBeInTheDocument();
     });

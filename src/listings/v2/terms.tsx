@@ -22,6 +22,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { CobuntuMark } from "../ui/marks";
+import { useScrollLock } from "../../ui/useScrollLock";
 import type { Say } from "./copy";
 import { money, percent, shortDate } from "./format";
 import { useGlide } from "./glide";
@@ -66,6 +67,7 @@ export interface PremiumCheckout {
 /** Focus the dialog, close on Escape, give focus back: what every sheet here does. */
 function useDialog(onClose: () => void, busy: boolean) {
     const ref = useRef<HTMLDivElement>(null);
+    useScrollLock(true);
     useEffect(() => {
         const prev = document.activeElement as HTMLElement | null;
         ref.current?.focus();

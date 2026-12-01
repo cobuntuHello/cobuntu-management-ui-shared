@@ -3,6 +3,7 @@
 import { useSharedT } from "../i18n";
 import * as React from "react";
 import { ActionModalShell } from "./ActionModalShell";
+import { Select } from "./Select";
 import { ItemRoleCards, type ItemRoleOption } from "./ItemRoles";
 import { searchPeople, minQueryLength, type PersonSearchResult, lookupUsertag, looksLikeUsertag } from "../lib/searchPeople";
 import { fetchCommunityRoster, groupRoster, rosterRoles, type RosterPerson, type RosterGroup } from "../lib/communityRoster";
@@ -810,14 +811,14 @@ export function PersonPickerModal({
                                 {roles.length > 0 && (
                                     <>
                                         <span className="hidden sm:inline">{copy.showingLabel}</span>
-                                        <select
+                                        <Select
+                                            ariaLabel={copy.showingLabel}
                                             value={role}
-                                            onChange={(e) => setRole(e.target.value)}
-                                            className="border border-zinc-200 rounded-md px-2 py-1 text-[12px] font-medium text-zinc-900 bg-white cursor-pointer"
-                                        >
-                                            <option value="">{copy.allMembersLabel}</option>
-                                            {roles.map((r) => <option key={r} value={r}>{r}</option>)}
-                                        </select>
+                                            onChange={setRole}
+                                            options={[{ value: "", label: copy.allMembersLabel }, ...roles.map((r) => ({ value: r, label: r }))]}
+                                            // Sits inside this modal, so above it (the default layer is).
+                                            style={{ borderRadius: 6, borderColor: "#e4e4e7", background: "#fff", color: "#18181b", fontSize: 12, fontWeight: 500 }}
+                                        />
                                         <span className="tabular-nums">{rosterHitCount || found.length}</span>
                                     </>
                                 )}

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { usePortalTarget } from "../ui/portalContainer";
+import { useScrollLock } from "../ui/useScrollLock";
 import { LAYERS } from "../ui/layers";
 import { MarkdownEditor } from "./MarkdownEditor";
 
@@ -83,6 +84,7 @@ export function DescriptionDialog({
   maxLength,
 }: DescriptionDialogProps) {
   const portalTarget = usePortalTarget();
+  useScrollLock(open);
   const [draft, setDraft] = React.useState(value);
   const panelRef = React.useRef<HTMLDivElement>(null);
   const downOnBackdrop = React.useRef(false);

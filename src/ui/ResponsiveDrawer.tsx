@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { usePortalTarget } from "./portalContainer";
+import { useScrollLock } from "./useScrollLock";
 import { LAYERS } from "./layers";
 
 /**
@@ -69,6 +70,7 @@ export function ResponsiveDrawer({
   className,
 }: ResponsiveDrawerProps) {
   const portalTarget = usePortalTarget();
+  useScrollLock(open);
   const tChrome = useSharedT("shared.managementUi.modalChrome");
 
   /*

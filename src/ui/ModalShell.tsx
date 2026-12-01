@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { usePortalTarget } from "./portalContainer";
+import { useScrollLock } from "./useScrollLock";
 import { useV2Window } from "../create/v2/window";
 
 /**
@@ -74,6 +75,8 @@ export function ModalShell({
   const v2 = useV2Window();
   // Inside an embedding host's themed wrapper when it provides one.
   const portalTarget = usePortalTarget();
+  // Every wizard window is a ModalShell: the page behind must not scroll (iOS too).
+  useScrollLock(open);
   const tChrome = useSharedT("shared.managementUi.modalChrome");
   // Did the current press START on the backdrop? See the backdrop's onClick.
   const downOnBackdrop = React.useRef(false);

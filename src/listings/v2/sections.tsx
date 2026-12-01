@@ -22,6 +22,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CobuntuMark } from "../ui/marks";
+import { useScrollLock } from "../../ui/useScrollLock";
 import type { Say } from "./copy";
 import { clockOf, initials, money, percent, shortDate } from "./format";
 import type { Decision, MoveId } from "./decision";
@@ -1030,6 +1031,7 @@ export function PackageSheet({ say, seat, kind, transport, names, parties, offer
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
     const ref = useRef<HTMLDivElement>(null);
+    useScrollLock(true);
 
     useEffect(() => { transport.packages().then(setPackages).catch(() => setPackages([])); }, [transport]);
     useEffect(() => {
