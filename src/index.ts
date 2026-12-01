@@ -339,8 +339,8 @@ export {
 } from "./create/createWizardV2";
 export type { CreateKindV2, CreateStepV2, CreateStepsV2Input, TrackerPosition } from "./create/createWizardV2";
 export { CreateTracker } from "./create/v2/CreateTracker";
-export { CreatedStep, LiveStep, RequestSentStep } from "./create/v2/AfterCreate";
-export type { CreatedStepProps, LiveStepProps, RequestSentStepProps } from "./create/v2/AfterCreate";
+export { CreatedStep, LiveStep, RequestSentStep, WaitingStep } from "./create/v2/AfterCreate";
+export type { CreatedStepProps, LiveStepProps, RequestSentStepProps, WaitingStepProps } from "./create/v2/AfterCreate";
 export { PackageStep, canRequest } from "./create/v2/PackageStep";
 export type { PackageOption, PricedTier, PackageStepProps } from "./create/v2/PackageStep";
 export { AccessSummaryCard } from "./create/v2/AccessSummaryCard";

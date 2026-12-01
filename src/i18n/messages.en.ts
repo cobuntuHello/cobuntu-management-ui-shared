@@ -403,6 +403,12 @@ export const MANAGEMENT_UI_MESSAGES_EN = {
           footerNote: "{community}'s own {kind, select, event {events} course {courses} other {products}} go live straight away: no package to pick, nothing to review.",
           done: "Done",
         },
+        waiting: {
+          title: "Waiting for review",
+          body: "{community}'s leaders will review {name}. We'll let you know when they decide.",
+          privateNote: "Only you can see it until it is approved",
+          manage: "Manage {kind}",
+        },
         sent: {
           title: "Request sent",
           body: "{community}'s leaders will review {name}. We'll let you know when they decide.",
