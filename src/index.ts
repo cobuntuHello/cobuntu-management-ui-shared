@@ -350,6 +350,7 @@ export { StepProgressV2, StepStage, StepTitleV2 } from "./create/v2/StepChrome";
 export { CelebrationBadge, ConfettiRain } from "./create/v2/Celebration";
 export { WizardMotionStyles } from "./create/v2/motion";
 export { OwnerAvatarV2, OwnerCardV2, type OwnerRowV2, type OwnerStatusV2 } from "./create/v2/OwnerCard";
+export { useOwnerFees, formatFeePair, type OwnerFees } from "./create/v2/ownerFees";
 export { V2WindowProvider, useV2Window } from "./create/v2/window";
 export { NewChip, ROW_TINT, SectionLabel, V2AddButton, V2Row, V2TicketRow, V2ToggleRow } from "./create/v2/Rows";
 export type { RowTint } from "./create/v2/Rows";

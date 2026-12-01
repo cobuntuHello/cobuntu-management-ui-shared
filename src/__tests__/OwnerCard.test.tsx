@@ -53,3 +53,18 @@ describe("OwnerCardV2 rows", () => {
     expect(within(screen.getByRole("radio")).getByText("Payouts to your own Stripe")).toBeInTheDocument();
   });
 });
+
+import { formatFeePair } from "../create/v2/ownerFees";
+
+describe("formatFeePair", () => {
+  it("joins a rate and a fixed part", () => {
+    expect(formatFeePair(0.015, 25)).toBe("1.5% + €0.25");
+    expect(formatFeePair(0.025, 5)).toBe("2.5% + €0.05");
+  });
+  it("is the rate alone when there is no fixed part, never 8.0000%", () => {
+    expect(formatFeePair(0.08, 0)).toBe("8%");
+  });
+  it("keeps a negotiated 7.5% from reading as 8%", () => {
+    expect(formatFeePair(0.075, 0)).toBe("7.5%");
+  });
+});
