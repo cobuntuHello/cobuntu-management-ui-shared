@@ -88,7 +88,8 @@ export function OwnerCardV2({
         <>
           <span className="flex flex-col gap-3">
             {avatar}
-            <span className="flex min-w-0 flex-col gap-0.5">
+            {/* Room for a two-line name, so the rows below start at the same height on both cards. */}
+            <span className="flex min-h-[76px] min-w-0 flex-col gap-0.5">
               <b className="text-[21px] font-bold leading-tight tracking-tight text-zinc-900">{name}</b>
               <span className="text-[13.5px] leading-snug text-zinc-500">{sub}</span>
             </span>
