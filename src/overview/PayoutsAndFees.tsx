@@ -131,6 +131,8 @@ type Slice = {
     label: string;
     /** The line under the name: what this row includes, or how it is worked out. */
     sub?: string | null;
+    /** A second line under `sub`, for something beside the amount (Cobuntu's covered card fees). */
+    note?: string | null;
     amount: number;
     display: string;
     color: string;
@@ -204,6 +206,7 @@ function Line({ slice, share: s, last }: { slice: Slice; share: string; last: bo
             <span className="flex min-w-0 flex-1 flex-col">
                 <span className="text-[15px] font-semibold leading-snug text-zinc-900">{slice.label}</span>
                 {slice.sub ? <span className="text-[12.5px] leading-snug text-zinc-500">{slice.sub}</span> : null}
+                {slice.note ? <span data-note className="mt-1 text-[12.5px] leading-snug text-zinc-500">{slice.note}</span> : null}
             </span>
             {slice.display ? (
                 <span className="flex shrink-0 flex-col items-end">
@@ -325,6 +328,8 @@ export function PayoutsAndFees({
     const sellerFeePct = isMember ? rates?.sellerFeePct ?? null : null;
     const sellerFeeFixed = rates?.sellerFeeFixed ?? 0;
 
+    const covered = money.stripeCovered && money.stripeCovered.amount > 0 ? money.stripeCovered : null;
+
     const slices: Slice[] = [
         {
             key: "net",
@@ -381,6 +386,16 @@ export function PayoutsAndFees({
             key: "stripe",
             label: t("feesStripe"),
             sub: t("feesCardProcessing"),
+            /*
+             * The amount is only what the owner bore. Card fees Cobuntu paid
+             * on all-in member sales are named here instead of being added to
+             * Stripe or taken off Cobuntu's line, which made the lines disagree
+             * with what the owner was invoiced. Only with real sales: before
+             * the first one there is nothing it covered.
+             */
+            note: hasSales && covered
+                ? t(covered.sales === 1 ? "feesStripeCoveredSale" : "feesStripeCoveredSales", { amount: cash(covered.amount), count: covered.sales })
+                : null,
             amount: b.stripe,
             // One sale's Stripe fee depends on the card: an estimate, said as one.
             display: one ? t("feesAbout", { amount: cash(b.stripe) }) : cash(b.stripe),
@@ -389,6 +404,12 @@ export function PayoutsAndFees({
             round: false,
         },
     ];
+
+    /*
+     * Everything the owner paid: every line but their own. One sale's total
+     * carries Stripe's estimate, so it is said as one too.
+     */
+    const totalFees = slices.filter((s) => s.key !== "net").reduce((sum, s) => sum + s.amount, 0);
 
     const ringLabel = shown
         ? `${hasSales ? t("feesTaken", { amount: cash(whole) }) : t("feesOnEvery", { amount: cash(whole) })}: ${slices.filter((s) => s.amount > 0).map((s) => `${s.label} ${s.display}`).join(", ")}`
@@ -476,6 +497,14 @@ export function PayoutsAndFees({
                         last={i === slices.length - 1}
                     />
                 ))}
+                {shown ? (
+                    <div data-total-fees className="mt-0.5 flex items-center justify-between border-t border-zinc-200 pt-2.5 text-[13px] text-zinc-500">
+                        <span>{t("feesTotal")}</span>
+                        <span className="font-semibold tabular-nums text-zinc-700">
+                            {one ? t("feesAbout", { amount: cash(totalFees) }) : cash(totalFees)}
+                        </span>
+                    </div>
+                ) : null}
             </div>
 
             {tile}

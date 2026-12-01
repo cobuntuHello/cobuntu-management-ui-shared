@@ -266,8 +266,9 @@ export const LISTING_DETAIL_COPY: Record<string, string> = {
      * row, feesIncludesVat*), feesPct (rates are said in a sentence),
      * feesCommunityCut / feesCommunityReceives (Cobuntu's cut of a commission
      * is not the owner's to see), feesFromGross and feesNothingTakenYet (the
-     * caption is feesTaken / feesNothingSoldYet), feesStripeCovered (Stripe
-     * is always a real amount) and feesDestReady (the tile's colour says it).
+     * caption is feesTaken / feesNothingSoldYet), feesStripeCovered (now
+     * feesStripeCoveredSale/Sales, a note under Stripe rather than a value)
+     * and feesDestReady (the tile's colour says it).
      *
      * Counts are two keys each, not a plural rule: see topicsOpenHeadline.
      */
@@ -318,6 +319,14 @@ export const LISTING_DETAIL_COPY: Record<string, string> = {
     feesCardProcessing: "Card processing",
     /* One sale's Stripe fee depends on the card, so it is an estimate. */
     feesAbout: "≈ {amount}",
+    /*
+     * Card fees Cobuntu paid on a member sale booked under the old all-in fee.
+     * A note under Stripe, never part of its amount: the owner did not pay it.
+     */
+    feesStripeCoveredSale: "Cobuntu covered {amount} of card fees on {count} sale",
+    feesStripeCoveredSales: "Cobuntu covered {amount} of card fees on {count} sales",
+    /* Under the lines: everything the owner paid, commission + Cobuntu + Stripe. */
+    feesTotal: "Total fees",
     /* The payouts tile. */
     feesConnectToGetPaid: "Connect Stripe so {name} gets paid",
     feesConnectToGetPaidYou: "Connect Stripe to get paid",
