@@ -162,6 +162,13 @@ export interface OverviewMoney {
      * Never carries Cobuntu's cut of the commission (`communityCut` is 0).
      */
     oneSale?: (FeeBreakdown & { gross: number }) | null;
+    /**
+     * Card fees Cobuntu paid on member sales booked under the old all-in fee,
+     * and on how many sales. NOT in `breakdown`: those lines are what the owner
+     * paid, and the owner never paid these. Null when none; absent on an older
+     * backend.
+     */
+    stripeCovered?: { amount: number; sales: number } | null;
     /** True when that one live listing is free: no money changes hands. */
     free?: boolean;
 }
