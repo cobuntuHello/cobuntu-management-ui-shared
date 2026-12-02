@@ -188,7 +188,7 @@ export function AccessAxisControl({
                   }}
                 >
                   {checked && (
-                    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4">
+                    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="var(--brand-on, #fff)" strokeWidth="4">
                       <polyline points="20 6 9 17 4 12" />
                     </svg>
                   )}

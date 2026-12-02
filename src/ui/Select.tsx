@@ -55,7 +55,15 @@ const GAP = 6;
 /** Keys typed within this window build one type-ahead search. */
 const TYPEAHEAD_MS = 600;
 
-const WIZARD_ACCENT = "#cc8450";
+/*
+ * The wizard look's accent: the host's --brand-color (the community's colour in
+ * the create wizards), Cobuntu copper when none is set. The check mark is
+ * accent-coloured TEXT on white, so it takes --brand-text, the shade of the
+ * accent that reads there (see event-management-ui's accentCssVars).
+ */
+const WIZARD_ACCENT = "var(--brand-color, #cc8450)";
+const WIZARD_ACCENT_INK = "var(--brand-text, var(--brand-color, #cc8450))";
+const WIZARD_ACCENT_TINT = (pct: number) => `color-mix(in srgb, var(--brand-color, #cc8450) ${pct}%, #fff)`;
 
 /**
  * A custom select: the replacement for every native <select> in the management
@@ -263,7 +271,7 @@ export function Select({
           borderRadius: 10,
           background: "#fff",
           border: `2px solid ${open ? WIZARD_ACCENT : "#efe6dd"}`,
-          boxShadow: open ? "0 0 0 4px #faf0ea" : "none",
+          boxShadow: open ? `0 0 0 4px ${WIZARD_ACCENT_TINT(12)}` : "none",
           fontWeight: 500,
           color: "#18181b",
           whiteSpace: "nowrap",
@@ -385,9 +393,9 @@ export function Select({
               const isActive = i === active;
               const bg = wizard
                 ? isSel
-                  ? "#faf0ea"
+                  ? WIZARD_ACCENT_TINT(12)
                   : isActive
-                    ? "#fbf6f1"
+                    ? WIZARD_ACCENT_TINT(6)
                     : "transparent"
                 : isActive
                   ? "rgba(128,128,128,0.12)"
@@ -422,7 +430,7 @@ export function Select({
                       height="16"
                       viewBox="0 0 24 24"
                       fill="none"
-                      stroke={wizard ? WIZARD_ACCENT : "var(--brand-color, currentColor)"}
+                      stroke={wizard ? WIZARD_ACCENT_INK : "var(--brand-color, currentColor)"}
                       strokeWidth="2.6"
                       strokeLinecap="round"
                       strokeLinejoin="round"

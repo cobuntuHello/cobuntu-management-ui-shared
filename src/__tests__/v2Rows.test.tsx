@@ -77,11 +77,12 @@ describe("the step's motion", () => {
 });
 
 describe("the progress knob", () => {
-  it("is a solid accent knob with a white glyph, positioned at the progress", () => {
+  it("is a solid accent knob with the on-accent glyph (white by default), positioned at the progress", () => {
     const { container } = render(<StepProgressV2 n={2} total={4} title="Tickets" next="Next: Access" icon={<b data-testid="glyph" />} />);
     const knob = container.querySelector('[aria-hidden="true"].rounded-full.border-white') as HTMLElement;
     expect(knob).toBeTruthy();
-    expect(knob.className).toContain("text-white");
+    // --cw2-on: the host's --brand-on, else white (TJ-090: a light community colour gets a dark glyph).
+    expect(knob.style.color).toBe("var(--cw2-on)");
     expect(knob.style.background).toContain("var(--cw2-accent)");
     expect(knob.style.left).toBe("50%");
     expect(screen.getByTestId("glyph")).toBeTruthy();

@@ -130,7 +130,11 @@ export function OwnerCardV2({
               key={i}
               className={`flex items-start gap-[11px] text-[13.5px] leading-[1.45] text-zinc-700 ${warn ? "-mx-2.5 rounded-xl bg-[#fffbeb] px-2.5 py-2" : ""}`}
             >
-              <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] ${warn ? "bg-[#fef3c7] text-[#b45309]" : "bg-[#fbf1ea] text-[#a65a2a]"}`}>
+              <span
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] ${warn ? "bg-[#fef3c7] text-[#b45309]" : ""}`}
+                // The accent's wash and ink, with the copper pair they replaced as the fallback.
+                style={warn ? undefined : { background: "color-mix(in srgb, var(--brand-color, #cc8450) 10%, #fff)", color: "var(--brand-text, #a65a2a)" }}
+              >
                 <Icon size={15} strokeWidth={2} />
               </span>
               <span className="pt-1">{fact}</span>

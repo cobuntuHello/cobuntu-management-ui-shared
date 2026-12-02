@@ -55,7 +55,7 @@ export const ROW_TINT = {
   included: tone("included"),
   donations: tone("donations"),
   /** A ticket / variant: the accent's own light tint. */
-  accent: { background: "color-mix(in srgb, var(--cw2-accent) 14%, #fff)", color: "var(--cw2-edge)" },
+  accent: { background: "color-mix(in srgb, var(--cw2-accent) 14%, #fff)", color: "var(--cw2-ink)" },
   /** Older names, kept so callers that have not moved over still compile. */
   indigo: { background: "#e0e7ff", color: "#3730a3" },
   amber: tone("memberPrices"),
