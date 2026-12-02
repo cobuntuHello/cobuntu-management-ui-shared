@@ -31,7 +31,7 @@ export function AccessSummaryCard({ kind, see, act }: { kind: CreateKindV2; see:
     <div className="cw2 cw2-card mt-3.5 overflow-hidden">
       <WizardMotionStyles />
       <div className="flex items-start gap-3 border-b border-zinc-100 px-4 py-3.5" style={{ background: "#fbf6f1" }}>
-        <span className="flex h-10 w-10 flex-none items-center justify-center rounded-[13px]" style={{ background: "var(--cw2-wash)", color: "var(--cw2-edge)" }}>
+        <span className="flex h-10 w-10 flex-none items-center justify-center rounded-[13px]" style={{ background: "var(--cw2-wash)", color: "var(--cw2-ink)" }}>
           <HeadIcon size={17} />
         </span>
         <span className="flex flex-1 flex-col gap-0.5">
@@ -84,7 +84,7 @@ function Lane({ icon, who, path, steps, kind, first, t }: {
               style={{
                 left: `${16.67 + 33.33 * i}%`,
                 width: "33.33%",
-                background: ok ? "#e8c9ae" : "repeating-linear-gradient(90deg,#e4e4e7 0 5px,transparent 5px 9px)",
+                background: ok ? "color-mix(in srgb, var(--cw2-accent) 40%, #fff)" : "repeating-linear-gradient(90deg,#e4e4e7 0 5px,transparent 5px 9px)",
               }}
             />
           );
@@ -99,17 +99,17 @@ function Lane({ icon, who, path, steps, kind, first, t }: {
                 style={{
                   animationDelay: `${(first ? 0.35 : 0.65) + i * 0.1}s`,
                   ...(k === "y"
-                    ? { background: "var(--cw2-wash)", border: "2px solid #e8c9ae", color: "var(--cw2-edge)" }
+                    ? { background: "var(--cw2-wash)", border: "2px solid color-mix(in srgb, var(--cw2-accent) 40%, #fff)", color: "var(--cw2-ink)" }
                     : k === "l"
-                      ? { background: "#fff", border: "2px dashed var(--cw2-accent)", color: "var(--cw2-edge)" }
+                      ? { background: "#fff", border: "2px dashed var(--cw2-accent)", color: "var(--cw2-ink)" }
                       : { background: "#f4f4f5", border: "2px solid #e4e4e7", color: "#c4c4c8" }),
                 }}
               >
                 <Icon size={16} />
                 {k !== "y" && (
                   <span
-                    className="absolute -bottom-1 -right-1.5 flex h-[18px] w-[18px] items-center justify-center rounded-full text-white"
-                    style={{ background: k === "l" ? "var(--cw2-accent)" : "#a1a1aa" }}
+                    className="absolute -bottom-1 -right-1.5 flex h-[18px] w-[18px] items-center justify-center rounded-full"
+                    style={k === "l" ? { background: "var(--cw2-accent)", color: "var(--cw2-on)" } : { background: "#a1a1aa", color: "#fff" }}
                   >
                     {k === "l" ? <Link2 size={10} strokeWidth={2.6} /> : <Lock size={10} strokeWidth={2.6} />}
                   </span>
@@ -117,7 +117,7 @@ function Lane({ icon, who, path, steps, kind, first, t }: {
               </span>
               <span className="flex flex-col gap-px leading-tight">
                 <span className={`text-xs ${k === "n" ? "font-medium text-zinc-400" : "font-semibold text-zinc-700"}`}>{label}</span>
-                {k === "l" && <span className="text-[11px]" style={{ color: "var(--cw2-edge)" }}>{t("withLink")}</span>}
+                {k === "l" && <span className="text-[11px]" style={{ color: "var(--cw2-ink)" }}>{t("withLink")}</span>}
                 {reason && <span className="text-[11px] text-zinc-400">{t(reason)}</span>}
               </span>
             </span>

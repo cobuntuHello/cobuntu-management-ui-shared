@@ -23,7 +23,7 @@ export function StepProgressV2({ n, total, title, next, icon }: {
     <div className="cw2">
       <WizardMotionStyles />
       <div className="mt-[22px] flex items-baseline gap-2">
-        <span className="text-[13px] font-bold" style={{ color: "var(--cw2-edge)" }}>{t("stepOf", { n, total })}</span>
+        <span className="text-[13px] font-bold" style={{ color: "var(--cw2-ink)" }}>{t("stepOf", { n, total })}</span>
         <span className="text-zinc-300">·</span>
         <span className="text-[13px] font-semibold text-zinc-900">{title}</span>
         <span className="flex-1" />
@@ -48,13 +48,15 @@ export function StepProgressV2({ n, total, title, next, icon }: {
           * white glyph and a white ring, the same language as the tilted badge
           * beside the title. The first cut was a white disc on the accent bar,
           * which read as a muddy half-transparent circle where the two met.
-          * It slides to the next step instead of jumping.
+          * It slides to the next step instead of jumping. The glyph is
+          * --cw2-on, so a light community colour gets a dark one.
           */}
         <span
           aria-hidden
-          className="absolute top-1/2 -ml-[18px] -mt-[18px] flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-white text-white"
+          className="absolute top-1/2 -ml-[18px] -mt-[18px] flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-white"
           style={{
             left: `${pct}%`,
+            color: "var(--cw2-on)",
             background: "var(--cw2-accent)",
             boxShadow: "0 3px 0 var(--cw2-edge)",
             transition: "left .6s cubic-bezier(.3,1.25,.5,1)",
@@ -105,7 +107,7 @@ export function StepTitleV2({ icon, title, sub }: { icon: ReactNode; title: stri
         <svg className="cw2-twinkle absolute -left-3 -top-2.5" width={14} height={14} viewBox="0 0 24 24" style={{ color: "var(--cw2-accent)" }}>
           <path fill="currentColor" d={STAR} />
         </svg>
-        <svg className="cw2-twinkle absolute -bottom-1.5 -right-2.5" width={11} height={11} viewBox="0 0 24 24" style={{ color: "#e8b98f", animationDelay: ".8s" }}>
+        <svg className="cw2-twinkle absolute -bottom-1.5 -right-2.5" width={11} height={11} viewBox="0 0 24 24" style={{ color: "color-mix(in srgb, var(--cw2-accent) 55%, #fff)", animationDelay: ".8s" }}>
           <path fill="currentColor" d={STAR} />
         </svg>
         {icon}

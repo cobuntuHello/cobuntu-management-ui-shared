@@ -57,9 +57,9 @@ export function CreateTracker({ kind, position, className }: {
                   transform: "rotate(-4deg)",
                   animationDelay: now ? undefined : `${0.5 + i * 0.2}s`,
                   ...(done
-                    ? { background: "var(--cw2-accent)", color: "#fff", boxShadow: "0 4px 0 var(--cw2-edge)" }
+                    ? { background: "var(--cw2-accent)", color: "var(--cw2-on)", boxShadow: "0 4px 0 var(--cw2-edge)" }
                     : now
-                      ? { background: "#fff", color: "var(--cw2-edge)", border: "3px solid var(--cw2-accent)", boxShadow: "0 4px 0 var(--cw2-edge)" }
+                      ? { background: "#fff", color: "var(--cw2-ink)", border: "3px solid var(--cw2-accent)", boxShadow: "0 4px 0 var(--cw2-edge)" }
                       : { background: "#f6f2ee", color: "#b7aca1", border: "2px solid #ebe3db", boxShadow: "0 4px 0 #e3d9ce" }),
                 }}
               >
@@ -69,7 +69,7 @@ export function CreateTracker({ kind, position, className }: {
                 <b className={cn("text-[14.5px] font-semibold", i > at ? "text-zinc-400" : "text-zinc-900")}>{title}</b>
                 <span
                   className={cn("text-xs leading-snug", now ? "font-semibold" : "text-zinc-500")}
-                  style={now ? { color: "var(--cw2-edge)" } : undefined}
+                  style={now ? { color: "var(--cw2-ink)" } : undefined}
                 >
                   {sub}
                 </span>

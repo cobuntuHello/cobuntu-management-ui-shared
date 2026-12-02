@@ -223,7 +223,7 @@ export function CreatedModal({
           className="grid size-9 shrink-0 place-items-center rounded-lg"
           style={{
             background: "color-mix(in srgb, var(--brand-color, #18181b) 12%, transparent)",
-            color: "var(--brand-color, #18181b)",
+            color: "var(--brand-text, var(--brand-color, #18181b))",
           }}
           aria-hidden="true"
         >

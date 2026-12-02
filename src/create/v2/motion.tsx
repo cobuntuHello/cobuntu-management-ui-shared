@@ -8,6 +8,13 @@
  *
  *   - ONE accent, the community's brand colour (--brand-color; Cobuntu copper
  *     when none is set). No colour per step.
+ *   - Its two foregrounds come from the host too, so any accent stays
+ *     readable: --brand-on for glyphs and text ON an accent fill (white when
+ *     unset) and --brand-text for accent-coloured text on the white panel
+ *     (the darkened accent, --cw2-edge, when unset). Hosts derive both from the
+ *     community's colour with event-management-ui's accentCssVars (TJ-090).
+ *     Inside .cw2 they are --cw2-on and --cw2-ink; --cw2-edge stays the
+ *     shadow under the shapes.
  *   - Buttons keep their design. Nothing here styles a button; the motion
  *     lives on cards, badges, the tracker and the celebrations.
  *   - Every animation is decoration: with reduced motion on, the screens are
@@ -17,12 +24,12 @@
  * (React 19 stylesheet precedence), so every component can ask for it.
  */
 const CSS = `
-.cw2{--cw2-accent:var(--brand-color,#cc8450);--cw2-edge:color-mix(in srgb,var(--cw2-accent) 78%,#000);--cw2-wash:color-mix(in srgb,var(--cw2-accent) 9%,#fff);--cw2-line:#efe6dd}
+.cw2{--cw2-accent:var(--brand-color,#cc8450);--cw2-edge:color-mix(in srgb,var(--cw2-accent) 78%,#000);--cw2-wash:color-mix(in srgb,var(--cw2-accent) 9%,#fff);--cw2-line:#efe6dd;--cw2-on:var(--brand-on,#fff);--cw2-ink:var(--brand-text,var(--cw2-edge))}
 .cw2 .cw2-card{background:#fff;border:2px solid var(--cw2-line);border-bottom-width:4px;border-radius:18px;transition:transform .2s cubic-bezier(.3,1.6,.5,1),border-color .2s}
 .cw2 .cw2-card[data-interactive]:hover{transform:translateY(-3px);border-color:var(--cw2-accent)}
 .cw2 .cw2-rise{animation:cw2-rise .6s cubic-bezier(.2,.9,.3,1.15) both}
 .cw2 .cw2-pop{animation:cw2-pop .5s cubic-bezier(.3,1.9,.5,1) both}
-.cw2 .cw2-badge{background:var(--cw2-accent);color:#fff;box-shadow:0 5px 0 var(--cw2-edge);transform:rotate(-6deg);animation:cw2-badge-in .8s cubic-bezier(.3,1.7,.5,1) .15s both,cw2-wiggle 5s ease-in-out 2.2s infinite}
+.cw2 .cw2-badge{background:var(--cw2-accent);color:var(--cw2-on);box-shadow:0 5px 0 var(--cw2-edge);transform:rotate(-6deg);animation:cw2-badge-in .8s cubic-bezier(.3,1.7,.5,1) .15s both,cw2-wiggle 5s ease-in-out 2.2s infinite}
 .cw2 .cw2-twinkle{animation:cw2-twinkle 2.4s ease-in-out infinite}
 .cw2 .cw2-burst{position:absolute;left:50%;top:50%;display:block;transform:translate(var(--x),var(--y)) rotate(var(--r,0deg));animation:cw2-burst .9s cubic-bezier(.15,.9,.3,1.2) .4s both,cw2-blink 2.6s ease-in-out 1.6s infinite}
 .cw2 .cw2-rain{position:absolute;inset:0 0 auto 0;height:340px;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
@@ -56,10 +63,10 @@ const CSS = `
 .cw2 .cw2-pick{position:relative;background:#fff;border:2px solid var(--cw2-line,#efe6dd);border-bottom-width:4px;border-radius:18px;padding:14px 16px;transition:transform .2s cubic-bezier(.3,1.6,.5,1),border-color .15s,background .15s}
 .cw2 .cw2-pick:hover:not(:disabled){transform:translateY(-3px)}
 .cw2 .cw2-pick[aria-checked=true],.cw2 .cw2-pick[aria-pressed=true]{border-color:var(--cw2-accent);background:var(--cw2-wash)}
-.cw2 .cw2-pick .cw2-pickmark{position:absolute;top:-11px;right:-11px;width:30px;height:30px;border-radius:999px;background:var(--cw2-accent);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 var(--cw2-edge);animation:cw2-pop .55s cubic-bezier(.3,1.9,.5,1) both}
+.cw2 .cw2-pick .cw2-pickmark{position:absolute;top:-11px;right:-11px;width:30px;height:30px;border-radius:999px;background:var(--cw2-accent);color:var(--cw2-on);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 var(--cw2-edge);animation:cw2-pop .55s cubic-bezier(.3,1.9,.5,1) both}
 .cw2 .cw2-bub{width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex:none;transition:transform .3s cubic-bezier(.3,1.8,.5,1)}
 .cw2 .cw2-pick .cw2-bub{width:46px;height:46px;border-radius:15px;background:#f4f4f5;color:#3f3f46}
-.cw2 .cw2-pick[aria-checked=true] .cw2-bub,.cw2 .cw2-pick[aria-pressed=true] .cw2-bub{background:color-mix(in srgb,var(--cw2-accent) 16%,#fff);color:var(--cw2-edge)}
+.cw2 .cw2-pick[aria-checked=true] .cw2-bub,.cw2 .cw2-pick[aria-pressed=true] .cw2-bub{background:color-mix(in srgb,var(--cw2-accent) 16%,#fff);color:var(--cw2-ink)}
 .cw2 .cw2-pick:hover .cw2-bub,.cw2 .cw2-row:hover .cw2-bub{transform:rotate(-9deg) scale(1.12)}
 .cw2 .cw2-row{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;text-align:left;font:inherit;color:#18181b;background:#fff;border:2px solid var(--cw2-line,#efe6dd);border-bottom-width:4px;border-radius:18px;padding:12px 16px;min-height:64px;cursor:pointer;text-decoration:none;transition:transform .2s cubic-bezier(.3,1.6,.5,1),border-color .15s}
 .cw2 .cw2-row:hover{transform:translateY(-3px);border-color:var(--cw2-accent)}
@@ -75,7 +82,7 @@ const CSS = `
 .cw2 .cw2-tog[data-on=true]{background:var(--cw2-accent)}
 .cw2 .cw2-row[role=switch]>.cw2-tog{background-color:#d4d4d8!important}.cw2 .cw2-row[role=switch]>.cw2-tog[data-on=true]{background-color:var(--cw2-accent)!important}.cw2 .cw2-tog[data-on=true]::after{left:19px}
 .cw2 .cw2-add{font:inherit;width:100%;height:44px;border:1px dashed #d4d4d8;background:transparent;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:#3f3f46;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
-.cw2 .cw2-add:hover{border-color:var(--cw2-accent);color:var(--cw2-edge);background:var(--cw2-wash)}
+.cw2 .cw2-add:hover{border-color:var(--cw2-accent);color:var(--cw2-ink);background:var(--cw2-wash)}
 .cw2 .cw2-don .group{background:#fff!important;border:2px solid var(--cw2-line,#efe6dd)!important;border-bottom-width:4px!important;border-radius:18px!important;padding:12px 16px!important;min-height:64px;gap:14px!important;transition:transform .2s cubic-bezier(.3,1.6,.5,1),border-color .15s}
 .cw2 .cw2-don .group:hover{transform:translateY(-3px);border-color:var(--cw2-accent)!important}
 .cw2 .cw2-don .group>div:first-child{width:40px!important;height:40px!important;border-radius:13px!important;background:#ffe4e6!important;color:#be123c!important}
@@ -101,7 +108,7 @@ const CSS = `
 .cw2-shell::before{content:"";position:absolute;left:-90px;top:-130px;width:460px;height:320px;pointer-events:none;filter:blur(36px);background:radial-gradient(50% 50% at 50% 50%,var(--pw-cl),transparent 72%);animation:cw2Aura 12s ease-in-out infinite alternate}
 @keyframes cw2Aura{to{transform:translate(40px,26px) scale(1.06)}}
 .cw2-shell>*{position:relative;z-index:1}
-.cw2-wbadge{position:relative;width:56px;height:56px;border-radius:18px;background:var(--pw-c);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 5px 0 var(--pw-cd);transform:rotate(-6deg);animation:cw2BadgeIn .7s cubic-bezier(.3,1.7,.5,1) .1s both,cw2Wiggle 5s ease-in-out 2s infinite}
+.cw2-wbadge{position:relative;width:56px;height:56px;border-radius:18px;background:var(--pw-c);color:var(--brand-on,#fff);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 5px 0 var(--pw-cd);transform:rotate(-6deg);animation:cw2BadgeIn .7s cubic-bezier(.3,1.7,.5,1) .1s both,cw2Wiggle 5s ease-in-out 2s infinite}
 .cw2-wbadge svg{width:26px;height:26px}
 @keyframes cw2BadgeIn{from{transform:scale(0) rotate(-45deg)}}
 @keyframes cw2Wiggle{0%,84%,100%{transform:rotate(-6deg)}88%{transform:rotate(7deg)}92%{transform:rotate(-11deg)}96%{transform:rotate(1deg)}}
@@ -109,13 +116,13 @@ const CSS = `
 .cw2-shell .cw2-wrise>*{animation:cw2WinRise .55s cubic-bezier(.2,.9,.3,1.15) both}
 .cw2-shell .cw2-wrise>*:nth-child(2){animation-delay:.05s}.cw2-shell .cw2-wrise>*:nth-child(3){animation-delay:.1s}.cw2-shell .cw2-wrise>*:nth-child(4){animation-delay:.15s}.cw2-shell .cw2-wrise>*:nth-child(5){animation-delay:.2s}.cw2-shell .cw2-wrise>*:nth-child(6){animation-delay:.25s}.cw2-shell .cw2-wrise>*:nth-child(n+7){animation-delay:.3s}
 .cw2-wsec{display:flex;align-items:center;gap:10px;margin:26px 0 10px;font-size:15px;font-weight:600;color:#18181b}
-.cw2-sq{width:26px;height:26px;border-radius:8px;background:var(--pw-c,#cc8450);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 2px 0 var(--pw-cd,#a65a2a);transform:rotate(-6deg)}
+.cw2-sq{width:26px;height:26px;border-radius:8px;background:var(--pw-c,#cc8450);color:var(--brand-on,#fff);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 2px 0 var(--pw-cd,#a65a2a);transform:rotate(-6deg)}
 .cw2-sq svg{width:15px;height:15px}
 .cw2-tile{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;min-height:64px;padding:10px 12px 10px 16px;background:#fff!important;border:2px solid #efe6dd!important;border-bottom-width:4px!important;border-radius:16px!important;box-shadow:none!important;font:inherit;text-align:left;color:#18181b;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.6,.5,1),border-color .2s}
 .cw2-tile:hover{transform:translateY(-2px);border-color:var(--pw-c,#cc8450)!important}
 div.cw2-tile{cursor:default}div.cw2-tile:hover{transform:none;border-color:#efe6dd!important}
 .cw2-tile[aria-checked=true]{border-color:var(--pw-c,#cc8450)!important;background:var(--pw-cl,#fbf1ea)!important}
-.cw2-tile .cw2-ico{color:var(--pw-cd,#a65a2a);display:flex;flex:none}
+.cw2-tile .cw2-ico{color:var(--brand-text,var(--pw-cd,#a65a2a));display:flex;flex:none}
 .cw2-tile .cw2-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .cw2-tile .cw2-tt b{font-size:15px;font-weight:500}
 .cw2-tile .cw2-tt span{font-size:13px;color:#71717a}
@@ -145,12 +152,15 @@ export function WizardMotionStyles() {
   return <style {...HOIST}>{CSS}</style>;
 }
 
-/** Brand-neutral confetti for the celebrations: the accent plus quiet companions. */
+/**
+ * Brand-neutral confetti for the celebrations: the accent, two pale tints of
+ * it (copper's own tints when no community colour is set) and quiet neutrals.
+ */
 export const CONFETTI = [
   "var(--cw2-accent)",
-  "#e8c9ae",
+  "color-mix(in srgb, var(--cw2-accent) 40%, #fff)",
   "#1f2a44",
-  "#f2b880",
+  "color-mix(in srgb, var(--cw2-accent) 65%, #fff)",
   "var(--cw2-edge)",
   "#d9cfc6",
 ];

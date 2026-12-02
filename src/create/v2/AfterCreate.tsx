@@ -242,14 +242,14 @@ export function RequestSentStep({ kind, name, communityName, packageName, packag
       <p className="mt-2 text-center text-[15px] text-zinc-600">{t("body", { community: communityName, name })}</p>
       <div className="cw2-card cw2-rise mt-7 overflow-hidden">
         <div className="flex items-center gap-3.5 border-b border-zinc-100 px-[18px] py-3.5" style={{ background: "#fbf6f1" }}>
-          <span className="flex h-10 w-10 flex-none items-center justify-center rounded-[13px]" style={{ background: "var(--cw2-wash)", color: "var(--cw2-edge)" }}>
+          <span className="flex h-10 w-10 flex-none items-center justify-center rounded-[13px]" style={{ background: "var(--cw2-wash)", color: "var(--cw2-ink)" }}>
             <Store size={18} />
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <b className="text-sm font-medium text-zinc-900">{t("packageName", { name: packageName })}</b>
             <span className="text-xs text-zinc-500">{packageSub}</span>
           </span>
-          <b className="text-[26px] font-semibold" style={{ ...HEADING, color: "var(--cw2-edge)" }}>
+          <b className="text-[26px] font-semibold" style={{ ...HEADING, color: "var(--cw2-ink)" }}>
             {packageRate}%
           </b>
         </div>
@@ -266,7 +266,7 @@ export function RequestSentStep({ kind, name, communityName, packageName, packag
           onClick={onManage}
         />
         <NavCard
-          icon={<Store size={18} style={{ color: "var(--cw2-edge)" }} />}
+          icon={<Store size={18} style={{ color: "var(--cw2-ink)" }} />}
           tint="var(--cw2-wash)"
           title={t("manageListing")}
           sub={t("manageListingSub")}
