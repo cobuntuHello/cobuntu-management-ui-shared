@@ -246,6 +246,36 @@ li[data-state="now"] small{color:var(--cbtl-ink);font-weight:600}
 .cbtm-asks-h b{font-family:var(--cbtl-display);font-size:18px;font-weight:var(--cbtl-strong)}
 .cbtm-asks-h small{font-size:12.5px;color:var(--cbtl-muted)}
 
+/* ── your booking (board 14d): rows that open in place ── */
+.cbtm-bk{display:flex;flex-direction:column;gap:10px}
+.cbtm-bk-lock{margin:0;padding:12px 16px;border-radius:12px;background:var(--cbtl-card);border:1px solid var(--cbtl-line);font-size:13px;color:var(--cbtl-muted)}
+.cbtm-bk-row{border:1px solid var(--cbtl-line);border-radius:14px;background:var(--cbtl-card);overflow:hidden}
+.cbtm-bk-head{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:0 18px;cursor:pointer;font-size:15px}
+.cbtm-bk-head:focus-visible{outline:2px solid var(--cbtl-tint);outline-offset:-2px}
+.cbtm-bk-head b{flex:1;font-weight:var(--cbtl-strong)}
+.cbtm-bk-head b i{font-style:normal;font-weight:400;font-size:12px;color:var(--cbtl-faint);margin-left:8px}
+.cbtm-bk-sum{font-size:13px;color:var(--cbtl-muted);text-align:right}
+.cbtm-bk-sum[data-needed=true]{color:var(--cbtl-red)}
+.cbtm-bk-state{width:24px;height:24px;flex:none;border-radius:50%;border:1.5px dashed var(--cbtl-line);display:inline-flex;align-items:center;justify-content:center}
+.cbtm-bk-state[data-done=true]{border:0;background:var(--cbtl-green-ink);color:#fff}
+.cbtm-bk-body{display:flex;flex-direction:column;gap:16px;padding:16px 18px 20px;border-top:1px solid var(--cbtl-line)}
+.cbtm-bk-body .cbtl-choice{min-height:44px;padding:0 16px}
+.cbtm-bk-guests{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap}
+.cbtm-step{display:inline-flex;align-items:center;border:1px solid var(--cbtl-line);border-radius:12px;overflow:hidden;background:var(--cbtl-bg)}
+.cbtm-step button{all:unset;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.cbtm-step button:disabled{opacity:.35;cursor:default}
+.cbtm-step button:focus-visible{outline:2px solid var(--cbtl-tint);outline-offset:-2px}
+.cbtm-step input{width:64px;height:44px;border:0;border-left:1px solid var(--cbtl-line);border-right:1px solid var(--cbtl-line);text-align:center;font:inherit;font-size:16px;background:transparent;color:inherit;-moz-appearance:textfield}
+.cbtm-step input::-webkit-inner-spin-button,.cbtm-step input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.cbtm-bk-saved{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--cbtl-green-ink)}
+.cbtm-bk-foot{display:flex;align-items:center;gap:14px}
+.cbtm-bk-card{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;padding:12px 18px;border:1px solid var(--cbtl-line);border-radius:14px;background:var(--cbtl-card)}
+.cbtm-bk-card-l{display:inline-flex;align-items:center;gap:12px}
+.cbtm-bk-card-l>span{display:flex;flex-direction:column}
+.cbtm-bk-card-l b{font-weight:var(--cbtl-strong);font-size:15px}
+.cbtm-bk-card-l small{font-size:12.5px;color:var(--cbtl-muted)}
+.cbtm-bk-card-r{display:flex;gap:8px;flex-wrap:wrap}
+
 /* ── narrow: the container, not the window ── */
 @container (max-width:760px){
   .cbtm-ban{flex-direction:column-reverse;align-items:flex-start;padding:20px}

@@ -16,10 +16,11 @@ import { render, screen, fireEvent, waitFor, within } from "@testing-library/rea
 import { ListingPageV2 } from "../listings/v2/ListingPageV2";
 import { addonCards, addonsSummary, footerAddons, imageOf, pickedTotal, platformOf } from "../listings/v2/addons";
 import { trackSteps } from "../listings/v2/merged";
+import { firstOpen, logisticsDone, marketingDone } from "../listings/v2/bookingRows";
 import { LISTING_PAGE_COPY, makeSay } from "../listings/v2/copy";
 import { MERGED_CSS } from "../listings/v2/mergedStyles";
 import type { ListingTransport } from "../listings/v2/transport";
-import type { AddonSelection, CatalogAddon, ListingMoney } from "../listings/v2/types";
+import type { AddonSelection, BookingView, CatalogAddon, ListingMoney } from "../listings/v2/types";
 
 const say = makeSay();
 
@@ -136,7 +137,7 @@ describe("the merged copy and styles", () => {
         for (const [k, v] of Object.entries(LISTING_PAGE_COPY)) if (k.startsWith("m")) expect(v, k).not.toMatch(/—/);
     });
     it("gives every tap target at least 44px and keeps motion off for reduced motion", () => {
-        for (const cls of [".cbtm-submit", ".cbtm-chat", ".cbtm-tok", ".cbtm-x", ".cbtm-ch-b"]) {
+        for (const cls of [".cbtm-submit", ".cbtm-chat", ".cbtm-tok", ".cbtm-x", ".cbtm-ch-b", ".cbtm-step button", ".cbtm-step input", ".cbtm-bk-body .cbtl-choice"]) {
             const rule = MERGED_CSS.slice(MERGED_CSS.indexOf(cls + "{"));
             expect(rule.slice(0, rule.indexOf("}")), cls).toMatch(/(height|min-height):44px/);
         }
@@ -324,5 +325,97 @@ describe("the community's seat beside the chat", () => {
         render(<ListingPageV2 transport={pbn("community")} seat="community" kind="event" backHref="/back" layout="drawer" design="merged" />);
         await screen.findByText("Food for Thought #2");
         expect(screen.queryByText(/asks$/)).toBeNull();
+    });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Your booking (board 14d): a venue booking's guests, logistics and marketing
+// ─────────────────────────────────────────────────────────────────────────────
+
+describe("what a venue needs, in place", () => {
+    it("counts logistics done only with a format and a running order; marketing is optional", () => {
+        expect(logisticsDone({ format: "One-off", schedule: "Doors 19:00" })).toBe(true);
+        expect(logisticsDone({ format: "One-off" })).toBe(false);
+        expect(logisticsDone({ format: "Other", schedule: "x" })).toBe(false);
+        expect(logisticsDone({ format: "Other", formatOther: "Every other Friday", schedule: "x" })).toBe(true);
+        expect(marketingDone({})).toBe(false);
+        expect(marketingDone({ share: "Yes" })).toBe(true);
+        expect(firstOpen(null, {})).toBe("guests");
+        expect(firstOpen(40, {})).toBe("logistics");
+        expect(firstOpen(40, { format: "Weekly", schedule: "x" })).toBeNull();
+    });
+});
+
+const tejaBooking = (details: BookingView["details"], extra: Partial<BookingView> = {}): BookingView => ({
+    eventId: "evt", status: "ACCEPTED", isPriority: false, currency: "EUR", lines: [], totalAmountCents: 73800, vatAmountCents: 13800,
+    firstPaymentCents: 36900, firstPaidAt: "2026-11-20T10:00:00Z", secondPaymentCents: 36900, secondChargeDueAt: "2027-01-16T10:00:00Z",
+    secondPaidAt: null, decidedAt: "2026-11-19T10:00:00Z", declineReason: null, guestCount: 40, details, detailsSubmittedAt: "2026-11-18T11:00:00Z",
+    card: { brand: "visa", last4: "4242" }, dateChangedAt: null, ...extra,
+});
+
+/** A host's event on TEJÁ House: a venue booking, no packages, chat off. */
+function teja(opts: { details?: BookingView["details"]; locked?: boolean } = {}) {
+    const t = pbn("seller", { packages: false });
+    t.listing = vi.fn(async () => ({
+        id: "lst", status: "ACTIVE", isHidden: false, commissionRate: 0, isPaid: true, listingPrice: { amount: 18, currency: "EUR" },
+        createdAt: "2026-11-18T09:00:00Z", approvedAt: "2026-11-19T10:00:00Z",
+        community: { id: "teja", name: "TEJÁ House", communityTag: "tejahouse", iconUrl: null },
+        requestedBy: { id: "marta", name: "Studio Norte", usertag: "studio-norte", profileImage: null },
+        event: { id: "evt", name: "Studio Norte: team listening night", slug: "sn", startDate: "2027-01-23T19:00:00Z", endDate: "2027-01-23T23:00:00Z", capacity: 30, images: [] },
+    })) as any;
+    t.booking = vi.fn(async () => tejaBooking(opts.details === undefined ? { logistics: { format: "One-off", schedule: "Doors 19:00" }, marketing: { plan: "Instagram" } } : opts.details));
+    t.addons = vi.fn(async () => ({ guestCount: 40, locked: !!opts.locked, catalog: [], selections: [] }));
+    t.setGuests = vi.fn(async () => {});
+    t.setDetails = vi.fn(async () => {});
+    t.startCardChange = vi.fn(async () => ({ checkoutUrl: "https://checkout.stripe.com/c/pay/x" }));
+    return t;
+}
+
+describe("the merged page with a venue booking (TEJÁ, board 14d)", () => {
+    it("shows Guests, Logistics and Marketing under Your booking, all closed once answered", async () => {
+        mountSeller(teja());
+        expect(await screen.findByRole("heading", { name: "Your booking" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: /Guests.*40 guests/ }).getAttribute("aria-expanded")).toBe("false");
+        expect(screen.getByRole("button", { name: /Logistics.*One-off/ }).getAttribute("aria-expanded")).toBe("false");
+        expect(screen.getByRole("button", { name: /Marketing.*Answered/ })).toBeTruthy();
+        expect(screen.getByText("Card and date")).toBeTruthy();
+        expect(screen.getByText(/Visa ending 4242 · the second payment, €369.00, on/)).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Change card" })).toBeTruthy();
+        // Chat is off for TEJÁ: no way to write from this page.
+        expect(screen.queryByRole("button", { name: /Write to|Messages/ })).toBeNull();
+    });
+
+    it("saves a new guest count from the stepper", async () => {
+        const t = teja();
+        mountSeller(t);
+        fireEvent.click(await screen.findByRole("button", { name: /Guests.*40 guests/ }));
+        expect(screen.queryByRole("button", { name: "Save guests" })).toBeNull();
+        fireEvent.click(screen.getByRole("button", { name: "One more" }));
+        fireEvent.click(screen.getByRole("button", { name: "Save guests" }));
+        await waitFor(() => expect(t.setGuests).toHaveBeenCalledWith("evt", 41));
+    });
+
+    it("opens the missing logistics first and saves them with marketing untouched", async () => {
+        const t = teja({ details: { marketing: { plan: "Instagram" } } });
+        mountSeller(t);
+        const head = await screen.findByRole("button", { name: /Logistics.*Needed for TEJÁ House to accept/ });
+        expect(head.getAttribute("aria-expanded")).toBe("true");
+        fireEvent.click(screen.getByRole("radio", { name: "Weekly" }));
+        fireEvent.change(screen.getByRole("textbox", { name: "The running order" }), { target: { value: "Doors 19:00, close 23:00" } });
+        fireEvent.click(screen.getByRole("button", { name: "Save logistics" }));
+        await waitFor(() => expect(t.setDetails).toHaveBeenCalledWith("evt", {
+            logistics: { format: "Weekly", schedule: "Doors 19:00, close 23:00" }, marketing: { plan: "Instagram" },
+        }));
+    });
+
+    it("is read-only once the booking is locked, and says who to write to", async () => {
+        mountSeller(teja({ details: {}, locked: true }));
+        expect(await screen.findByText(/locked 10 days before the event. Write to TEJÁ House/)).toBeTruthy();
+        // Logistics is missing, so it is open, but nothing in it can be sent.
+        expect(screen.getByRole("button", { name: /Logistics/ }).getAttribute("aria-expanded")).toBe("true");
+        expect((screen.getByRole("radio", { name: "Weekly" }) as HTMLButtonElement).disabled).toBe(true);
+        expect(screen.queryByRole("button", { name: "Save logistics" })).toBeNull();
+        fireEvent.click(screen.getByRole("button", { name: /Guests/ }));
+        expect((screen.getByRole("button", { name: "One more" }) as HTMLButtonElement).disabled).toBe(true);
     });
 });

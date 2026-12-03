@@ -803,6 +803,25 @@ export const LISTING_PAGE_COPY = {
     mcGain: "+ {amount} to {community}",
     mcSees: "{who} sees your answer here and in the chat.",
     mcSent: "Sent to {who}",
+    // your booking (board 14d)
+    mkTitle: "Your booking",
+    mkSub: "What {community} needs to run it. Guests first: food and drink follow the count.",
+    mkGuestsCount: "{count} guests",
+    mkGuestsHow: "How many guests",
+    mkGuestsHelp: "{community} prices food and drink per guest.",
+    mkFewer: "One fewer",
+    mkMore: "One more",
+    mkAdd: "Add",
+    mkAnswered: "Answered",
+    mkNeeded: "Needed for {community} to accept",
+    mkSaveLogistics: "Save logistics",
+    mkSaveMarketing: "Save marketing",
+    mkCardDate: "Card and date",
+    mkCard: "Card",
+    mkCardLine: "{brand} ending {last4}",
+    mkSecond: "the second payment, {amount}, on {date}",
+    mkChangeCard: "Change card",
+    mkMoveDate: "Move the date",
 } as const;
 
 export type ListingPageCopyKey = keyof typeof LISTING_PAGE_COPY;

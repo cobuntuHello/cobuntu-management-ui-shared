@@ -87,15 +87,15 @@ export function CardSheet({ say, transport, eventId, publishableKey, returnUrl, 
 // ── the request ─────────────────────────────────────────────────────────────
 
 /** The venue site's questions (teja-website BookingDetails.tsx), same choices. */
-const FORMATS = ["One-off", "Weekly", "Monthly", "Other"];
-const OUTSIDE = ["Earlier access, before the event starts", "Later access, after the event ends"];
-const SHARE = ["Yes", "No"];
-const CONTACT = ["A call first", "Email"];
+export const FORMATS = ["One-off", "Weekly", "Monthly", "Other"];
+export const OUTSIDE = ["Earlier access, before the event starts", "Later access, after the event ends"];
+export const SHARE = ["Yes", "No"];
+export const CONTACT = ["A call first", "Email"];
 const DEFAULT_DURATIONS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
 
-type Section = Record<string, string | string[]>;
+export type Section = Record<string, string | string[]>;
 
-function Choice({ label, options, value, onPick, disabled }: { label: string; options: string[]; value?: string; onPick: (v: string) => void; disabled?: boolean }) {
+export function Choice({ label, options, value, onPick, disabled }: { label: string; options: string[]; value?: string; onPick: (v: string) => void; disabled?: boolean }) {
     return (
         <div className="cbtl-choices" role="radiogroup" aria-label={label}>
             {options.map((o) => (

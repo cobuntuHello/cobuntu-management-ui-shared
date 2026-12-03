@@ -28,6 +28,7 @@ import { makeSay, type ListingPageCopy } from "./copy";
 import { clockOf, money, percent, shortDate, toRate } from "./format";
 import { Result, Upfront, type Parties } from "./MoneyStep";
 import { CardSheet, PriceSheet, RequestSheet } from "./sheets";
+import { BookingRows } from "./bookingRows";
 import { LISTING_PAGE_CSS, themeVars, type ListingTheme } from "./styles";
 import type { ListingTransport } from "./transport";
 import type { BookingAddons, BookingView, CatalogAddon, ListingAddons, ListingDetail, ListingMoney, ListingStatus, Package, Proposal, Seat, Topic, UpfrontAddon } from "./types";
@@ -1009,6 +1010,17 @@ export function ListingPageV2(props: ListingPageV2Props) {
                     {asking && pendingAsk && <AskCard say={say} names={names} parties={parties} offer={pendingAsk} now={rate ?? 0} />}
                     {rest.length > 0 && <DecisionBar decision={{ ...decision, moves: rest }} onMove={onMove} />}
 
+                    {booking && eventId && seat === "seller" && (
+                        // A venue booking (TEJÁ-style): what the venue needs to run it, in place (board 14d).
+                        <section className="cbtm-sec" id="cbtm-booking">
+                            <SectionHead icon={MICON.hand} title={say("mkTitle")} sub={say("mkSub", { community })} />
+                            <BookingRows say={say} booking={booking} guestCount={addons?.guestCount ?? booking.guestCount}
+                                locked={!!addons?.locked} editable={d.bookingLive} transport={transport} eventId={eventId} community={community}
+                                onSaved={(msg) => { setToast(msg); void load(); }}
+                                onChangeCard={handlers.onChangeCard}
+                                onMoveDate={d.bookingLive && !booking.dateChangedAt && transport.dateOptions && transport.dateQuote && transport.changeDate ? () => setSheet("request") : undefined} />
+                        </section>
+                    )}
                     {!parties.listedOnOwner && myPackages !== null && (
                         <section className="cbtm-sec" id="cbtm-packages">
                             <SectionHead icon={MICON.tag} title={packagesTitle} sub={packagesSub} />
