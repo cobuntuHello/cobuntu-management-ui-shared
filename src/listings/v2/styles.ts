@@ -17,6 +17,11 @@
 export interface ListingTheme {
     /** The one colour that commits (Approve & publish); defaults to ink. */
     brand?: string;
+    /**
+     * The merged page's one accent: the community's brand colour, which tints
+     * the banner (option C) and the picked states. Defaults to `brand`.
+     */
+    tint?: string;
     /** The date tile's band. */
     accent?: string;
     /** Headings and big numbers. */
@@ -40,6 +45,7 @@ export function themeVars(t: ListingTheme | undefined): Record<string, string> {
     const v: Record<string, string> = {};
     if (!t) return v;
     if (t.brand) v["--cbtl-commit"] = t.brand;
+    if (t.tint) v["--cbtl-tint-in"] = t.tint;
     if (t.accent) v["--cbtl-accent"] = t.accent;
     if (t.display) v["--cbtl-display"] = t.display;
     if (t.body) v["--cbtl-body"] = t.body;

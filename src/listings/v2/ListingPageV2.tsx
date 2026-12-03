@@ -28,17 +28,24 @@ import { makeSay, type ListingPageCopy } from "./copy";
 import { clockOf, money, percent, shortDate, toRate } from "./format";
 import { Result, Upfront, type Parties } from "./MoneyStep";
 import { CardSheet, PriceSheet, RequestSheet } from "./sheets";
+import { BookingRows } from "./bookingRows";
 import { LISTING_PAGE_CSS, themeVars, type ListingTheme } from "./styles";
 import type { ListingTransport } from "./transport";
-import type { BookingAddons, BookingView, ListingDetail, ListingMoney, ListingStatus, Package, Proposal, Seat, Topic, UpfrontAddon } from "./types";
+import type { BookingAddons, BookingView, CatalogAddon, ListingAddons, ListingDetail, ListingMoney, ListingStatus, Package, Proposal, Seat, Topic, UpfrontAddon } from "./types";
+import { addonCards, addonsSummary, footerAddons, pickedCards, pickedTotal, type AddonCard } from "./addons";
+import {
+    AddonAsk, AddonCardView, AddonMark, AddonsEmpty, AnswerFooter, Banner, EarnStrip, ListingFooter, MICON, PackagesEmpty, PackagesTable,
+    SectionHead, StepAway, SummaryStrip, TermsAsk, TermsDeal, Tracker, trackSteps, type AnswerChoice, type Moment, type PackageColumn,
+} from "./merged";
+import { MERGED_CSS } from "./mergedStyles";
 import { derive } from "./derive";
 import { decisionOf, offerTermsPct, termsLabel, type MoveId } from "./decision";
 import { DecisionBar, EarningsSection, NegotiationSection, OverviewSection, PackageSheet, SectionTiles, chatItems, type SectionId, type TileState } from "./sections";
-import { Avatar, Confirm, type ConfirmSpec } from "./ui";
+import { Avatar, Confirm, ICON, Icon, type ConfirmSpec } from "./ui";
 import { AcceptDialog, AskCard, AskCompare, ChangeTermsSheet, PremiumCard, PremiumSheet, cheapestSale, type PremiumCheckout } from "./terms";
 import { PackageSwitchSheet, packagePoints } from "./packageSwitch";
 import { DrawerDecision, DrawerDetails, DrawerFooter, DrawerHead, DrawerMoney, DrawerTerms, FOOTER_MOVES, TERMS_MOVES } from "./drawer";
-import { imagesOf, pricesOf, cheapestPaid } from "./sections";
+import { imagesOf, pricesOf, cheapestPaid, keepOf, metaOf, OneSalePanel, SoFar } from "./sections";
 import { normalizeListingState } from "../manageListingRows";
 import { ownerListingActions, reviewerListingActions } from "../listingTransitions";
 
@@ -96,6 +103,15 @@ export interface ListingPageV2Props {
      * the chat, not on this page. Without it, the page keeps its own thread.
      */
     chatHref?: string;
+    /**
+     * "merged": the listing page of the 3 Dec 2026 canvas (boards 13b to 15c,
+     * docs/features/listing-page-merged.md): one page in TEJÁ's order with the
+     * app's money in it, add-ons to pick and footer C, for the SELLER's seat;
+     * and, in the drawer, the COMMUNITY's seat answering each ask. Anything
+     * else keeps the classic page (the admin's community seat was not part of
+     * that design).
+     */
+    design?: "classic" | "merged";
 }
 
 interface Loaded {
@@ -105,6 +121,8 @@ interface Loaded {
     money: ListingMoney | null;
     booking: BookingView | null;
     addons: BookingAddons | null;
+    /** Add-ons on a listing with no venue booking (merged design only). */
+    listingAddons: ListingAddons | null;
 }
 
 
@@ -125,6 +143,16 @@ export function ListingPageV2(props: ListingPageV2Props) {
     /** The seller said "Not now" to Premium on this listing (kept in this browser only). */
     const [premiumDismissed, setPremiumDismissed] = useState(false);
     const [toast, setToast] = useState("");
+    const merged = props.design === "merged";
+    /** Merged page: add-ons picked here, not sent yet (the footer carries them). */
+    const [picked, setPicked] = useState<Set<string>>(() => new Set());
+    /** Merged page: the package asked for in the table, not sent yet. */
+    const [staged, setStaged] = useState<string | null>(null);
+    /** Merged page: each package's split, for the table's "You keep" row and the ring. */
+    const [pkgMoney, setPkgMoney] = useState<Record<string, ListingMoney | null>>({});
+    /** Merged drawer, the community's seat: the answer to each ask, keyed by proposal or selection id. */
+    const [answers, setAnswers] = useState<Record<string, AnswerChoice>>({});
+    const [busy, setBusy] = useState(false);
 
     const load = useCallback(async () => {
         try {
@@ -138,12 +166,14 @@ export function ListingPageV2(props: ListingPageV2Props) {
             const eventId: string | null = kind === "event" ? (item?.id ?? (listing as any).eventId ?? null) : null;
             const booking = eventId && transport.booking ? await transport.booking(eventId).catch(() => null) : null;
             const addons = eventId && booking && transport.addons ? await transport.addons(eventId).catch(() => null) : null;
-            setData({ listing, proposals: proposals ?? [], topics: topics ?? [], money, booking, addons });
+            // A listing with no venue booking sells the listing community's own add-ons (merged design).
+            const listingAddons = merged && !booking && transport.listingAddons ? await transport.listingAddons().catch(() => null) : null;
+            setData({ listing, proposals: proposals ?? [], topics: topics ?? [], money, booking, addons, listingAddons });
             setFailed(false);
         } catch {
             setFailed(true);
         }
-    }, [kind, transport]);
+    }, [kind, transport, merged]);
 
     useEffect(() => { void load(); }, [load]);
 
@@ -154,6 +184,11 @@ export function ListingPageV2(props: ListingPageV2Props) {
         if (url.searchParams.get("card") === "done") {
             setToast(say("sheetCardDone"));
             url.searchParams.delete("card");
+            window.history.replaceState(null, "", url.toString());
+        }
+        if (url.searchParams.get("addons") === "sent") {
+            setToast(say("maSentToast"));
+            url.searchParams.delete("addons");
             window.history.replaceState(null, "", url.toString());
         }
     }, [say]);
@@ -205,7 +240,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
      */
     const agreedState = data ? normalizeListingState(data.listing.status) : null;
     const wantPackages = seat === "seller" && !!data
-        && (!!(onPackageId && transport.switchPackage) || agreedState === "ACTIVE" || agreedState === "PAUSED");
+        && (merged || !!(onPackageId && transport.switchPackage) || agreedState === "ACTIVE" || agreedState === "PAUSED");
     useEffect(() => {
         if (!wantPackages) { setMyPackages(null); return; }
         let live = true;
@@ -214,6 +249,18 @@ export function ListingPageV2(props: ListingPageV2Props) {
             .catch(() => { if (live) setMyPackages(null); });
         return () => { live = false; };
     }, [wantPackages, transport]);
+
+    /*
+     * MERGED PAGE: what each package leaves the seller, read once the packages
+     * are in (one money read per package, as the package sheet does).
+     */
+    useEffect(() => {
+        if (!merged || seat !== "seller" || !myPackages?.length) { setPkgMoney({}); return; }
+        let live = true;
+        void Promise.all(myPackages.map((p) => transport.money({ packageId: p.id }).then((mm) => [p.id, mm ?? null] as const).catch(() => [p.id, null] as const)))
+            .then((pairs) => { if (live) setPkgMoney(Object.fromEntries(pairs)); });
+        return () => { live = false; };
+    }, [merged, seat, myPackages, transport]);
 
     /*
      * NEW TERMS OPEN ON A LISTING ALREADY AGREED: either side's. Both read the
@@ -269,6 +316,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
     }, [data, seat, transport, after, say]);
 
     const rootStyle = { ...themeVars(theme) } as CSSProperties;
+    const css = merged ? LISTING_PAGE_CSS + MERGED_CSS : LISTING_PAGE_CSS;
     if (failed && !data) {
         return (
             <div className={props.layout === "drawer" ? "cbtl cbtl-drw" : "cbtl"} style={rootStyle}><style>{LISTING_PAGE_CSS}</style>
@@ -551,6 +599,29 @@ export function ListingPageV2(props: ListingPageV2Props) {
     const returnPathFor = (acceptId: string | null) =>
         (typeof window === "undefined" ? "" : window.location.pathname) + (acceptId ? `?accept=${encodeURIComponent(acceptId)}` : "");
 
+    // The booking's add-on answers, for Earnings' upfront money (classic) and Your earnings (merged).
+    const curE = m?.currency ?? "EUR";
+    const handlers = eventId ? {
+        onAcceptAddonPrice: seat === "seller" && transport.confirmAddonPrice ? (a: UpfrontAddon) => lever({
+            title: a.name, body: say("upAccept", { amount: money(a.proposedCents ?? a.listedCents, curE) }) + ". " + say("upNoteSeller"), confirm: say("upAccept", { amount: money(a.proposedCents ?? a.listedCents, curE) }),
+            act: () => transport.confirmAddonPrice!(eventId, a.id),
+        }) : undefined,
+        onCancelAddon: seat === "seller" && transport.cancelAddon ? (a: UpfrontAddon) => lever({
+            title: say("upDecline", { name: a.name }), body: say("upDecline", { name: a.name }), confirm: say("upDecline", { name: a.name }), danger: true,
+            act: () => transport.cancelAddon!(eventId, a.id),
+        }) : undefined,
+        onApproveAddon: seat === "community" && transport.decideAddon ? (a: UpfrontAddon) => lever({
+            title: say("upApprove", { name: a.name }), body: say("upFrom", { amount: money(a.listedCents, curE) }), confirm: say("upApprove", { name: a.name }),
+            act: () => transport.decideAddon!(eventId, a.id, { decision: "APPROVE" }),
+        }) : undefined,
+        onProposeAddonPrice: seat === "community" && transport.decideAddon ? (a: UpfrontAddon) => setSheet({ price: a }) : undefined,
+        onDeclineAddon: seat === "community" && transport.decideAddon ? (a: UpfrontAddon) => lever({
+            title: say("upDecline", { name: a.name }), body: say("upDecline", { name: a.name }), confirm: say("upDecline", { name: a.name }), danger: true,
+            note: { label: say("declineReason", { seller: names.seller }) },
+            act: (note) => transport.decideAddon!(eventId, a.id, { decision: "DECLINE", reason: note }),
+        }) : undefined,
+        onChangeCard: seat === "seller" && transport.startCardChange && d.bookingLive ? () => setSheet("card") : undefined,
+    } : {};
     let section: ReactNode = null;
     if (active === "overview") {
         const log = booking?.details?.logistics ?? {};
@@ -569,28 +640,6 @@ export function ListingPageV2(props: ListingPageV2Props) {
         );
     }
     if (active === "earnings") {
-        const cur = m?.currency ?? "EUR";
-        const handlers = eventId ? {
-            onAcceptAddonPrice: seat === "seller" && transport.confirmAddonPrice ? (a: UpfrontAddon) => lever({
-                title: a.name, body: say("upAccept", { amount: money(a.proposedCents ?? a.listedCents, cur) }) + ". " + say("upNoteSeller"), confirm: say("upAccept", { amount: money(a.proposedCents ?? a.listedCents, cur) }),
-                act: () => transport.confirmAddonPrice!(eventId, a.id),
-            }) : undefined,
-            onCancelAddon: seat === "seller" && transport.cancelAddon ? (a: UpfrontAddon) => lever({
-                title: say("upDecline", { name: a.name }), body: say("upDecline", { name: a.name }), confirm: say("upDecline", { name: a.name }), danger: true,
-                act: () => transport.cancelAddon!(eventId, a.id),
-            }) : undefined,
-            onApproveAddon: seat === "community" && transport.decideAddon ? (a: UpfrontAddon) => lever({
-                title: say("upApprove", { name: a.name }), body: say("upFrom", { amount: money(a.listedCents, cur) }), confirm: say("upApprove", { name: a.name }),
-                act: () => transport.decideAddon!(eventId, a.id, { decision: "APPROVE" }),
-            }) : undefined,
-            onProposeAddonPrice: seat === "community" && transport.decideAddon ? (a: UpfrontAddon) => setSheet({ price: a }) : undefined,
-            onDeclineAddon: seat === "community" && transport.decideAddon ? (a: UpfrontAddon) => lever({
-                title: say("upDecline", { name: a.name }), body: say("upDecline", { name: a.name }), confirm: say("upDecline", { name: a.name }), danger: true,
-                note: { label: say("declineReason", { seller: names.seller }) },
-                act: (note) => transport.decideAddon!(eventId, a.id, { decision: "DECLINE", reason: note }),
-            }) : undefined,
-            onChangeCard: seat === "seller" && transport.startCardChange && d.bookingLive ? () => setSheet("card") : undefined,
-        } : {};
         const stepProps = { say, seat, kind, money: m, parties, premium: props.premium, ...handlers };
         section = (
             <>
@@ -755,8 +804,393 @@ export function ListingPageV2(props: ListingPageV2Props) {
         </>
     );
 
+    /*
+     * THE MERGED PAGE'S ADD-ONS: a venue booking's catalogue (TEJÁ), else the
+     * listing community's own (PBN), drawn as the same cards.
+     */
+    const listingAddonsData = data.listingAddons;
+    const addonSource = {
+        viaBooking: !!addons,
+        available: !!addons?.catalog || !!listingAddonsData,
+        catalog: (addons?.catalog ?? listingAddonsData?.catalog ?? []) as CatalogAddon[],
+        selections: addons?.selections ?? listingAddonsData?.selections ?? [],
+        currency: listingAddonsData?.currency ?? addons?.selections[0]?.currency ?? m?.currency ?? "EUR",
+    };
+    /** Where Stripe sends the seller back after saving a card for add-ons. */
+    const addonsReturnUrl = typeof window !== "undefined" ? (() => { const u = new URL(window.location.href); u.searchParams.set("addons", "sent"); return u.toString(); })() : "";
+    const leave = (url: string) => { if (props.navigate) props.navigate(url); else window.location.assign(url); };
+    const isCourse = kind === "product" && item?.productType === "COURSE";
+    const unitWord = kind === "event" ? say("unitTicket") : isCourse ? say("mUnitSeat") : say("unitSale");
+    const soldCount = m?.soldSoFar?.count ?? 0;
+    const capacity: number | null = item?.capacity ?? item?.maxAttendees ?? item?.maxStudents ?? item?.maxParticipants ?? null;
+    const startIso: string | null = item?.startDate ?? null;
+    const coverUrl = imagesOf(item)[0] ?? null;
+
+    function mergedBanner(size: "page" | "drawer") {
+        const community = names.community;
+        const hiddenLive = status === "ACTIVE" && !!listing.isHidden;
+        const closed = status === "CANCELLED" || status === "REVOKED";
+        const tone = status === "ACTIVE" && !hiddenLive ? "live" : status === "PENDING" ? "wait" : closed ? "closed" : "paused";
+        const badge = tone === "live" ? say("mbLive", { community }) : tone === "wait" ? say("mbWaiting", { community })
+            : tone === "paused" ? say("statePaused") : status === "REVOKED" ? say("stateClosedRevoked") : say("stateClosedWithdrawn");
+        const days = startIso ? Math.ceil((Date.parse(startIso) - Date.now()) / 86_400_000) : null;
+        const countdown = (kind === "event" || isCourse) && days != null && days >= 0 && !closed
+            ? (days === 0 ? say("mbToday") : days === 1 ? say("mbTomorrow") : say("mbDays", { count: days })) : undefined;
+        const longDate = (iso: string) => {
+            try { return new Date(iso).toLocaleDateString(undefined, { weekday: size === "page" ? "long" : "short", day: "numeric", month: size === "page" ? "long" : "short", timeZone: tz }); }
+            catch { return shortDate(iso, tz); }
+        };
+        const place: string | null = typeof item?.location === "string" ? item.location : (item?.location?.name ?? item?.venue?.name ?? item?.venueName ?? null);
+        const times = startIso && size === "page"
+            ? (item?.endDate ? say("mbTimeRange", { from: clockOf(startIso, tz), to: clockOf(item.endDate, tz) }) : clockOf(startIso, tz)) : "";
+        const kindKey = item?.productType === "PHYSICAL" ? "drwKindPhysical" : "drwKindDigital";
+        const dateLine = kind === "event"
+            ? [startIso ? longDate(startIso) : "", times, place ?? ""].filter(Boolean).join(" · ")
+            : isCourse ? (startIso ? say("mbStartsOn", { date: longDate(startIso) }) : say("drwKindCourse")) : say(kindKey);
+        const foot = size === "drawer"
+            ? [say("mbFrom", { who: owner.name || names.seller }), packageName].filter(Boolean).join(" · ")
+            : status === "PENDING" ? say("mbSentTo", { community }) : say("mbListedOn", { community });
+        return <Banner size={size} title={itemName} cover={coverUrl} badge={badge} badgeTone={tone} countdown={size === "page" ? countdown : undefined}
+            dateLine={dateLine} foot={foot} community={parties.community} />;
+    }
+
+    /** The seller's merged page (boards 13b to 13f, 15a, 15b). */
+    function mergedView() {
+        const community = names.community;
+        const cur = m?.currency ?? "EUR";
+        const closed = status === "CANCELLED" || status === "REVOKED";
+        const cards = addonCards(addonSource.catalog, addonSource.selections, picked);
+        const included = cards.filter((c) => c.state === "included");
+        const offered = cards.filter((c) => c.state !== "included");
+        const summary = addonsSummary(cards);
+        const pkgs = myPackages ?? [];
+        const stagedPkg = staged ? pkgs.find((p) => p.id === staged) ?? null : null;
+        const currentPkg = pkgs.find((p) => p.id === onPackageId) ?? pkgs.find((p) => !!packageName && p.name === packageName) ?? null;
+        const termsMoves = new Set<MoveId>(["pickPackage", "changeTerms", "changePackage"]);
+        const canAsk = !closed && decision.moves.some((mv) => termsMoves.has(mv.id));
+        const canPick = !closed && !addons?.locked
+            && (addonSource.viaBooking ? !!(eventId && transport.requestAddons) : !!transport.requestListingAddons);
+        const toggle = (id: string) => setPicked((prev) => { const next = new Set(prev); if (next.has(id)) next.delete(id); else next.add(id); return next; });
+
+        // ── the strip ──
+        const rateText = rate != null ? percent(rate) : null;
+        const addonValue = {
+            ready: say("msReady", { count: summary.count }), toConfirm: say("msToConfirm", { count: summary.count }),
+            requested: say("msRequested", { count: summary.count, community }), booked: say("msBooked", { count: summary.count }),
+            offered: say("msOffered", { count: summary.count }), none: say("msNone"),
+        }[summary.key];
+        const strip = [
+            { key: "pkg", icon: MICON.tag, label: packageName ? say("msPackage") : say("msTerms"), value: packageName && rateText ? `${packageName} · ${rateText}` : rateText ?? say("msNotAgreed") },
+            {
+                key: "sales", icon: kind === "event" ? MICON.ticket : isCourse ? MICON.cap : MICON.box, tone: "green" as const,
+                label: kind === "event" ? say("msTickets") : isCourse ? say("msSeats") : say("msSales"),
+                value: capacity ? say("msOf", { sold: soldCount, cap: capacity }) : say("msSold", { sold: soldCount }),
+            },
+            ...(addonSource.available ? [{ key: "addons", icon: MICON.gift, tone: "amber" as const, label: say("msAddons"), value: addonValue }] : []),
+        ];
+
+        // ── packages ──
+        const columns: PackageColumn[] = pkgs.map((p) => {
+            const sale = cheapestSale(pkgMoney[p.id] ?? null);
+            return { id: p.id, name: p.name, rate: Number(p.rate), points: packagePoints(p.description), keep: sale ? keepOf("seller", sale.lines, parties) : null };
+        });
+        const ringMoney = stagedPkg ? (pkgMoney[stagedPkg.id] ?? null) : m;
+        const ringOne = ringMoney?.oneSale ?? null;
+        const ringShown = !!ringMoney && !!ringOne && (!!stagedPkg || ringOne.rateSource !== "none") && pricesOf(ringMoney).some((x) => !x.free);
+        const ringName = stagedPkg?.name ?? packageName ?? rateText ?? "";
+
+        // ── terms ──
+        const pointsNow = currentPkg ? packagePoints(currentPkg.description).filter((x) => !x.yours).map((x) => x.text) : [];
+        const feePct = m?.rates?.sellerFeePct ?? 0;
+        const facts = [
+            ...(pointsNow.length ? [{ icon: MICON.tag, label: say("mtDoes", { community }), value: pointsNow.slice(0, 2).join(", ") }] : []),
+            { icon: MICON.ticket, label: kind === "event" ? say("mtWhoSellsTickets") : say("mtWhoSells"), value: say("mtWhoSellsValue", { community }) },
+            { icon: MICON.coin, label: kind === "event" ? say("mtTicketMoney") : say("mtSaleMoney"), value: say("mtMoneyValue") },
+            ...(parties.owner ? [] : [{ icon: MICON.card, label: say("mtCobuntuFee"), value: feePct > 0 ? say("mtFeeValue", { rate: percent(feePct) }) : say("mtFeeNone") }]),
+        ];
+        const mineProposal = (p: Proposal) => (p.proposedByUserId ?? p.proposedByUser?.id ?? p.proposedBy?.id ?? null) === sellerId;
+        const at = (iso: string | null | undefined) => iso ? `${shortDate(iso, tz)}, ${clockOf(iso, tz)}` : "";
+        const dated: Array<Moment & { t: number }> = [];
+        if (listing.createdAt) dated.push({
+            t: Date.parse(listing.createdAt), icon: MICON.plane, date: at(listing.createdAt),
+            text: say(kind === "event" ? "mtSentEvent" : isCourse ? "mtSentCourse" : "mtSentProduct", { community }),
+        });
+        for (const p of proposals) {
+            if (!p.createdAt || p.status === "WITHDRAWN") continue;
+            const what = offerTermsPct(Number(p.commissionRate ?? 0), p.package?.name ?? null);
+            const who = mineProposal(p) ? say("you") : community;
+            dated.push({
+                t: Date.parse(p.createdAt), icon: MICON.tag, date: at(p.createdAt),
+                text: p.status === "ACCEPTED" ? say("mtAgreedOn", { terms: what }) : p.status === "REJECTED" ? say("mtAskedDeclined", { who, terms: what }) : say("mtAsked", { who, terms: what }),
+            });
+        }
+        if (listing.approvedAt) dated.push({ t: Date.parse(listing.approvedAt), icon: MICON.check, date: at(listing.approvedAt), text: say("mtApprovedLive", { community }) });
+        for (const c of cards) {
+            if (c.state === "booked" && c.paidAt) dated.push({ t: Date.parse(c.paidAt), icon: MICON.gift, date: at(c.paidAt), text: say("mtAddonPaid", { community, name: c.name, amount: money(c.priceCents ?? 0, cur) }) });
+        }
+        const moments: Moment[] = dated.sort((a, b) => a.t - b.t).map(({ t: _t, ...x }) => x);
+        if ((kind === "event" || isCourse) && startIso && Date.parse(startIso) > Date.now() && !closed) {
+            moments.push({ icon: MICON.star, date: shortDate(startIso, tz), text: isCourse ? say("mtStarts") : say("mtEventDay"), future: true });
+        }
+        const away = decision.moves.filter((mv) => mv.id === "pause" || mv.id === "resume" || mv.id === "withdraw")
+            .map((mv) => ({ id: mv.id, label: mv.label, danger: mv.id === "withdraw", onClick: () => onMove(mv.id) }));
+
+        // ── the decision moves this page has no place for (an offer to answer) ──
+        const handled = new Set<MoveId>(["pickPackage", "changeTerms", "changePackage", "pause", "resume", "withdraw", "reply"]);
+        const rest = decision.moves.filter((mv) => !handled.has(mv.id));
+
+        // ── footer C ──
+        const picks = pickedCards(cards);
+        const total = pickedTotal(cards);
+        const pkgToken = packageName || rateText || stagedPkg
+            ? {
+                name: packageName ?? (rateText ? say("mfYourRate") : say("msNotAgreed")),
+                rate: rateText ?? "",
+                asked: stagedPkg ? { name: stagedPkg.name, rate: percent(Number(stagedPkg.rate)) } : null,
+            }
+            : null;
+        const submit = () => {
+            const parts: string[] = [];
+            if (stagedPkg) parts.push(say("mfConfirmTerms", { name: stagedPkg.name, rate: percent(Number(stagedPkg.rate)), community }));
+            if (picks.length) parts.push(say(addonSource.viaBooking ? "mfConfirmAddonsBooking" : "mfConfirmAddons", { count: picks.length, amount: money(total, addonSource.currency), community }));
+            lever({
+                title: say("mfConfirmTitle", { community }), body: parts.join(" "), confirm: say("mfSubmit"),
+                act: async () => {
+                    if (stagedPkg) {
+                        const offered = theirOffer?.package?.id === stagedPkg.id ? theirOffer : null;
+                        if (offered) await transport.respond(offered.id, "ACCEPTED");
+                        else if (status === "PENDING" && onPackageId && transport.switchPackage) await transport.switchPackage(stagedPkg.id);
+                        else await transport.propose({ packageId: stagedPkg.id });
+                    }
+                    if (picks.length) {
+                        const ids = picks.map((c) => c.addonId);
+                        if (addonSource.viaBooking && eventId && transport.requestAddons) await transport.requestAddons(eventId, ids);
+                        else if (transport.requestListingAddons) {
+                            const out = await transport.requestListingAddons(ids, addonsReturnUrl);
+                            if (out?.checkoutUrl) { setPicked(new Set()); setStaged(null); leave(out.checkoutUrl); return; }
+                        }
+                    }
+                    if (picks.length) setToast(say("maSentToast"));
+                    setPicked(new Set());
+                    setStaged(null);
+                },
+            });
+        };
+
+        const packagesTitle = pkgs.length ? say("mpTitle") : say("mpTitleTerms");
+        const packagesSub = packageName && rateText ? say("mpSub", { community, rate: rateText, unit: unitWord }) : say("mpSubNone", { community });
+        return (
+            <div className="cbtl" style={rootStyle} data-seat={seat} data-design="merged">
+                <style>{css}</style>
+                <div className="cbtl-inner">
+                    <nav className="cbtl-crumb" aria-label="Breadcrumb">
+                        {(props.breadcrumbs ?? [{ label: say("crumbYours"), href: props.backHref }])[0]?.href && (
+                            <a href={(props.breadcrumbs ?? [{ label: say("crumbYours"), href: props.backHref }])[0].href} className="cbtl-crumb-back" aria-label={say("back")}>
+                                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+                            </a>
+                        )}
+                        {[...(props.breadcrumbs ?? [{ label: say("crumbYours"), href: props.backHref }]), { label: itemName, href: props.itemHref }, { label: say("mbYourListingOn", { community }), href: undefined }].map((c, i, all) => (
+                            <span className="cbtl-crumb-step" key={i}>
+                                {i > 0 && <span className="cbtl-crumb-sep" aria-hidden="true">/</span>}
+                                {i === all.length - 1 ? <span className="cbtl-crumb-cur" aria-current="page">{c.label}</span>
+                                    : c.href ? <a href={c.href} className="cbtl-crumb-link">{c.label}</a> : <span className="cbtl-crumb-link">{c.label}</span>}
+                            </span>
+                        ))}
+                        {toolsNode && <span className="cbtl-tools">{toolsNode}</span>}
+                    </nav>
+
+                    <div className="cbtm-rise" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                        {mergedBanner("page")}
+                        <Tracker say={say} steps={trackSteps(say, {
+                            kind, course: isCourse, status, isHidden: !!listing.isHidden, createdAt: listing.createdAt ?? null, approvedAt: listing.approvedAt ?? null,
+                            packageName, community, sold: soldCount, capacity, startDate: startIso, tz, now: Date.now(),
+                        })} />
+                        <SummaryStrip items={strip} />
+                    </div>
+
+                    {asking && pendingAsk && <AskCard say={say} names={names} parties={parties} offer={pendingAsk} now={rate ?? 0} />}
+                    {rest.length > 0 && <DecisionBar decision={{ ...decision, moves: rest }} onMove={onMove} />}
+
+                    {booking && eventId && seat === "seller" && (
+                        // A venue booking (TEJÁ-style): what the venue needs to run it, in place (board 14d).
+                        <section className="cbtm-sec" id="cbtm-booking">
+                            <SectionHead icon={MICON.hand} title={say("mkTitle")} sub={say("mkSub", { community })} />
+                            <BookingRows say={say} booking={booking} guestCount={addons?.guestCount ?? booking.guestCount}
+                                locked={!!addons?.locked} editable={d.bookingLive} transport={transport} eventId={eventId} community={community}
+                                onSaved={(msg) => { setToast(msg); void load(); }}
+                                onChangeCard={handlers.onChangeCard}
+                                onMoveDate={d.bookingLive && !booking.dateChangedAt && transport.dateOptions && transport.dateQuote && transport.changeDate ? () => setSheet("request") : undefined} />
+                        </section>
+                    )}
+                    {!parties.listedOnOwner && myPackages !== null && (
+                        <section className="cbtm-sec" id="cbtm-packages">
+                            <SectionHead icon={MICON.tag} title={packagesTitle} sub={packagesSub} />
+                            {pkgs.length > 0
+                                ? <PackagesTable say={say} community={community} unit={unitWord} cur={cur} columns={columns}
+                                    currentId={currentPkg?.id ?? null} stagedId={staged} onAsk={canAsk ? setStaged : undefined} />
+                                : <PackagesEmpty say={say} community={community} rateText={rate != null ? termsLabel(say, rate, null, kind) : null}
+                                    onAsk={decision.moves.some((mv) => mv.id === "changeTerms") ? () => onMove("changeTerms") : undefined} />}
+                            {ringShown && ringMoney && (
+                                <OneSalePanel say={say} seat={seat} kind={kind} m={ringMoney} parties={parties} glide
+                                    meta={metaOf(ringMoney, stagedPkg ? Number(stagedPkg.rate) : rate)}
+                                    title={say("mpWhereGoes", { unit: unitWord, name: ringName })} />
+                            )}
+                        </section>
+                    )}
+
+                    <section className="cbtm-sec">
+                        <SectionHead icon={MICON.coin} title={say("meTitle")} sub={soldCount > 0 ? say("meSub", { count: soldCount }) : say("meSubNone")} />
+                        {m && soldCount > 0 && <SoFar say={say} seat={seat} m={m} parties={parties} links={props.links} />}
+                        {m?.upfront && <Upfront say={say} seat={seat} kind={kind} money={m} parties={parties} premium={props.premium} {...handlers} m={m} />}
+                        {m && <Result say={say} seat={seat} kind={kind} money={m} parties={parties} m={m} />}
+                        {premiumCard}
+                        {m?.live && props.premium}
+                        {!m && <p className="cbtl-hint">{say("moneyUnavailable")}</p>}
+                    </section>
+
+                    {addonSource.available && (
+                        <section className="cbtm-sec" id="cbtm-addons">
+                            <SectionHead icon={MICON.gift} title={say("maTitle", { community })} sub={say(addonSource.viaBooking ? "maSubBooking" : "maSub", { community })} />
+                            {(included.length > 0 || pointsNow.length > 0) && packageName && (
+                                <div className="cbtm-incl">
+                                    <b>{say("maIncludedIn", { name: packageName })}</b>
+                                    {(included.length ? included.map((c) => c.name) : pointsNow).map((t) => <span key={t}><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d={MICON.check} /></svg>{t}</span>)}
+                                    <em>{say("maNothingToPay")}</em>
+                                </div>
+                            )}
+                            {offered.length > 0 ? (
+                                <>
+                                    <span className="cbtm-ao-k"><span className="cbtm-kicker">{say("maKicker")}</span><small>{say("maEach", { community })}</small></span>
+                                    <div className="cbtm-aos">
+                                        {offered.map((c, i) => (
+                                            <AddonCardView key={c.addonId} say={say} card={c} cur={addonSource.currency} community={community} cover={coverUrl} delay={i * 60}
+                                                onToggle={canPick ? () => toggle(c.addonId) : undefined}
+                                                onCancel={c.state === "requested" && c.selectionId ? (() => {
+                                                    const sid = c.selectionId!;
+                                                    if (addonSource.viaBooking && eventId && transport.cancelAddon) return () => lever({ title: say("maCancelTitle", { name: c.name }), body: say("maCancelBody", { community }), confirm: say("maCancel"), danger: true, act: () => transport.cancelAddon!(eventId, sid) });
+                                                    if (!addonSource.viaBooking && transport.cancelListingAddon) return () => lever({ title: say("maCancelTitle", { name: c.name }), body: say("maCancelBody", { community }), confirm: say("maCancel"), danger: true, act: () => transport.cancelListingAddon!(sid) });
+                                                    return undefined;
+                                                })() : undefined}
+                                                onConfirmPrice={c.state === "price" && c.selectionId && eventId && transport.confirmAddonPrice ? () => lever({
+                                                    title: c.name, body: say("upAccept", { amount: money(c.proposedCents ?? 0, addonSource.currency) }) + ". " + say("upNoteSeller"),
+                                                    confirm: say("upAccept", { amount: money(c.proposedCents ?? 0, addonSource.currency) }),
+                                                    act: () => transport.confirmAddonPrice!(eventId, c.selectionId!),
+                                                }) : undefined} />
+                                        ))}
+                                    </div>
+                                </>
+                            ) : included.length === 0 ? <AddonsEmpty say={say} community={community} /> : null}
+                        </section>
+                    )}
+
+                    <section className="cbtm-sec">
+                        <SectionHead icon={MICON.hand} title={say("mtTitle", { community })} sub={say("mtSub")} />
+                        <TermsDeal say={say} title={status === "PENDING" ? say("mtAskedFor") : say("mtAgreed")}
+                            headline={packageName && rateText ? say("mtHeadline", { name: packageName, rate: rateText, unit: unitWord }) : rateText ? say("mtHeadlineRate", { rate: rateText, unit: unitWord }) : say("msNotAgreed")}
+                            since={agreedAt && status !== "PENDING" ? say("mtSince", { community, date: shortDate(agreedAt) }) : status === "PENDING" ? say("mtWaiting", { who: community }) : ""}
+                            community={parties.community} facts={facts} moments={moments} />
+                        <StepAway say={say} moves={away} />
+                    </section>
+
+                    {!closed && (
+                        <ListingFooter say={say} community={parties.community} pkg={pkgToken}
+                            addons={footerAddons(cards)} cur={addonSource.currency} total={total} hasPayment={picks.length > 0} newTerms={!!stagedPkg}
+                            onPackage={pkgs.length ? () => document.getElementById("cbtm-packages")?.scrollIntoView({ behavior: "smooth", block: "start" }) : undefined}
+                            onRemove={toggle} onChat={props.chatHref ? openChat : undefined} onSubmit={submit} />
+                    )}
+                </div>
+                {overlays}
+                {toast && <div className="cbtl-toast" role="status">{toast}</div>}
+            </div>
+        );
+    }
+
+    /** The community's seat beside the chat, answering each ask (board 15c). */
+    function communityDrawerView() {
+        const community = names.community;
+        const seller = owner.name || names.seller;
+        const cur = m?.currency ?? "EUR";
+        const sellerOffer = d.offer && d.offer.by === "seller" ? d.offer.proposal : null;
+        const asked = addonCards(addonSource.catalog, addonSource.selections.filter((x) => x.status === "REQUESTED"), new Set())
+            .filter((c) => c.state === "requested" && !!c.selectionId);
+        const count = (sellerOffer ? 1 : 0) + asked.length;
+        if (count === 0) return drawerView();
+        const keepNow = cheapestSale(m);
+        const keepAsk = cheapestSale(offerMoney);
+        const amt = (sale: ReturnType<typeof cheapestSale>) => sale ? keepOf("community", sale.lines, parties) : null;
+        const nowName = packageName ?? say("mfYourRate");
+        const offerRate = sellerOffer ? Number(sellerOffer.commissionRate ?? 0) : 0;
+        const askName = sellerOffer?.package?.name ?? percent(offerRate);
+        const per = (v: number | null) => v == null ? "" : say("mcPerUnit", { amount: money(v, cur), unit: unitWord });
+        const gainCents = asked.filter((c) => answers[c.selectionId!] === "yes").reduce((s, c) => s + (c.priceCents ?? 0), 0);
+        const paidAddons = addonSource.selections.filter((x) => x.paidAt || x.status === "PAID").reduce((s, x) => s + (x.priceCents ?? 0), 0);
+        const ready = (!sellerOffer || !!answers[sellerOffer.id]) && asked.every((c) => !!answers[c.selectionId!]);
+        const pick = (id: string) => (v: AnswerChoice) => setAnswers((a) => ({ ...a, [id]: v }));
+        const tokens = [
+            ...(sellerOffer && answers[sellerOffer.id] ? [{ key: sellerOffer.id, yes: true, label: answers[sellerOffer.id] === "yes" ? say("mcAccept", { name: askName }) : say("mcKeep", { name: nowName }) }] : []),
+            ...asked.filter((c) => answers[c.selectionId!]).map((c) => ({
+                key: c.selectionId!, yes: answers[c.selectionId!] === "yes", label: c.name, mark: <AddonMark card={c} size={26} />,
+                extra: answers[c.selectionId!] === "yes" ? `+${money(c.priceCents ?? 0, addonSource.currency)}` : undefined,
+            })),
+        ];
+        const send = async () => {
+            setBusy(true);
+            try {
+                if (sellerOffer) await transport.respond(sellerOffer.id, answers[sellerOffer.id] === "yes" ? "ACCEPTED" : "REJECTED");
+                for (const c of asked) {
+                    const decisionA = answers[c.selectionId!] === "yes" ? "APPROVE" : "DECLINE";
+                    if (addonSource.viaBooking && eventId && transport.decideAddon) await transport.decideAddon(eventId, c.selectionId!, { decision: decisionA });
+                    else if (transport.decideListingAddon) await transport.decideListingAddon(c.selectionId!, decisionA);
+                }
+                setAnswers({});
+                await after(say("mcSent", { who: seller }));
+            } catch {
+                setToast(say("failed"));
+            } finally {
+                setBusy(false);
+            }
+        };
+        return (
+            <div className="cbtl cbtl-drw" style={rootStyle} data-seat={seat} data-design="merged">
+                <style>{css}</style>
+                <header className="cbtm-dh">
+                    <b>{say("mcHead")}</b>
+                    <span>
+                        {props.fullPageHref && <a className="cbtm-dh-a" href={props.fullPageHref}>{say("mcFullPage")}<Icon d={ICON.external} size={14} stroke={2} /></a>}
+                        {props.onClose && <button type="button" className="cbtm-x" onClick={props.onClose} aria-label={say("drwClose")}><Icon d={MICON.x} size={16} stroke={2} /></button>}
+                    </span>
+                </header>
+                <div className="cbtl-db">
+                    {mergedBanner("drawer")}
+                    <div className="cbtm-asks">
+                        <SectionHead icon={MICON.hand} title={say("mcAsks", { who: seller })} sub={count === 1 ? say("mcOneThing") : say("mcThings", { count })} />
+                        {sellerOffer && (
+                            <TermsAsk say={say} nowName={nowName} nowRate={percent(rate ?? 0)} nowCut={per(amt(keepNow))}
+                                askName={askName} askRate={percent(offerRate)} askCut={per(amt(keepAsk))}
+                                value={answers[sellerOffer.id] ?? null} onPick={pick(sellerOffer.id)} />
+                        )}
+                        {asked.map((c) => (
+                            <AddonAsk key={c.selectionId} say={say} card={c} cur={addonSource.currency} cover={coverUrl}
+                                value={answers[c.selectionId!] ?? null} onPick={pick(c.selectionId!)} />
+                        ))}
+                    </div>
+                    <EarnStrip say={say} community={community} items={[
+                        { label: say("mcA", { unit: unitWord }), value: keepNow ? money(keepOf("community", keepNow.lines, parties), cur) : "" },
+                        { label: say("mcSoFar", { count: soldCount }), value: m?.soldSoFar ? money(keepOf("community", m.soldSoFar.lines, parties), cur) : money(0, cur) },
+                        { label: say("msAddons"), value: money(paidAddons, addonSource.currency) },
+                    ]} />
+                </div>
+                <AnswerFooter say={say} tokens={tokens} seller={seller} ready={ready} busy={busy} onSubmit={() => void send()}
+                    gain={gainCents > 0 ? say("mcGain", { amount: money(gainCents, addonSource.currency), community }) : null} />
+                {overlays}
+                {toast && <div className="cbtl-toast" role="status">{toast}</div>}
+            </div>
+        );
+    }
+
+    if (merged && props.layout !== "drawer" && seat === "seller") return mergedView();
     if (props.layout === "drawer") {
-        return drawerView();
+        return merged && seat === "community" ? communityDrawerView() : drawerView();
     }
 
     const crumbs = props.breadcrumbs ?? [{ label: seat === "seller" ? say("crumbYours") : say("crumbRequests"), href: props.backHref }];

@@ -19,7 +19,7 @@
  * does not draw the button).
  */
 import type {
-    BookingAddons, BookingView, ListingDetail, ListingKind, ListingMoney, Package, Proposal, Seat, Topic,
+    BookingAddons, BookingView, ListingAddons, ListingDetail, ListingKind, ListingMoney, Package, Proposal, Seat, Topic,
 } from "./types";
 
 export interface DateOptions {
@@ -86,6 +86,21 @@ export interface ListingTransport {
     confirmAddonPrice?(eventId: string, selectionId: string): Promise<void>;
     /** Seller: drop an add-on request. */
     cancelAddon?(eventId: string, selectionId: string): Promise<void>;
+    /** Seller: ask for add-ons from the booking's catalogue (charged on the card on file once approved). */
+    requestAddons?(eventId: string, addonIds: string[]): Promise<void>;
+
+    // ── add-ons on a listing with no venue booking (each optional) ──
+    listingAddons?(): Promise<ListingAddons | null>;
+    /**
+     * Seller: ask for these add-ons. When the seller has no card saved for
+     * add-ons yet, the answer is Stripe's page to save one (`checkoutUrl`);
+     * nothing is charged until the community confirms each add-on.
+     */
+    requestListingAddons?(addonIds: string[], returnUrl: string): Promise<{ checkoutUrl?: string | null }>;
+    /** Seller: drop a request the community has not answered (nothing was charged). */
+    cancelListingAddon?(selectionId: string): Promise<void>;
+    /** Community: confirm (charges the saved card) or decline (charges nothing). */
+    decideListingAddon?(selectionId: string, decision: "APPROVE" | "DECLINE", reason?: string): Promise<void>;
     setGuests?(eventId: string, guestCount: number): Promise<void>;
     setDetails?(eventId: string, details: { logistics?: Record<string, unknown>; marketing?: Record<string, unknown> }): Promise<void>;
     dateOptions?(eventId: string, date: string, hours: number): Promise<DateOptions>;
@@ -159,6 +174,24 @@ export function restTransport(cfg: RestTransportConfig): ListingTransport {
         respond: async (proposalId, response) => { await call(`${base}/proposals/${encodeURIComponent(proposalId)}/respond`, { method: "POST", body: { response } }); },
         withdrawProposal: async (proposalId) => { await call(`${base}/proposals/${encodeURIComponent(proposalId)}/withdraw`, { method: "POST", body: {} }); },
 
+        /*
+         * Listing add-ons (docs/features/listing-page-merged.md). A backend
+         * without the routes answers 404: the read is then null and the page
+         * draws no add-ons section, so this ships ahead of the backend safely.
+         */
+        listingAddons: () => maybe(call<ListingAddons>(`${base}/${id}/addons?seat=${cfg.seat}`)),
+        ...(cfg.seat === "seller"
+            ? {
+                requestListingAddons: (addonIds: string[], returnUrl: string) =>
+                    call<{ checkoutUrl?: string | null }>(`${base}/${id}/addons/requests`, { method: "POST", body: { addonIds, returnUrl } }),
+                cancelListingAddon: async (sel: string) => { await call(`${base}/${id}/addons/${encodeURIComponent(sel)}/cancel`, { method: "POST", body: {} }); },
+            }
+            : {
+                decideListingAddon: async (sel: string, decision: "APPROVE" | "DECLINE", reason?: string) => {
+                    await call(`${base}/${id}/addons/${encodeURIComponent(sel)}/decision`, { method: "POST", body: reason ? { decision, reason } : { decision } });
+                },
+            }),
+
         openTopic: async (input) => { await call(`${base}/${id}/topics`, { method: "POST", body: input }); },
         comment: async (topicId, body) => { await call(`${topicBase}/${encodeURIComponent(topicId)}/comments`, { method: "POST", body: { body } }); },
         setTopicDone: async (topicId, done) => { await call(`${topicBase}/${encodeURIComponent(topicId)}/done`, { method: "PUT", body: { done } }); },
@@ -169,6 +202,7 @@ export function restTransport(cfg: RestTransportConfig): ListingTransport {
                 addons: (eventId: string) => maybe(call<BookingAddons>(`${mine(eventId)}/addons`)),
                 confirmAddonPrice: async (eventId: string, sel: string) => { await call(`${mine(eventId)}/addons/${encodeURIComponent(sel)}/confirm-price`, { method: "POST", body: {} }); },
                 cancelAddon: async (eventId: string, sel: string) => { await call(`${mine(eventId)}/addons/${encodeURIComponent(sel)}/cancel`, { method: "POST", body: {} }); },
+                requestAddons: async (eventId: string, addonIds: string[]) => { await call(`${mine(eventId)}/addons/requests`, { method: "POST", body: { addonIds } }); },
                 setGuests: async (eventId: string, guestCount: number) => { await call(`${mine(eventId)}/guests`, { method: "PUT", body: { guestCount } }); },
                 setDetails: async (eventId: string, details: any) => { await call(`${mine(eventId)}/details`, { method: "PUT", body: details }); },
                 dateOptions: (eventId: string, date: string, hours: number) =>
