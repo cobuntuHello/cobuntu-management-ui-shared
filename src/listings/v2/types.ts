@@ -198,8 +198,10 @@ export interface BookingAddons {
 
 /**
  * The add-ons on a listing with no venue booking (PBN selling a post in its
- * members' group on a member's event, product or course). The seller asks,
- * the card is held, the community confirms and only then is it charged.
+ * members' group on a member's event, product or course). The seller asks
+ * and saves a card; each add-on is charged only when the community confirms
+ * it (decided 3 Dec 2026: a Stripe hold captures once and lapses after 7
+ * days, and communities confirm add-ons one by one, on different days).
  */
 export interface ListingAddons {
     currency: string;

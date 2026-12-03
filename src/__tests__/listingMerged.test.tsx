@@ -255,10 +255,10 @@ describe("the seller's merged page", () => {
 
         fireEvent.click(submit());
         const dialog = await screen.findByRole("dialog");
-        expect(within(dialog).getByText(/your card is held now and charged only when PBN confirms each one/)).toBeTruthy();
+        expect(within(dialog).getByText(/you save your card on Stripe now, and each one is charged only when PBN confirms it/)).toBeTruthy();
         expect(t.requestListingAddons).not.toHaveBeenCalled();
         fireEvent.click(within(dialog).getByRole("button", { name: "Submit" }));
-        await waitFor(() => expect(t.requestListingAddons).toHaveBeenCalledWith(["wa", "ig"], expect.stringContaining("addons=held")));
+        await waitFor(() => expect(t.requestListingAddons).toHaveBeenCalledWith(["wa", "ig"], expect.stringContaining("addons=sent")));
         expect(navigate).toHaveBeenCalledWith("https://checkout.stripe.com/c/pay/hold");
     });
 

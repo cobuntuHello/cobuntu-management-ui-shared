@@ -186,8 +186,8 @@ export function ListingPageV2(props: ListingPageV2Props) {
             url.searchParams.delete("card");
             window.history.replaceState(null, "", url.toString());
         }
-        if (url.searchParams.get("addons") === "held") {
-            setToast(say("maHeldToast"));
+        if (url.searchParams.get("addons") === "sent") {
+            setToast(say("maSentToast"));
             url.searchParams.delete("addons");
             window.history.replaceState(null, "", url.toString());
         }
@@ -816,8 +816,8 @@ export function ListingPageV2(props: ListingPageV2Props) {
         selections: addons?.selections ?? listingAddonsData?.selections ?? [],
         currency: listingAddonsData?.currency ?? addons?.selections[0]?.currency ?? m?.currency ?? "EUR",
     };
-    /** Where Stripe sends the seller back after holding the card for add-ons. */
-    const addonsReturnUrl = typeof window !== "undefined" ? (() => { const u = new URL(window.location.href); u.searchParams.set("addons", "held"); return u.toString(); })() : "";
+    /** Where Stripe sends the seller back after saving a card for add-ons. */
+    const addonsReturnUrl = typeof window !== "undefined" ? (() => { const u = new URL(window.location.href); u.searchParams.set("addons", "sent"); return u.toString(); })() : "";
     const leave = (url: string) => { if (props.navigate) props.navigate(url); else window.location.assign(url); };
     const isCourse = kind === "product" && item?.productType === "COURSE";
     const unitWord = kind === "event" ? say("unitTicket") : isCourse ? say("mUnitSeat") : say("unitSale");
@@ -970,6 +970,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
                             if (out?.checkoutUrl) { setPicked(new Set()); setStaged(null); leave(out.checkoutUrl); return; }
                         }
                     }
+                    if (picks.length) setToast(say("maSentToast"));
                     setPicked(new Set());
                     setStaged(null);
                 },

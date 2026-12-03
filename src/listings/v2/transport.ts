@@ -92,13 +92,14 @@ export interface ListingTransport {
     // ── add-ons on a listing with no venue booking (each optional) ──
     listingAddons?(): Promise<ListingAddons | null>;
     /**
-     * Seller: ask for these add-ons. The answer is Stripe's page to hold the
-     * card (`checkoutUrl`); nothing is charged until the community confirms.
+     * Seller: ask for these add-ons. When the seller has no card saved for
+     * add-ons yet, the answer is Stripe's page to save one (`checkoutUrl`);
+     * nothing is charged until the community confirms each add-on.
      */
     requestListingAddons?(addonIds: string[], returnUrl: string): Promise<{ checkoutUrl?: string | null }>;
-    /** Seller: drop a request the community has not answered (the hold is released). */
+    /** Seller: drop a request the community has not answered (nothing was charged). */
     cancelListingAddon?(selectionId: string): Promise<void>;
-    /** Community: confirm (charge the hold) or decline (release it). */
+    /** Community: confirm (charges the saved card) or decline (charges nothing). */
     decideListingAddon?(selectionId: string, decision: "APPROVE" | "DECLINE", reason?: string): Promise<void>;
     setGuests?(eventId: string, guestCount: number): Promise<void>;
     setDetails?(eventId: string, details: { logistics?: Record<string, unknown>; marketing?: Record<string, unknown> }): Promise<void>;

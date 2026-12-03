@@ -732,7 +732,7 @@ export const LISTING_PAGE_COPY = {
     maIncludedPrice: "Included",
     maEmptyTitle: "{community} has no add-ons yet",
     maEmptyBody: "When {community} offers extras, like a post in its members' group, they show here.",
-    maHeldToast: "Sent. Your card is held, and charged only for what is confirmed.",
+    maSentToast: "Sent. Your card is charged only for what is confirmed.",
     // terms
     mtTitle: "Terms with {community}",
     mtSub: "What you agreed, how it got here, and how to step away.",
@@ -778,7 +778,7 @@ export const LISTING_PAGE_COPY = {
     mfSubmit: "Submit",
     mfConfirmTitle: "Send this to {community}",
     mfConfirmTerms: "You ask for {name}, {rate}. Your listing stays as it is until {community} answers.",
-    mfConfirmAddons: "{count} add-ons, {amount}: your card is held now and charged only when {community} confirms each one.",
+    mfConfirmAddons: "{count} add-ons, {amount}: you save your card on Stripe now, and each one is charged only when {community} confirms it.",
     mfConfirmAddonsBooking: "{count} add-ons, {amount}: charged to your card on file only when {community} confirms each one.",
     // the community's seat
     mcHead: "Listing request",
