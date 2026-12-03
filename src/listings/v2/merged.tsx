@@ -91,7 +91,7 @@ export function AddonMark({ card, size = 28 }: { card: Pick<AddonCard, "mark" | 
 }
 
 /** A community's logo in a frame, or its initials. */
-export function CommunityLogo({ name, icon, size = 28 }: { name: string; icon: string | null; size?: number }) {
+export function CommunityLogo({ name, icon, size = 28 }: { name: string; icon?: string | null; size?: number }) {
     return (
         <span className="cbtm-logo" style={{ width: size, height: size }} aria-hidden="true">
             {icon ? <img src={icon} alt="" /> : <i>{initials(name)}</i>}
@@ -107,7 +107,7 @@ export function Banner({ title, cover, badge, badgeTone, countdown, dateLine, fo
     title: string; cover: string | null;
     badge: string; badgeTone: "live" | "wait" | "paused" | "closed";
     countdown?: string; dateLine?: string; foot: string;
-    community: { name: string; icon: string | null };
+    community: { name: string; icon?: string | null };
     size?: "page" | "drawer";
 }) {
     return (
@@ -401,7 +401,7 @@ export interface Moment { icon: string; text: ReactNode; date: string; future?: 
 
 export function TermsDeal({ say, title, headline, since, community, facts, moments }: {
     say: Say; title: string; headline: string; since: string;
-    community: { name: string; icon: string | null }; facts: Fact[]; moments: Moment[];
+    community: { name: string; icon?: string | null }; facts: Fact[]; moments: Moment[];
 }) {
     return (
         <div className="cbtm-deal">
@@ -449,7 +449,7 @@ export function StepAway({ say, moves }: { say: Say; moves: Array<{ id: string; 
 // ─────────────────────────────────────────────────────────────────────────────
 
 export function ListingFooter({ say, community, pkg, addons, cur, total, hasPayment, newTerms, onPackage, onRemove, onChat, onSubmit, busy, label }: {
-    say: Say; community: { name: string; icon: string | null };
+    say: Say; community: { name: string; icon?: string | null };
     /** The package token: what it is on, and the package asked for when the terms change. Null: no package token. */
     pkg: { name: string; rate: string; asked?: { name: string; rate: string } | null } | null;
     addons: FooterAddons; cur: string; total: number; hasPayment: boolean; newTerms: boolean;
