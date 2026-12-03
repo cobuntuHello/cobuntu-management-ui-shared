@@ -631,7 +631,7 @@ export function EarningsSection({ say, seat, kind, m, parties, terms, onPickPack
     );
 }
 
-function SoFar({ say, seat, m, parties, links }: { say: Say; seat: Seat; m: ListingMoney; parties: Parties; links?: { payouts?: string; ledger?: string } }) {
+export function SoFar({ say, seat, m, parties, links }: { say: Say; seat: Seat; m: ListingMoney; parties: Parties; links?: { payouts?: string; ledger?: string } }) {
     const s = m.soldSoFar!;
     const cur = m.currency;
     const l = s.lines;

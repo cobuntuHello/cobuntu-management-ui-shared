@@ -1,0 +1,328 @@
+/**
+ * The merged listing page (design="merged"; the canvas' boards 13b to 15c,
+ * approved 3 Dec 2026; cobuntu-backend-monorepo docs/features/listing-page-merged.md).
+ *
+ * The example is the canvas' own: Impact Hub Porto's "Food for Thought #2"
+ * listed on PBN on Co-run (15%), a EUR 30 ticket, and PBN's add-ons (a post in
+ * the members' group, a story on Instagram, a feature in the weekly email).
+ *
+ * What each test pins is a way the page could mislead a real person: an
+ * add-on drawn as bookable that cannot be, a payment sent without saying it is
+ * one, a footer that hides what Submit will send, a community answer sent
+ * half-made.
+ */
+import { describe, it, expect, vi } from "vitest";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
+import { ListingPageV2 } from "../listings/v2/ListingPageV2";
+import { addonCards, addonsSummary, footerAddons, imageOf, pickedTotal, platformOf } from "../listings/v2/addons";
+import { trackSteps } from "../listings/v2/merged";
+import { LISTING_PAGE_COPY, makeSay } from "../listings/v2/copy";
+import { MERGED_CSS } from "../listings/v2/mergedStyles";
+import type { ListingTransport } from "../listings/v2/transport";
+import type { AddonSelection, CatalogAddon, ListingMoney } from "../listings/v2/types";
+
+const say = makeSay();
+
+const cat = (id: string, name: string, cents: number, extra: Partial<CatalogAddon> = {}): CatalogAddon => ({
+    id, name, description: `${name}, described`, slot: null, media: [], isFromPrice: false, perGuest: false,
+    unitCents: cents, priceCents: cents, vatRate: 0, vatCents: 0, required: false, included: false, ...extra,
+});
+const sel = (id: string, addonId: string, status: string, extra: Partial<AddonSelection> = {}): AddonSelection => ({
+    id, addonId, name: addonId, slot: null, status, required: false, quantity: 1, currency: "EUR",
+    priceCents: 500, listedPriceCents: 500, proposedPriceCents: null, vatRate: null, vatCents: null, declineReason: null, ...extra,
+});
+
+const CATALOG = [
+    cat("wa", "A post in the members' WhatsApp group", 500),
+    cat("ig", "A story on PBN's Instagram", 1000, { media: [{ url: "https://cdn.example/ig.jpg", kind: "image" }] }),
+    cat("nl", "A feature in the weekly newsletter", 1500),
+];
+
+describe("the add-on model", () => {
+    it("reads the platform from the slot or the name, and only an https image", () => {
+        expect(platformOf("A post in the members' WhatsApp group")).toBe("whatsapp");
+        expect(platformOf("Story", "instagram")).toBe("instagram");
+        expect(platformOf("A feature in the weekly newsletter")).toBe("email");
+        expect(platformOf("Photographer")).toBeNull();
+        expect(imageOf([{ url: "https://x/y.jpg", kind: "image" }])).toBe("https://x/y.jpg");
+        expect(imageOf([{ url: "javascript:alert(1)", kind: "image" }])).toBeNull();
+        expect(imageOf([{ url: "https://x/v.mp4", kind: "video" }])).toBeNull();
+        expect(imageOf(null)).toBeNull();
+    });
+
+    it("gives every card its state; a declined request is offered again", () => {
+        const cards = addonCards(
+            [...CATALOG, cat("sec", "Security", 30000), cat("tab", "Tables and chairs", 0, { included: true })],
+            [sel("s1", "ig", "REQUESTED"), sel("s2", "nl", "PAID", { paidAt: "2026-11-28T10:05:00Z" }), sel("s3", "wa", "DECLINED"), sel("s4", "sec", "PRICE_PROPOSED", { proposedPriceCents: 25000 })],
+            new Set(["wa"]),
+        );
+        const by = Object.fromEntries(cards.map((c) => [c.addonId, c]));
+        expect(by.wa.state).toBe("picked");
+        expect(by.ig.state).toBe("requested");
+        expect(by.ig.image).toBe("https://cdn.example/ig.jpg");
+        expect(by.nl.state).toBe("booked");
+        expect(by.sec.state).toBe("price");
+        expect(by.sec.proposedCents).toBe(25000);
+        expect(by.tab.state).toBe("included");
+    });
+
+    it("keeps a request whose add-on is no longer offered: it still costs", () => {
+        const cards = addonCards(CATALOG, [sel("s9", "gone", "APPROVED", { name: "Old banner" })], new Set());
+        expect(cards.map((c) => c.addonId)).toContain("gone");
+        expect(cards.find((c) => c.addonId === "gone")!.state).toBe("due");
+    });
+
+    it("folds the footer from two add-ons on: one token, up to three marks, the count and the total", () => {
+        const none = addonCards(CATALOG, [], new Set());
+        expect(footerAddons(none)).toEqual({ kind: "none" });
+        const one = addonCards(CATALOG, [], new Set(["wa"]));
+        expect(footerAddons(one).kind).toBe("one");
+        const many = [...CATALOG, cat("li", "LinkedIn post", 1500), cat("x", "Homepage spotlight", 2000)];
+        const all = addonCards(many, [], new Set(many.map((c) => c.id)));
+        const f = footerAddons(all);
+        expect(f.kind).toBe("many");
+        if (f.kind === "many") {
+            expect(f.count).toBe(5);
+            expect(f.marks).toHaveLength(3);
+            expect(f.total).toBe(6500);
+        }
+        expect(pickedTotal(all)).toBe(6500);
+    });
+
+    it("says what is waiting in the strip, picked first", () => {
+        expect(addonsSummary(addonCards(CATALOG, [], new Set(["wa"])))).toEqual({ key: "ready", count: 1 });
+        expect(addonsSummary(addonCards(CATALOG, [sel("s1", "ig", "REQUESTED")], new Set()))).toEqual({ key: "requested", count: 1 });
+        expect(addonsSummary(addonCards(CATALOG, [], new Set()))).toEqual({ key: "offered", count: 3 });
+        expect(addonsSummary([])).toEqual({ key: "none", count: 0 });
+    });
+});
+
+describe("where it is now, per kind", () => {
+    const base = {
+        status: "ACTIVE", isHidden: false, createdAt: "2026-11-05T16:58:00Z", approvedAt: "2026-11-05T18:20:00Z",
+        packageName: "Co-run", community: "PBN", sold: 10, capacity: 40, startDate: "2026-12-18T12:30:00Z", now: Date.parse("2026-12-03T12:00:00Z"),
+    };
+    it("an event: Sent, Approved on its package, Selling now, Event day next", () => {
+        const s = trackSteps(say, { ...base, kind: "event", course: false });
+        expect(s.map((x) => x.label)).toEqual(["Sent", "Approved", "Selling", "Event day"]);
+        expect(s.map((x) => x.state)).toEqual(["done", "done", "now", "next"]);
+        expect(s[1].sub).toBe("On Co-run");
+        expect(s[2].sub).toBe("Now: 10 of 40 sold");
+    });
+    it("a product ends at Selling", () => {
+        const s = trackSteps(say, { ...base, kind: "product", course: false, capacity: null, startDate: null, sold: 7 });
+        expect(s.map((x) => x.label)).toEqual(["Sent", "Approved", "Selling"]);
+        expect(s[2].sub).toBe("Now: 7 sold");
+    });
+    it("a course enrols, then starts", () => {
+        const s = trackSteps(say, { ...base, kind: "product", course: true, sold: 12, capacity: 20 });
+        expect(s.map((x) => x.label)).toEqual(["Sent", "Approved", "Enrolling", "Starts"]);
+        expect(s[2].sub).toBe("Now: 12 of 20 seats");
+    });
+    it("waits on the community while pending", () => {
+        const s = trackSteps(say, { ...base, kind: "event", course: false, status: "PENDING", approvedAt: null });
+        expect(s[1]).toMatchObject({ state: "now", sub: "Waiting for PBN" });
+        expect(s[2].state).toBe("next");
+    });
+    it("moves to the day once the event has started", () => {
+        const s = trackSteps(say, { ...base, kind: "event", course: false, now: Date.parse("2026-12-18T13:00:00Z") });
+        expect(s.map((x) => x.state)).toEqual(["done", "done", "done", "now"]);
+    });
+});
+
+describe("the merged copy and styles", () => {
+    it("keeps the house rules: no em dashes, and Submit is just Submit", () => {
+        expect(LISTING_PAGE_COPY.mfSubmit).toBe("Submit");
+        for (const [k, v] of Object.entries(LISTING_PAGE_COPY)) if (k.startsWith("m")) expect(v, k).not.toMatch(/—/);
+    });
+    it("gives every tap target at least 44px and keeps motion off for reduced motion", () => {
+        for (const cls of [".cbtm-submit", ".cbtm-chat", ".cbtm-tok", ".cbtm-x", ".cbtm-ch-b"]) {
+            const rule = MERGED_CSS.slice(MERGED_CSS.indexOf(cls + "{"));
+            expect(rule.slice(0, rule.indexOf("}")), cls).toMatch(/(height|min-height):44px/);
+        }
+        expect(MERGED_CSS).toContain("prefers-reduced-motion:reduce");
+    });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Rendered
+// ─────────────────────────────────────────────────────────────────────────────
+
+const L = (k: string, a: number) => ({ key: k, amount: a });
+function pbnMoney(seat: "seller" | "community", rate: number, keep: number): ListingMoney {
+    const commission = Math.round(3000 * rate / 100);
+    return {
+        kind: "event", listingId: "lst", seat, status: "ACTIVE", live: true, currency: "EUR",
+        oneSale: {
+            gross: 3690, vat: 690, commissionRate: rate, rateSource: "agreed", platformFeeRate: 0.1, memberSale: false, sellerPremium: false,
+            lines: seat === "seller"
+                ? [L("price", 3690), L("stripe", 80), L("commission", commission), L("cobuntu", 74), L("keep", keep)] as any
+                : [L("price", 3690), L("stripe", 80), L("seller", 3690 - 80 - commission), L("commission", commission), L("cobuntu", 45), L("keep", commission - 45)] as any,
+        },
+        soldSoFar: { count: 10, lines: [L("price", 36900), L("stripe", 800), L("commission", 4500), L("cobuntu", 740), L("keep", 23960)] as any },
+        upfront: null, result: null,
+        rates: { cobuntuPct: 10, stream: "events", commissionPct: rate, commissionSource: "agreed", ownedByListingCommunity: false, sellerFeePct: 2.5, sellerFeeFixed: 0 },
+    };
+}
+
+function pbn(seat: "seller" | "community", opts: { packages?: boolean; addons?: "none" | "catalog"; selections?: AddonSelection[]; proposals?: any[] } = {}) {
+    const keepAt: Record<string, number> = { self: 2606, co: 2396, pbn: 2186 };
+    const rateAt: Record<string, number> = { self: 8, co: 15, pbn: 22 };
+    const t: ListingTransport & Record<string, any> = {
+        listing: vi.fn(async () => ({
+            id: "lst", status: "ACTIVE", isHidden: false, commissionRate: 15, isPaid: true, listingPrice: { amount: 30, currency: "EUR" },
+            createdAt: "2026-11-05T16:58:00Z", approvedAt: "2026-11-05T18:20:00Z", packageId: "co", package: { id: "co", name: "Co-run" },
+            community: { id: "pbn", name: "PBN", communityTag: "pbn", iconUrl: null },
+            requestedBy: { id: "hub", name: "Impact Hub Porto", usertag: "impacthub", profileImage: null },
+            event: { id: "evt", name: "Food for Thought #2", slug: "fft-2", startDate: "2026-12-18T12:30:00Z", endDate: "2026-12-18T14:00:00Z", capacity: 40, images: [] },
+        })),
+        proposals: vi.fn(async () => opts.proposals ?? []),
+        topics: vi.fn(async () => []),
+        money: vi.fn(async (o?: { packageId?: string }) => pbnMoney(seat, rateAt[o?.packageId ?? "co"], keepAt[o?.packageId ?? "co"])),
+        packages: vi.fn(async () => opts.packages === false ? [] : [
+            { id: "self", name: "Self-run", rate: 8, description: "We list it on the PBN calendar and open it to members. You run your event and its logistics." },
+            { id: "co", name: "Co-run", rate: 15, description: "Venue, sign-ups and reminders. You lead the room." },
+            { id: "pbn", name: "PBN-run", rate: 22, description: "End to end: venue, promotion, ticketing, hosts. You show up and deliver." },
+        ]),
+        setStatus: vi.fn(async () => {}),
+        setHidden: vi.fn(async () => {}),
+        propose: vi.fn(async () => {}),
+        respond: vi.fn(async () => {}),
+        openTopic: vi.fn(async () => {}),
+        comment: vi.fn(async () => {}),
+        setTopicDone: vi.fn(async () => {}),
+        switchPackage: vi.fn(async () => ({ status: "ACTIVE", sentBackToReview: false })),
+        listingAddons: vi.fn(async () => opts.addons === "none" ? { currency: "EUR", catalog: [], selections: [] } : { currency: "EUR", catalog: CATALOG, selections: opts.selections ?? [] }),
+    };
+    if (seat === "seller") {
+        t.requestListingAddons = vi.fn(async () => ({ checkoutUrl: "https://checkout.stripe.com/c/pay/hold" }));
+        t.cancelListingAddon = vi.fn(async () => {});
+    } else {
+        t.decideListingAddon = vi.fn(async () => {});
+    }
+    return t;
+}
+
+const mountSeller = (t: ListingTransport, extra: Record<string, unknown> = {}) =>
+    render(<ListingPageV2 transport={t} seat="seller" kind="event" backHref="/back" design="merged" {...extra} />);
+
+describe("the seller's merged page", () => {
+    it("draws the banner, the tracker, the packages side by side and PBN's add-ons as cards", async () => {
+        mountSeller(pbn("seller"));
+        await screen.findByRole("heading", { level: 1, name: "Food for Thought #2" });
+        expect(screen.getByText("Live on PBN")).toBeTruthy();
+        expect(document.querySelectorAll(".cbtm-track-row li")).toHaveLength(4);
+        await screen.findByRole("table", { name: "Your package" });
+        expect(screen.getByRole("button", { name: "Ask for Self-run" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Ask for PBN-run" })).toBeTruthy();
+        expect(screen.queryByRole("button", { name: "Ask for Co-run" })).toBeNull();
+        // What Impact Hub keeps on each, against now.
+        await screen.findByText("€26.06");
+        expect(screen.getByText("€2.10 more than now")).toBeTruthy();
+        expect(screen.getByText("€2.10 less than now")).toBeTruthy();
+        expect(screen.getByRole("heading", { name: "Add-ons from PBN" })).toBeTruthy();
+        expect(screen.getAllByRole("button", { name: /Add$/ })).toHaveLength(3);
+    });
+
+    it("never draws the old tiles or the decision bar for an agreed, live listing", async () => {
+        mountSeller(pbn("seller"));
+        await screen.findByRole("heading", { level: 1 });
+        expect(document.querySelector(".cbtl-sec")).toBeNull();
+        expect(document.querySelector(".cbtl-dbar")).toBeNull();
+    });
+
+    it("carries picked add-ons in the footer, folds from two, and Submit holds the card only after saying so", async () => {
+        const t = pbn("seller");
+        const navigate = vi.fn();
+        mountSeller(t, { navigate, chatHref: "/conversations/lst" });
+        await screen.findByRole("heading", { name: "Add-ons from PBN" });
+        const submit = () => screen.getByRole("button", { name: "Submit" }) as HTMLButtonElement;
+        expect(submit().disabled).toBe(true);
+
+        fireEvent.click(screen.getByRole("button", { name: /members' WhatsApp group/ }));
+        const foot = () => screen.getByRole("region", { name: "Your listing" });
+        expect(within(foot()).getByRole("button", { name: /Remove A post in the members' WhatsApp group/ })).toBeTruthy();
+        expect(within(foot()).getByText("€5.00")).toBeTruthy();
+
+        fireEvent.click(screen.getByRole("button", { name: /PBN's Instagram/ }));
+        expect(within(foot()).getByRole("button", { name: /2 add-ons/ })).toBeTruthy();
+        expect(within(foot()).getAllByText("€15.00").length).toBe(2);
+        expect(within(foot()).getByText("when PBN confirms")).toBeTruthy();
+        // The chat is a paper plane, apart from Submit.
+        expect(within(foot()).getByRole("button", { name: "Write to PBN" })).toBeTruthy();
+
+        fireEvent.click(submit());
+        const dialog = await screen.findByRole("dialog");
+        expect(within(dialog).getByText(/your card is held now and charged only when PBN confirms each one/)).toBeTruthy();
+        expect(t.requestListingAddons).not.toHaveBeenCalled();
+        fireEvent.click(within(dialog).getByRole("button", { name: "Submit" }));
+        await waitFor(() => expect(t.requestListingAddons).toHaveBeenCalledWith(["wa", "ig"], expect.stringContaining("addons=held")));
+        expect(navigate).toHaveBeenCalledWith("https://checkout.stripe.com/c/pay/hold");
+    });
+
+    it("stages a package from the table on the footer token, and sends it as new terms (no card icon)", async () => {
+        const t = pbn("seller");
+        mountSeller(t);
+        fireEvent.click(await screen.findByRole("button", { name: "Ask for Self-run" }));
+        const foot = screen.getByRole("region", { name: "Your listing" });
+        expect(within(foot).getByRole("button", { name: "Asking for Self-run instead of Co-run" })).toBeTruthy();
+        expect(within(foot).getByText("New terms")).toBeTruthy();
+        expect(within(foot).getByText("PBN decides")).toBeTruthy();
+        fireEvent.click(within(foot).getByRole("button", { name: "Submit" }));
+        const dialog = await screen.findByRole("dialog");
+        fireEvent.click(within(dialog).getByRole("button", { name: "Submit" }));
+        await waitFor(() => expect(t.propose).toHaveBeenCalledWith({ packageId: "self" }));
+        expect(t.requestListingAddons).not.toHaveBeenCalled();
+    });
+
+    it("has no message button when the community has chat off", async () => {
+        mountSeller(pbn("seller"));
+        await screen.findByRole("heading", { name: "Add-ons from PBN" });
+        expect(screen.queryByRole("button", { name: "Write to PBN" })).toBeNull();
+    });
+
+    it("keeps each empty section in its place with one line", async () => {
+        mountSeller(pbn("seller", { packages: false, addons: "none" }));
+        await screen.findByText("PBN has no packages");
+        expect(screen.getByText("PBN has no add-ons yet")).toBeTruthy();
+    });
+
+    it("shows a sent request as waiting, and a paid one as booked, neither pickable", async () => {
+        mountSeller(pbn("seller", { selections: [sel("s1", "ig", "REQUESTED"), sel("s2", "nl", "PAID", { priceCents: 1500, paidAt: "2026-11-28T10:05:00Z" })] }));
+        await screen.findByRole("heading", { name: "Add-ons from PBN" });
+        expect(screen.getByText("Waiting for PBN")).toBeTruthy();
+        expect(screen.getByText("Booked")).toBeTruthy();
+        expect(screen.queryByRole("button", { name: /PBN's Instagram/ })).toBeNull();
+        expect(screen.getByText("PBN confirmed A feature in the weekly newsletter, €15.00 paid")).toBeTruthy();
+    });
+});
+
+describe("the community's seat beside the chat", () => {
+    const offer = { id: "p1", status: "PENDING", commissionRate: 8, createdAt: "2026-12-03T09:12:00Z", package: { id: "self", name: "Self-run" }, proposedByUserId: "hub" };
+
+    it("asks each thing once, and Submit waits until every one is answered", async () => {
+        const t = pbn("community", { proposals: [offer], selections: [sel("s1", "wa", "REQUESTED", { name: "A post in the members' WhatsApp group" })] });
+        render(<ListingPageV2 transport={t} seat="community" kind="event" backHref="/back" layout="drawer" design="merged" />);
+        await screen.findByText("Impact Hub Porto asks");
+        expect(screen.getByText("2 things. Answer each, then submit.")).toBeTruthy();
+        const submit = screen.getByRole("button", { name: "Submit" }) as HTMLButtonElement;
+        expect(submit.disabled).toBe(true);
+        expect(screen.queryByRole("button", { name: /Write to/ })).toBeNull();
+
+        fireEvent.click(screen.getByRole("radio", { name: "Keep Co-run" }));
+        expect(submit.disabled).toBe(true);
+        fireEvent.click(screen.getByRole("radio", { name: "Confirm" }));
+        expect(submit.disabled).toBe(false);
+        expect(screen.getByText("+ €5.00 to PBN")).toBeTruthy();
+
+        fireEvent.click(submit);
+        await waitFor(() => expect(t.respond).toHaveBeenCalledWith("p1", "REJECTED"));
+        expect(t.decideListingAddon).toHaveBeenCalledWith("s1", "APPROVE");
+    });
+
+    it("falls back to the classic drawer when there is nothing to answer", async () => {
+        render(<ListingPageV2 transport={pbn("community")} seat="community" kind="event" backHref="/back" layout="drawer" design="merged" />);
+        await screen.findByText("Food for Thought #2");
+        expect(screen.queryByText(/asks$/)).toBeNull();
+    });
+});

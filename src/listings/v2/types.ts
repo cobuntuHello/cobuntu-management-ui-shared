@@ -161,11 +161,50 @@ export interface AddonSelection {
     vatRate: number | null;
     vatCents: number | null;
     declineReason: string | null;
+    /** In the booking's package: never requested, never charged. */
+    included?: boolean;
+    paidAt?: string | null;
+}
+
+/**
+ * One add-on the community offers this seller, priced for them (core
+ * VenueAddonController.CatalogAddon; the listing add-ons read sends the same).
+ */
+export interface CatalogAddon {
+    id: string;
+    name: string;
+    description: string | null;
+    slot: string | null;
+    /** community_addons.media: [{ url, kind: "image" | "video" }]. */
+    media: unknown;
+    isFromPrice: boolean;
+    perGuest: boolean;
+    unitCents: number;
+    /** Before VAT; null until it can be priced (per guest, no guest count yet). */
+    priceCents: number | null;
+    vatRate: number;
+    vatCents: number | null;
+    required: boolean;
+    included: boolean;
 }
 
 export interface BookingAddons {
     guestCount: number | null;
     locked?: boolean;
+    /** The seller's read carries the catalogue; the community's does not. */
+    catalog?: CatalogAddon[];
+    selections: AddonSelection[];
+}
+
+/**
+ * The add-ons on a listing with no venue booking (PBN selling a post in its
+ * members' group on a member's event, product or course). The seller asks,
+ * the card is held, the community confirms and only then is it charged.
+ */
+export interface ListingAddons {
+    currency: string;
+    /** The seller's read only. */
+    catalog?: CatalogAddon[];
     selections: AddonSelection[];
 }
 
