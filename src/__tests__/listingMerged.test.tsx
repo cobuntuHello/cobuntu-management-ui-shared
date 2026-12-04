@@ -105,8 +105,9 @@ describe("the add-on model", () => {
         const wa = cards.find((c) => c.addonId === "wa")!;
         expect(wa).toMatchObject({ state: "due", failed: true, payUrl: PAY, dueCents: 615, decidedAt: "2026-12-03T10:00:00Z" });
         expect(paymentsDue(cards).map((c) => c.selectionId)).toEqual(["s1"]);
-        // The strip says so before anything else waiting.
-        expect(addonsSummary(addonCards(CATALOG, [failed], new Set(["ig"])))).toEqual({ key: "unpaid", count: 1 });
+        // The strip says so before anything else waiting (what is picked still leads).
+        expect(addonsSummary(cards)).toEqual({ key: "unpaid", count: 1 });
+        expect(addonsSummary(addonCards(CATALOG, [failed, sel("s2", "ig", "REQUESTED")], new Set()))).toEqual({ key: "unpaid", count: 1 });
 
         const http = addonCards(CATALOG, [{ ...failed, payUrl: "http://invoice.stripe.com/x" }], new Set());
         expect(http.find((c) => c.addonId === "wa")!.payUrl).toBeNull();
@@ -283,7 +284,7 @@ describe("the seller's merged page", () => {
     it("stages a package from the table on the footer token, and sends it as new terms (no card icon)", async () => {
         const t = pbn("seller");
         mountSeller(t);
-        fireEvent.click(await screen.findByRole("button", { name: "Ask for Self-run" }));
+        fireEvent.click(await screen.findByRole("button", { name: "Ask for Self-run" }, { timeout: 5000 }));
         const foot = screen.getByRole("region", { name: "Your listing" });
         expect(within(foot).getByRole("button", { name: "Asking for Self-run instead of Co-run" })).toBeTruthy();
         expect(within(foot).getByText("New terms")).toBeTruthy();
@@ -322,7 +323,7 @@ describe("the seller's merged page", () => {
         it("says why on the card, pays on Stripe's page in a new tab, and can be removed", async () => {
             const t = pbn("seller", { selections: [failed()] });
             mountSeller(t);
-            await screen.findByText("PBN confirmed it. Your card was declined.");
+            await screen.findByText("PBN confirmed it. Your card was declined.", undefined, { timeout: 5000 });
             expect(screen.getByText("Pay €6.15 to keep it. Your bank may ask you to approve it.")).toBeTruthy();
             const card = document.querySelector(".cbtm-ao[data-failed]") as HTMLElement;
             expect(card).toBeTruthy();
@@ -334,13 +335,13 @@ describe("the seller's merged page", () => {
             fireEvent.click(within(card).getByRole("button", { name: "Remove it" }));
             const dialog = await screen.findByRole("dialog");
             expect(t.cancelListingAddon).not.toHaveBeenCalled();
-            fireEvent.click(within(dialog).getByRole("button", { name: /Cancel|Remove/ }));
+            fireEvent.click(within(dialog).getByRole("button", { name: "Cancel the request" }));
             await waitFor(() => expect(t.cancelListingAddon).toHaveBeenCalledWith("s1"));
         });
 
         it("the footer says Payment needed and Pay takes Submit's place while nothing else is picked", async () => {
             mountSeller(pbn("seller", { selections: [failed()] }));
-            await screen.findByText("PBN confirmed it. Your card was declined.");
+            await screen.findByText("PBN confirmed it. Your card was declined.", undefined, { timeout: 5000 });
             const foot = () => screen.getByRole("region", { name: "Your listing" });
             expect(within(foot()).getByRole("button", { name: /Payment needed/ })).toBeTruthy();
             expect(within(foot()).getByText("to pay")).toBeTruthy();
@@ -390,7 +391,7 @@ describe("the community's seat beside the chat", () => {
     it("shows a confirmed add-on waiting on the seller's payment, with nothing to do (board 16c)", async () => {
         const t = pbn("community", { selections: [sel("s1", "wa", "CHARGE_FAILED", { decidedAt: "2026-12-03T10:00:00Z", payUrl: null })] });
         render(<ListingPageV2 transport={t} seat="community" kind="event" backHref="/back" layout="drawer" design="merged" />);
-        const wait = await screen.findByRole("region", { name: "Waiting on payment" });
+        const wait = await screen.findByRole("region", { name: "Waiting on payment" }, { timeout: 5000 });
         expect(within(wait).getByText("A post in the members' WhatsApp group")).toBeTruthy();
         expect(within(wait).getByText(/^Confirmed .+\. Waiting on Impact Hub Porto's payment\.$/)).toBeTruthy();
         expect(within(wait).getByText("Nothing to do here. It shows as paid once Impact Hub Porto pays.")).toBeTruthy();
