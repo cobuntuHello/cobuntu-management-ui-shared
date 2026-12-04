@@ -13,6 +13,8 @@
  * WHAT BLOCKS GOING LIVE: a venue booking not yet accepted, a paid event with
  * no agreed commission (the backend's own rule: approveNeedsTerms), and
  * add-ons still waiting on an answer. Open topics never block; they say so.
+ * A paid event whose seller is offered NO package is not blocked: approving
+ * agrees it at the community's standard rate (approveAtRate, 4 Dec 2026).
  */
 import type { Say } from "./copy";
 import { shortDate, toRate, percent } from "./format";
@@ -31,6 +33,11 @@ export interface Snapshot {
     rate: number | null;
     /** A paid item: a paid event needs agreed terms before it can go live. */
     paid: boolean;
+    /**
+     * The rate (percent) approving applies because the community offers the
+     * seller no package (core approveAtRate). Null or absent: none.
+     */
+    approveAtRate?: number | null;
     proposals: Proposal[];
     sellerUserId: string | null;
     booking: BookingView | null;
@@ -91,7 +98,8 @@ export function derive(s: Snapshot, say: Say): Derived {
     const bookingAwaitsCommunity = !!s.booking && s.booking.status === "IN_REVIEW";
     const live = s.status === "ACTIVE" || s.status === "PAUSED";
     const closed = s.status === "CANCELLED" || s.status === "REVOKED";
-    const approveNeedsTerms = s.kind === "event" && s.paid && s.rate == null && s.status === "PENDING";
+    const standardRate = s.approveAtRate ?? null;
+    const approveNeedsTerms = s.kind === "event" && s.paid && s.rate == null && s.status === "PENDING" && standardRate == null;
     const sold = s.money?.soldSoFar?.count ?? 0;
 
     // ── 1. the request ──
@@ -156,8 +164,10 @@ export function derive(s: Snapshot, say: Say): Derived {
         if (s.booking) checks.push(bookingAwaitsCommunity
             ? { ok: false, step: 1, text: s.seat === "community" ? say("checkAcceptBooking") : say("checkCommunityAccepts", { community: s.names.community }) }
             : { ok: bookingLive, step: 1, text: say("checkBooking") });
-        if (s.rate != null) {
-            const terms = s.rate === 0 ? (s.kind === "event" ? say("lineCommissionNone") : say("lineCommissionNoneProduct")) : percent(s.rate);
+        // The standard rate wins over a rate on the row: it is what approving applies.
+        const termsRate = standardRate ?? s.rate;
+        if (termsRate != null) {
+            const terms = termsRate === 0 ? (s.kind === "event" ? say("lineCommissionNone") : say("lineCommissionNoneProduct")) : percent(termsRate);
             checks.push({ ok: true, text: say("checkTerms", { terms }), step: 2 });
         } else if (s.paid) checks.push({ ok: false, text: say("checkTermsMissing"), step: 2 });
         if (waitingAddons > 0) checks.push({ ok: false, step: 2, text: addonText });

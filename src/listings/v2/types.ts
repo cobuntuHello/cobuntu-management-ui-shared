@@ -263,6 +263,14 @@ export interface ListingDetail {
     rejectionReason?: string | null;
     isPaid?: boolean;
     listingPrice?: { amount: number; currency: string } | null;
+    /**
+     * Events, a member's paid request in review (core, 4 Dec 2026): how many
+     * packages the community offers the seller, and the rate (percent)
+     * approving applies when that is none. Null or absent: not applicable,
+     * or a backend that predates them.
+     */
+    packagesOfferedToSeller?: number | null;
+    approveAtRate?: number | null;
     community?: { id: string; name: string; communityTag?: string; tagLower?: string; iconUrl?: string | null } | null;
     communities?: { id: string; name: string; communityTag?: string; tagLower?: string; iconUrl?: string | null } | null;
     /** The seller who asked; core sends usertag with it (shown as @usertag in the community's header). */
