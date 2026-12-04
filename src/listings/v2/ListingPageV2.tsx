@@ -348,8 +348,10 @@ export function ListingPageV2(props: ListingPageV2Props) {
     const rate = toRate(listing.commissionRate ?? (listing as any).ticketListing?.commissionRate);
     const paid = kind === "event" ? listing.isPaid !== false && !!(listing.listingPrice?.amount) : true;
     const sellerId: string | null = listing.requestedBy?.id ?? (listing as any).requestedByUserId ?? null;
+    // No package offered to the seller: approving applies this rate (core approveAtRate).
+    const approveAtRate = typeof listing.approveAtRate === "number" ? listing.approveAtRate : null;
     const d = derive({
-        seat, kind, status, isHidden: !!listing.isHidden, rate, paid, proposals, sellerUserId: sellerId,
+        seat, kind, status, isHidden: !!listing.isHidden, rate, paid, approveAtRate, proposals, sellerUserId: sellerId,
         booking, money: m, topics, approvedAt: listing.approvedAt ?? null,
         capacity: item?.capacity ?? item?.maxAttendees ?? null, names,
     }, say);
@@ -422,7 +424,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
         seat, kind, status, isHidden: !!listing.isHidden, rate, packageName, agreedAt,
         approvedAt: listing.approvedAt ?? null, createdAt: listing.createdAt ?? null,
         sold: m?.soldSoFar?.count ?? 0, names, room: m?.upfront?.room ?? null,
-        rejectionReason: listing.rejectionReason ?? null, d,
+        rejectionReason: listing.rejectionReason ?? null, d, approveAtRate, paid,
         can: { decideBooking: !!(transport.decideBooking && eventId), setHidden: !!transport.setHidden, respond: true, propose: true, setStatus: true, switchPackage },
         reviewer: reviewerListingActions(status), owner: ownerListingActions(status),
         // New terms on an agreed listing: never on a community's own item in itself, never on a free
@@ -516,13 +518,16 @@ export function ListingPageV2(props: ListingPageV2Props) {
                 }
                 lever({ title: say("confirmDeclineOfferTitle"), body: say("confirmDeclineOfferBody", { who: other }), confirm: say("declineOffer"), danger: true, act: () => transport.respond(theirOffer.id, "REJECTED") });
                 return;
-            case "approve":
+            case "approve": {
+                // At the standard rate when nothing was offered: say the rate it applies.
+                const at = approveAtRate != null ? termsLabel(say, approveAtRate, null, kind) : terms;
                 lever({
                     title: say("confirmApproveTitle"),
-                    body: terms ? say("confirmApproveBodyTerms", { community, terms, seller }) : say("confirmApproveBody", { community, seller }),
+                    body: at ? say("confirmApproveBodyTerms", { community, terms: at, seller }) : say("confirmApproveBody", { community, seller }),
                     confirm: say("approvePublish"), act: () => transport.setStatus("ACTIVE"),
                 });
                 return;
+            }
             case "decline":
                 lever({ title: say("confirmDeclineListingTitle"), body: say("confirmDeclineListingBody", { seller }), confirm: say("decline"), danger: true, note: { label: say("declineReason", { seller }) }, act: (note) => transport.setStatus("REVOKED", note) });
                 return;
