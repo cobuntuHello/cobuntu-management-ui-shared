@@ -109,6 +109,18 @@ export interface DecisionInput {
      * nothing new.
      */
     liveTerms?: boolean;
+    /**
+     * The rate (percent) approving applies because the community offers the
+     * seller NO package (core approveAtRate, 4 Dec 2026): there is nothing to
+     * pick, so the reviewer's approval is the agreement. Null or absent: none,
+     * and a paid event still needs a package first.
+     */
+    approveAtRate?: number | null;
+    /**
+     * False for a free item: nothing is sold, so no commission line is said.
+     * Optional so hosts that predate it keep the old sub.
+     */
+    paid?: boolean;
 }
 
 /** "Standard · 10%", "10%", or "no commission". */
@@ -247,8 +259,17 @@ function draft(x: DecisionInput, say: Say): Decision {
                 moves,
             };
         }
-        // No package agreed and none on the table.
-        const needsPackage = d.approveNeedsTerms || (x.rate == null && x.kind === "event");
+        // No package agreed and none on the table. A paid event needs one
+        // first (derive: approveNeedsTerms); a FREE event never does (this
+        // also tested `rate == null && kind === "event"`, which hid Approve on
+        // every free member event). Nor does a paid one whose seller is
+        // offered no package: approving applies the standard rate.
+        const standard = x.approveAtRate ?? null;
+        const needsPackage = d.approveNeedsTerms && standard == null;
+        // With nothing offered, the package sheet would be empty: no Pick a package.
+        const canPick = can.propose && x.rate == null && standard == null;
+        // What the request goes live on when nothing was agreed.
+        const unagreed = x.paid === false ? say("earnFreeBody") : say("barStandardTerms", { community });
         if (seat === "community") {
             if (needsPackage) {
                 const moves: Move[] = [];
@@ -265,13 +286,15 @@ function draft(x: DecisionInput, say: Say): Decision {
             // accepted, add-ons waiting): Approve stays drawn, off, with why.
             const blockers = d.blockers;
             const moves: Move[] = [];
-            if (can.propose && x.rate == null) moves.push({ id: "pickPackage", label: say("barPickPackage"), text: true });
+            if (canPick) moves.push({ id: "pickPackage", label: say("barPickPackage"), text: true });
             if (can.setStatus) moves.push({ id: "decline", label: say("decline") });
             // T-414: different terms for this listing, before approving it.
             if (can.propose) moves.push({ id: "changeTerms", label: say("ctChange") });
+            // The standard rate wins over a rate on the row: it is what approving applies.
+            const approveRate = standard ?? x.rate;
             if (can.setStatus) {
                 moves.push({
-                    id: "approve", label: x.rate != null ? say("approveAt", { rate: percent(x.rate) }) : say("approvePublish"), primary: true,
+                    id: "approve", label: approveRate != null ? say("approveAt", { rate: percent(approveRate) }) : say("approvePublish"), primary: true,
                     disabled: blockers.length > 0, title: blockers.map((b) => b.text).join(". ") || undefined,
                 });
             }
@@ -280,9 +303,9 @@ function draft(x: DecisionInput, say: Say): Decision {
             }
             return {
                 tone: "you", eyebrow: say("barYourMove"), title: say("barReady"),
-                sub: terms
+                sub: standard == null && terms
                     ? (x.agreedAt ? say("barAgreedWith", { terms, who: seller, date: shortDate(x.agreedAt) }) : say("barAtTerms", { terms }))
-                    : say("barStandardTerms", { community }),
+                    : unagreed,
                 moves,
             };
         }
@@ -303,11 +326,11 @@ function draft(x: DecisionInput, say: Say): Decision {
             tone: "them", eyebrow: say("barWaitingFor", { who: community }),
             title: say("barPublishesNext", { community }),
             sub: switchable ? say("chgWaitingSub", { terms, community })
-                : terms
+                : standard == null && terms
                     ? (x.agreedAt ? say("barAgreedOn", { terms, date: shortDate(x.agreedAt) }) : say("barAtTerms", { terms }))
-                    : say("barStandardTerms", { community }),
+                    : unagreed,
             moves: [
-                ...(can.propose && x.rate == null ? [{ id: "pickPackage" as const, label: say("barPickPackage"), text: true }] : []),
+                ...(canPick ? [{ id: "pickPackage" as const, label: say("barPickPackage"), text: true }] : []),
                 ...(can.setStatus ? [{ id: "withdraw" as const, label: say("withdrawRequest"), text: switchable }] : []),
                 ...(switchable ? [{ id: "changePackage" as const, label: say("chgMove"), primary: true }] : []),
             ],

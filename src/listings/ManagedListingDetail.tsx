@@ -604,7 +604,10 @@ export function ManagedListingDetail({
    * at all (reviewerListingActions). It was unscoped, so on an ACTIVE listing
    * it kept gating a button that is not on the page.
    */
-  const approveNeedsTerms = paidWithoutAgreedTerms && state === "PENDING";
+  // Not when the seller is offered no package: the backend then approves at
+  // the community's standard rate (approveAtRate, 4 Dec 2026).
+  const approveNeedsTerms = paidWithoutAgreedTerms && state === "PENDING"
+    && typeof (listing as any).approveAtRate !== "number";
   /*
    * AFTER approval: a fact, and a liability.
    *
