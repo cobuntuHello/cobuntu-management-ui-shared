@@ -53,6 +53,7 @@ export const MICON = {
     clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2",
     box: "M3 7.5L12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9",
     cap: "M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5",
+    alert: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.5V13M12 16.5v.01",
 };
 
 const WA_D = "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z";
@@ -346,6 +347,19 @@ export function AddonCardView({ say, card, cur, community, cover, onToggle, onCa
                 {onConfirmPrice && <button type="button" className="cbtl-hbtn" data-kind="primary" onClick={onConfirmPrice}>{say("maConfirmPrice")}</button>}
             </span>
         );
+    } else if (card.state === "due" && card.failed && card.payUrl) {
+        // Board 16c: the community confirmed it, the card failed. Pay opens
+        // Stripe's page (approve it with the bank, or use another card); the
+        // page learns it is paid from Stripe, so it opens in a new tab.
+        const amount = money(card.dueCents ?? card.priceCents ?? 0, cur);
+        action = (
+            <span className="cbtm-ao-acts">
+                <a className="cbtl-hbtn" data-kind="primary" href={card.payUrl} target="_blank" rel="noopener noreferrer">
+                    <Icon d={MICON.card} size={16} stroke={2} />{say("maPay", { amount })}
+                </a>
+                {onCancel && <button type="button" className="cbtm-link" onClick={onCancel}>{say("maRemoveIt")}</button>}
+            </span>
+        );
     } else if (card.state === "due") {
         action = <span className="cbtm-ao-st" data-tone={card.failed ? "bad" : undefined}><b>{card.failed ? say("maFailed") : say("maConfirmed")}</b><small>{card.failed ? say("maFailedSub") : say("maCharging")}</small></span>;
     } else if (card.state === "booked") {
@@ -353,6 +367,7 @@ export function AddonCardView({ say, card, cur, community, cover, onToggle, onCa
     } else if (card.state === "included") {
         action = <span className="cbtm-ao-st" data-tone="good"><b>{say("maIncluded")}</b></span>;
     }
+    const payFailed = card.state === "due" && card.failed && !!card.payUrl;
     const body = (
         <>
             <span className="cbtm-ao-stage">{stage}{(card.image || cover) && card.mark && <span className="cbtm-ao-mk"><PlatformBadge mark={card.mark} size={30} /></span>}
@@ -360,11 +375,17 @@ export function AddonCardView({ say, card, cur, community, cover, onToggle, onCa
             </span>
             <span className="cbtm-ao-body">
                 <b className="cbtm-ao-name">{card.name}</b>
-                {card.description && <span className="cbtm-ao-desc">{card.description}</span>}
-                <span className="cbtm-ao-foot">
-                    <span className="cbtm-ao-price">
-                        {card.state === "included" ? <b>{say("maIncludedPrice")}</b> : price != null ? <><b>{card.isFromPrice ? say("maFrom", { amount: money(price, cur) }) : money(price, cur)}</b><small>{card.vatCents ? say("maPlusVat") : say("maOnce")}</small></> : null}
+                {card.description && !payFailed && <span className="cbtm-ao-desc">{card.description}</span>}
+                {payFailed && (
+                    <span className="cbtm-ao-why" role="alert">
+                        <Icon d={MICON.alert} size={18} stroke={2} />
+                        <span><b>{say("maFailedWhy", { who: community })}</b>{say("maFailedPayBody", { amount: money(card.dueCents ?? card.priceCents ?? 0, cur) })}</span>
                     </span>
+                )}
+                <span className="cbtm-ao-foot" data-pay={payFailed ? "" : undefined}>
+                    {!payFailed && <span className="cbtm-ao-price">
+                        {card.state === "included" ? <b>{say("maIncludedPrice")}</b> : price != null ? <><b>{card.isFromPrice ? say("maFrom", { amount: money(price, cur) }) : money(price, cur)}</b><small>{card.vatCents ? say("maPlusVat") : say("maOnce")}</small></> : null}
+                    </span>}
                     {action}
                 </span>
             </span>
@@ -377,7 +398,7 @@ export function AddonCardView({ say, card, cur, community, cover, onToggle, onCa
             </button>
         );
     }
-    return <div className="cbtm-ao" data-state={card.state} style={{ animationDelay: `${delay}ms` }}>{body}</div>;
+    return <div className="cbtm-ao" data-state={card.state} data-failed={card.failed ? "" : undefined} style={{ animationDelay: `${delay}ms` }}>{body}</div>;
 }
 
 /** No add-ons: a dashed card and its tilted badge (board 13f). */
@@ -448,7 +469,7 @@ export function StepAway({ say, moves }: { say: Say; moves: Array<{ id: string; 
 // Footer C: your listing as one line
 // ─────────────────────────────────────────────────────────────────────────────
 
-export function ListingFooter({ say, community, pkg, addons, cur, total, hasPayment, newTerms, onPackage, onRemove, onChat, onSubmit, busy, label }: {
+export function ListingFooter({ say, community, pkg, addons, cur, total, hasPayment, newTerms, onPackage, onRemove, onChat, onSubmit, busy, label, due = [], onDue }: {
     say: Say; community: { name: string; icon?: string | null };
     /** The package token: what it is on, and the package asked for when the terms change. Null: no package token. */
     pkg: { name: string; rate: string; asked?: { name: string; rate: string } | null } | null;
@@ -459,6 +480,14 @@ export function ListingFooter({ say, community, pkg, addons, cur, total, hasPaym
     onSubmit: () => void; busy?: boolean;
     /** The bar's kicker: "Your listing", or TEJÁ's "Your booking". */
     label?: string;
+    /**
+     * Confirmed add-ons whose charge failed, each with Stripe's page
+     * (paymentsDue, board 16c). The bar says "Payment needed"; with nothing
+     * else to send, Pay (the first one's page) takes Submit's place.
+     */
+    due?: AddonCard[];
+    /** The "Payment needed" token: show the add-on on the page. */
+    onDue?: () => void;
 }) {
     const [open, setOpen] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
@@ -472,6 +501,8 @@ export function ListingFooter({ say, community, pkg, addons, cur, total, hasPaym
         return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", esc); };
     }, [open]);
     const nothing = addons.kind === "none" && !newTerms;
+    const pay = nothing && due.length > 0 ? due[0] : null;
+    const payAmount = pay ? money(pay.dueCents ?? pay.priceCents ?? 0, cur) : "";
     return (
         <div className="cbtm-foot" ref={ref} role="region" aria-label={label ?? say("mfYourListing")}>
             {open && addons.kind === "many" && (
@@ -496,6 +527,13 @@ export function ListingFooter({ say, community, pkg, addons, cur, total, hasPaym
                         <CommunityLogo name={community.name} icon={community.icon} size={26} />
                         {pkg.asked ? <><s>{pkg.name}</s><b>{pkg.asked.name}</b><small>{pkg.asked.rate}</small></> : <><b>{pkg.name}</b><small>{pkg.rate}</small></>}
                         {onPackage && <Icon d={MICON.chev} size={13} stroke={2} />}
+                    </button>
+                )}
+                {due.length > 0 && (
+                    <button type="button" className="cbtm-tok" data-due="" onClick={onDue} disabled={!onDue}>
+                        <AddonMark card={due[0]} size={26} />
+                        <b>{due.length === 1 ? say("msUnpaid") : say("mfPaysNeeded", { count: due.length })}</b>
+                        <span className="cbtm-dot" aria-hidden="true" />
                     </button>
                 )}
                 {addons.kind !== "none" && <span className="cbtm-plus" aria-hidden="true">+</span>}
@@ -525,9 +563,18 @@ export function ListingFooter({ say, community, pkg, addons, cur, total, hasPaym
                         <small>{hasPayment ? say("mfWhenShort", { who: community.name }) : say("mfDecides", { who: community.name })}</small>
                     </span>
                 )}
-                <button type="button" className="cbtm-submit" onClick={onSubmit} disabled={nothing || busy}>
-                    <Icon d={hasPayment ? MICON.card : MICON.check} size={18} stroke={2} />{say("mfSubmit")}
-                </button>
+                {pay ? (
+                    <>
+                        <span className="cbtm-total" data-due=""><b>{payAmount}</b><small>{say("mfToPay")}</small></span>
+                        <a className="cbtm-submit" href={pay.payUrl!} target="_blank" rel="noopener noreferrer">
+                            <Icon d={MICON.card} size={18} stroke={2} />{say("maPay", { amount: payAmount })}
+                        </a>
+                    </>
+                ) : (
+                    <button type="button" className="cbtm-submit" onClick={onSubmit} disabled={nothing || busy}>
+                        <Icon d={hasPayment ? MICON.card : MICON.check} size={18} stroke={2} />{say("mfSubmit")}
+                    </button>
+                )}
             </span>
         </div>
     );
@@ -606,6 +653,30 @@ export function AnswerFooter({ say, tokens, gain, seller, onSubmit, busy, ready 
                 <button type="button" className="cbtm-submit" onClick={onSubmit} disabled={!ready || busy}><Icon d={MICON.check} size={18} stroke={2} />{say("mfSubmit")}</button>
             </span>
         </div>
+    );
+}
+
+/**
+ * The community's seat: add-ons it confirmed whose charge failed (board 16c).
+ * Nothing to do but wait for the seller, so no choice and no button.
+ */
+export function WaitingPayment({ say, cards, cur, seller }: { say: Say; cards: AddonCard[]; cur: string; seller: string }) {
+    if (cards.length === 0) return null;
+    return (
+        <section className="cbtm-wait" aria-label={say("mcWaitTitle")}>
+            <span className="cbtm-kicker">{say("mcWaitTitle")}</span>
+            {cards.map((c) => (
+                <span key={c.selectionId ?? c.addonId} className="cbtm-wait-row">
+                    <AddonMark card={c} size={34} />
+                    <span>
+                        <b>{c.name}</b>
+                        <small><Icon d={MICON.clock} size={14} stroke={2} />{c.decidedAt ? say("mcWaitPay", { date: shortDate(c.decidedAt), who: seller }) : say("mcWaitPayNoDate", { who: seller })}</small>
+                    </span>
+                    <b className="cbtm-wait-amt">{money(c.priceCents ?? 0, cur)}</b>
+                </span>
+            ))}
+            <p>{say("mcWaitNote", { who: seller })}</p>
+        </section>
     );
 }
 

@@ -32,9 +32,9 @@ import { BookingRows } from "./bookingRows";
 import { LISTING_PAGE_CSS, themeVars, type ListingTheme } from "./styles";
 import type { ListingTransport } from "./transport";
 import type { BookingAddons, BookingView, CatalogAddon, ListingAddons, ListingDetail, ListingMoney, ListingStatus, Package, Proposal, Seat, Topic, UpfrontAddon } from "./types";
-import { addonCards, addonsSummary, footerAddons, pickedCards, pickedTotal, type AddonCard } from "./addons";
+import { addonCards, addonsSummary, footerAddons, paymentsDue, pickedCards, pickedTotal, type AddonCard } from "./addons";
 import {
-    AddonAsk, AddonCardView, AddonMark, AddonsEmpty, AnswerFooter, Banner, EarnStrip, ListingFooter, MICON, PackagesEmpty, PackagesTable,
+    AddonAsk, AddonCardView, AddonMark, AddonsEmpty, AnswerFooter, Banner, EarnStrip, ListingFooter, MICON, PackagesEmpty, PackagesTable, WaitingPayment,
     SectionHead, StepAway, SummaryStrip, TermsAsk, TermsDeal, Tracker, trackSteps, type AnswerChoice, type Moment, type PackageColumn,
 } from "./merged";
 import { MERGED_CSS } from "./mergedStyles";
@@ -875,7 +875,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
         // ── the strip ──
         const rateText = rate != null ? percent(rate) : null;
         const addonValue = {
-            ready: say("msReady", { count: summary.count }), toConfirm: say("msToConfirm", { count: summary.count }),
+            ready: say("msReady", { count: summary.count }), unpaid: say("msUnpaid"), toConfirm: say("msToConfirm", { count: summary.count }),
             requested: say("msRequested", { count: summary.count, community }), booked: say("msBooked", { count: summary.count }),
             offered: say("msOffered", { count: summary.count }), none: say("msNone"),
         }[summary.key];
@@ -1065,7 +1065,10 @@ export function ListingPageV2(props: ListingPageV2Props) {
                                         {offered.map((c, i) => (
                                             <AddonCardView key={c.addonId} say={say} card={c} cur={addonSource.currency} community={community} cover={coverUrl} delay={i * 60}
                                                 onToggle={canPick ? () => toggle(c.addonId) : undefined}
-                                                onCancel={c.state === "requested" && c.selectionId ? (() => {
+                                                onCancel={c.selectionId && (c.state === "requested" || (c.state === "due" && c.failed && !addonSource.viaBooking)) ? (() => {
+                                                    // Asked and not answered yet, or confirmed with a
+                                                    // charge that failed (board 16c, "Remove it"):
+                                                    // either way nothing was charged.
                                                     const sid = c.selectionId!;
                                                     if (addonSource.viaBooking && eventId && transport.cancelAddon) return () => lever({ title: say("maCancelTitle", { name: c.name }), body: say("maCancelBody", { community }), confirm: say("maCancel"), danger: true, act: () => transport.cancelAddon!(eventId, sid) });
                                                     if (!addonSource.viaBooking && transport.cancelListingAddon) return () => lever({ title: say("maCancelTitle", { name: c.name }), body: say("maCancelBody", { community }), confirm: say("maCancel"), danger: true, act: () => transport.cancelListingAddon!(sid) });
@@ -1096,7 +1099,9 @@ export function ListingPageV2(props: ListingPageV2Props) {
                         <ListingFooter say={say} community={parties.community} pkg={pkgToken}
                             addons={footerAddons(cards)} cur={addonSource.currency} total={total} hasPayment={picks.length > 0} newTerms={!!stagedPkg}
                             onPackage={pkgs.length ? () => document.getElementById("cbtm-packages")?.scrollIntoView({ behavior: "smooth", block: "start" }) : undefined}
-                            onRemove={toggle} onChat={props.chatHref ? openChat : undefined} onSubmit={submit} />
+                            onRemove={toggle} onChat={props.chatHref ? openChat : undefined} onSubmit={submit}
+                            due={paymentsDue(cards)}
+                            onDue={() => document.getElementById("cbtm-addons")?.scrollIntoView({ behavior: "smooth", block: "start" })} />
                     )}
                 </div>
                 {overlays}
@@ -1114,7 +1119,11 @@ export function ListingPageV2(props: ListingPageV2Props) {
         const asked = addonCards(addonSource.catalog, addonSource.selections.filter((x) => x.status === "REQUESTED"), new Set())
             .filter((c) => c.state === "requested" && !!c.selectionId);
         const count = (sellerOffer ? 1 : 0) + asked.length;
-        if (count === 0) return drawerView();
+        // Confirmed, but the seller's card failed (board 16c): shown while
+        // the seller pays, with nothing for the community to do.
+        const waiting = addonSource.viaBooking ? [] : addonCards(addonSource.catalog, addonSource.selections.filter((x) => x.status === "CHARGE_FAILED"), new Set())
+            .filter((c) => c.state === "due" && c.failed);
+        if (count === 0 && waiting.length === 0) return drawerView();
         const keepNow = cheapestSale(m);
         const keepAsk = cheapestSale(offerMoney);
         const amt = (sale: ReturnType<typeof cheapestSale>) => sale ? keepOf("community", sale.lines, parties) : null;
@@ -1162,7 +1171,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
                 </header>
                 <div className="cbtl-db">
                     {mergedBanner("drawer")}
-                    <div className="cbtm-asks">
+                    {count > 0 && <div className="cbtm-asks">
                         <SectionHead icon={MICON.hand} title={say("mcAsks", { who: seller })} sub={count === 1 ? say("mcOneThing") : say("mcThings", { count })} />
                         {sellerOffer && (
                             <TermsAsk say={say} nowName={nowName} nowRate={percent(rate ?? 0)} nowCut={per(amt(keepNow))}
@@ -1173,15 +1182,16 @@ export function ListingPageV2(props: ListingPageV2Props) {
                             <AddonAsk key={c.selectionId} say={say} card={c} cur={addonSource.currency} cover={coverUrl}
                                 value={answers[c.selectionId!] ?? null} onPick={pick(c.selectionId!)} />
                         ))}
-                    </div>
+                    </div>}
+                    <WaitingPayment say={say} cards={waiting} cur={addonSource.currency} seller={seller} />
                     <EarnStrip say={say} community={community} items={[
                         { label: say("mcA", { unit: unitWord }), value: keepNow ? money(keepOf("community", keepNow.lines, parties), cur) : "" },
                         { label: say("mcSoFar", { count: soldCount }), value: m?.soldSoFar ? money(keepOf("community", m.soldSoFar.lines, parties), cur) : money(0, cur) },
                         { label: say("msAddons"), value: money(paidAddons, addonSource.currency) },
                     ]} />
                 </div>
-                <AnswerFooter say={say} tokens={tokens} seller={seller} ready={ready} busy={busy} onSubmit={() => void send()}
-                    gain={gainCents > 0 ? say("mcGain", { amount: money(gainCents, addonSource.currency), community }) : null} />
+                {count > 0 && <AnswerFooter say={say} tokens={tokens} seller={seller} ready={ready} busy={busy} onSubmit={() => void send()}
+                    gain={gainCents > 0 ? say("mcGain", { amount: money(gainCents, addonSource.currency), community }) : null} />}
                 {overlays}
                 {toast && <div className="cbtl-toast" role="status">{toast}</div>}
             </div>
