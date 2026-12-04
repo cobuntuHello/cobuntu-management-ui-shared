@@ -159,13 +159,13 @@ describe("SettingsDrawer", () => {
         expect(panel).toHaveAttribute("role", "dialog");
         expect(panel).toHaveAttribute("aria-modal", "true");
 
-        expect(screen.getByTestId("settings-card-find").className).toContain("rounded-[var(--card-radius,16px)]");
+        expect(screen.getByTestId("settings-card-find").className).toContain("rounded-[var(--card-radius,18px)]");
     });
 
     it("every row is at least 44px tall, and the close button is 44px", () => {
         render(<SettingsDrawer isOpen onClose={() => {}} groups={fscGroups()} />);
         for (const id of ["visibility", "access", "approval", "refund"]) {
-            expect(screen.getByTestId(`settings-row-${id}`).className).toMatch(/min-h-\[54px\]/);
+            expect(screen.getByTestId(`settings-row-${id}`).className).toMatch(/min-h-\[64px\]/);
         }
         expect(screen.getByRole("button", { name: "Close settings" }).className).toMatch(/\bh-11\b.*\bw-11\b|\bw-11\b.*\bh-11\b/);
     });

@@ -62,6 +62,19 @@ export interface OverviewListing {
      * per-community chart is simply not drawn.
      */
     weekly?: Array<{ week: string; sold: number; net: number; views: number }>;
+    /** Events: places given away through this community (added or gifted, nobody paid). Newer backends. */
+    given?: number;
+    /** The community's commission before fees, summed per live sale. Newer backends. */
+    communityGrossShare?: number;
+    /** Paid, live sales day by day (UTC), oldest first. Newer backends. */
+    daily?: OverviewDay[];
+}
+
+/** One calendar day (UTC) of paid, live sales. */
+export interface OverviewDay {
+    day: string;
+    sold: number;
+    gross: number;
 }
 
 /**
@@ -188,7 +201,7 @@ export interface OverviewStats {
      * otherwise. Name and image only. Absent on an older backend, where the
      * ownership line falls back to naming the role alone.
      */
-    owner?: { kind: "community" | "user"; name: string; imageUrl: string | null } | null;
+    owner?: { kind: "community" | "user"; name: string; imageUrl: string | null; communityId?: string | null } | null;
     money: OverviewMoney;
     sold: number;
     views: {
@@ -207,6 +220,10 @@ export interface OverviewStats {
     };
     /** Oldest first. Only weeks with activity appear. */
     weekly: Array<{ week: string; sold: number; net: number; views: number }>;
+    /** Paid, live sales day by day (UTC), oldest first. Newer backends. */
+    daily?: OverviewDay[];
+    /** Events: places given away, nobody paid. Newer backends. */
+    given?: number;
     listings: OverviewListing[];
     /**
      * EVENTS ONLY. Has this event ever been published?

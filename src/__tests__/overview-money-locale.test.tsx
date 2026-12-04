@@ -48,7 +48,7 @@ const re = (pattern: string) => new RegExp(pattern.replace(/_/g, SP));
 const t = (k: string, v?: Record<string, string | number>) => defaultTranslate(k, v);
 
 const stats = (over: Partial<OverviewStats> = {}): OverviewStats => ({
-    kind: "event",
+    kind: "product",
     viewerRole: "community-leader",
     money: { net: 0, gross: 0, held: 0, due: 0, paid: 0, nextPayoutAt: null, currency: "EUR" },
     sold: 0,

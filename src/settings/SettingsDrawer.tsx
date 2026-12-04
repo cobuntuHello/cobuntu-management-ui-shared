@@ -7,8 +7,29 @@ import { LAYERS } from "../ui/layers";
 import { usePortalTarget } from "../ui/portalContainer";
 import { useScrollLock } from "../ui/useScrollLock";
 import { SETTINGS_DRAWER_NS } from "./copy";
-import { ChevronIcon, CloseChevronsIcon, InfoIcon, LockIcon, RowIcon } from "./icons";
-import { DIVIDER, FAINT, FOCUS_RING, HAIRLINE, INK, MUTED, SOFT, SURFACE } from "./tokens";
+import { ChevronIcon, InfoIcon, LockIcon, RowIcon } from "./icons";
+import { FAINT, FOCUS_RING, INK, MUTED, SURFACE } from "./tokens";
+
+/* The wizard v2 palette (create/v2): warm lines, a warm wash, brown labels. */
+const V2_LINE = "#efe6dd";
+const V2_DIVIDER = "#f4ede6";
+const V2_WASH = "#fffaf5";
+const V2_LABEL = "#8a6a52";
+const V2_BRAND_WASH = "color-mix(in srgb, var(--brand-color, #cc8450) 12%, #fff)";
+const V2_BRAND_INK = "color-mix(in srgb, var(--brand-color, #cc8450) 78%, #000)";
+
+const SlidersIcon = () => (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" /><line x1="12" y1="21" x2="12" y2="12" />
+        <line x1="12" y1="8" x2="12" y2="3" /><line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" />
+        <line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" /><line x1="17" y1="16" x2="23" y2="16" />
+    </svg>
+);
+const CloseXIcon = () => (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+    </svg>
+);
 import type { SettingsGroup, SettingsRow } from "./types";
 
 /**
@@ -194,27 +215,34 @@ export function SettingsDrawer({ isOpen, onClose, groups, title, note, returnFoc
                     transform: shown ? "translateX(0)" : "translateX(100%)",
                 }}
             >
-                <div className="flex shrink-0 items-center gap-2 border-b px-3 py-2.5 sm:px-4" style={{ borderColor: HAIRLINE }}>
+                {/*
+                  * The wizard v2 window's head (feat/manage-page-redesign): the
+                  * tilted badge, a big title, and a round close on the right,
+                  * like every dialog the manage page opens.
+                  */}
+                <div className="flex shrink-0 items-center gap-4 px-5 pb-4 pt-6 sm:px-6" style={{ borderBottom: `2px solid ${V2_LINE}` }}>
+                    <span aria-hidden="true" className="flex h-12 w-12 shrink-0 -rotate-6 items-center justify-center rounded-[15px] text-white" style={{ background: "#4b5565", boxShadow: "0 4px 0 #323a47" }}>
+                        <SlidersIcon />
+                    </span>
+                    <h2
+                        id={titleId}
+                        className="min-w-0 flex-1 truncate text-[22px] font-bold leading-tight tracking-tight"
+                        style={{ color: INK, fontFamily: "var(--heading-font, inherit)" }}
+                    >
+                        {title ?? t("title")}
+                    </h2>
                     <button
                         ref={closeRef}
                         type="button"
                         onClick={() => onCloseRef.current()}
                         aria-label={t("close")}
-                        className={`flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[10px] transition-colors hover:bg-[color-mix(in_srgb,var(--text-color,#18181b)_6%,transparent)] ${FOCUS_RING}`}
-                        style={{ color: FAINT }}
+                        className={`-mr-1.5 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full ${FOCUS_RING}`}
                     >
-                        <CloseChevronsIcon />
+                        <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-[#f4ede6] text-zinc-700"><CloseXIcon /></span>
                     </button>
-                    <h2
-                        id={titleId}
-                        className="min-w-0 truncate text-[20px] font-semibold leading-tight"
-                        style={{ color: INK, fontFamily: "var(--heading-font, inherit)" }}
-                    >
-                        {title ?? t("title")}
-                    </h2>
                 </div>
 
-                <div className="flex flex-1 flex-col gap-[22px] overflow-y-auto px-4 py-5 sm:px-5" style={{ background: SOFT }}>
+                <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-4 py-5 sm:px-6" style={{ background: V2_WASH }}>
                     {note ? (
                         <p data-testid="settings-drawer-note" className="flex items-start gap-2 px-1 text-[12.5px] leading-[18px]" style={{ color: MUTED }}>
                             <span className="mt-[1px] flex shrink-0"><InfoIcon /></span>
@@ -236,7 +264,7 @@ function Group({ group, idBase }: { group: SettingsGroup; idBase: string }) {
     return (
         <section aria-labelledby={headingId} data-testid={`settings-group-${group.id}`} className="flex flex-col gap-2">
             <div className="px-1">
-                <h3 id={headingId} className="text-[13px] font-semibold" style={{ color: INK }}>{group.title}</h3>
+                <h3 id={headingId} className="text-[11px] font-bold uppercase tracking-[.1em]" style={{ color: V2_LABEL }}>{group.title}</h3>
                 {group.helper ? (
                     <p className="mt-0.5 text-[12px] leading-[17px]" style={{ color: MUTED }}>{group.helper}</p>
                 ) : null}
@@ -249,8 +277,8 @@ function Group({ group, idBase }: { group: SettingsGroup; idBase: string }) {
             </div>
             <div
                 data-testid={`settings-card-${group.id}`}
-                className="overflow-hidden rounded-[var(--card-radius,16px)] border"
-                style={{ background: SURFACE, borderColor: HAIRLINE }}
+                className="overflow-hidden rounded-[var(--card-radius,18px)] border-2 border-b-4"
+                style={{ background: "#fff", borderColor: V2_LINE }}
             >
                 {group.rows.map((row, i) => <Row key={row.id} row={row} first={i === 0} />)}
             </div>
@@ -260,9 +288,18 @@ function Group({ group, idBase }: { group: SettingsGroup; idBase: string }) {
 
 function Row({ row, first }: { row: SettingsRow; first: boolean }) {
     const t = useSharedT(SETTINGS_DRAWER_NS);
-    const divider: React.CSSProperties = first ? {} : { borderTop: `1px solid ${DIVIDER}` };
-    const layout = "flex w-full min-h-[54px] items-center gap-3 px-4 py-2.5 text-left";
-    const icon = row.icon ? <span className="flex shrink-0" aria-hidden="true"><RowIcon icon={row.icon} /></span> : null;
+    const divider: React.CSSProperties = first ? {} : { borderTop: `2px solid ${V2_DIVIDER}` };
+    const layout = "flex w-full min-h-[64px] items-center gap-3 px-4 py-2.5 text-left";
+    // The glyph sits in a square of the community's colour, as in the wizard.
+    const icon = row.icon ? (
+        <span
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]"
+            aria-hidden="true"
+            style={{ background: V2_BRAND_WASH, color: V2_BRAND_INK, opacity: row.kind === "action" ? 1 : 0.6 }}
+        >
+            <RowIcon icon={row.icon} />
+        </span>
+    ) : null;
 
     if (row.kind === "action") {
         return (
@@ -274,9 +311,9 @@ function Row({ row, first }: { row: SettingsRow; first: boolean }) {
                 style={{ ...divider, fontFamily: "inherit", color: MUTED }}
             >
                 {icon}
-                <span className="min-w-0 flex-1 text-[14px] font-medium" style={{ color: INK }}>{row.label}</span>
-                <span className="max-w-[58%] text-right text-[13.5px] leading-snug" style={{ color: MUTED }}>{row.value}</span>
-                <span className="flex shrink-0" style={{ color: FAINT }}><ChevronIcon /></span>
+                <span className="min-w-0 flex-1 text-[15px] font-semibold" style={{ color: INK }}>{row.label}</span>
+                <span className="max-w-[58%] text-right text-[14px] leading-snug" style={{ color: MUTED }}>{row.value}</span>
+                <span className="flex shrink-0" style={{ color: V2_LABEL }}><ChevronIcon /></span>
             </button>
         );
     }

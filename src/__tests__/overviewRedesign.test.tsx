@@ -21,7 +21,7 @@ const listing = (i: number, over: Partial<OverviewStats["listings"][0]> = {}) =>
 });
 
 const stats = (over: Partial<OverviewStats> = {}): OverviewStats => ({
-    kind: "event",
+    kind: "product",
     viewerRole: "owner",
     money: { net: 128400, gross: 164000, held: 41200, due: 22000, paid: 65200, nextPayoutAt: null, currency: "EUR" },
     sold: 31,

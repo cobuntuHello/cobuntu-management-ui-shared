@@ -192,8 +192,9 @@ export { Topics, type Topic, type TopicComment } from "./listings/ui/Topics";
  */
 export { ManageOverview, type ManageOverviewProps } from "./overview/ManageOverview";
 export { PayoutsAndFees } from "./overview/PayoutsAndFees";
+export { TicketSalesChart, type TicketSalesChartProps } from "./overview/TicketSalesChart";
 export type {
-    OverviewStats, OverviewListing, OverviewMoney, OverviewExtras, EventExtras,
+    OverviewStats, OverviewListing, OverviewMoney, OverviewExtras, EventExtras, OverviewDay,
     FeeBreakdown, FeeRates, StripeDestination, OwnershipModel,
 } from "./overview/types";
 export {

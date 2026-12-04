@@ -24,7 +24,7 @@ const listing = (over: Record<string, unknown>) => ({
 });
 
 const foodForThought = (over: Partial<OverviewStats> = {}): OverviewStats => ({
-    kind: "event",
+    kind: "product",
     viewerRole: "owner",
     ownership: "member",
     owner: { kind: "user", name: "Ana", imageUrl: null },
@@ -65,9 +65,11 @@ describe("the commission line on the owner's card", () => {
         expect(line.textContent).not.toContain("6.5%");
     });
 
-    it("says what it gained on each ticket: the average over the 10 sold", () => {
+    it("says what it gained on each sale: the average over the 10 sold", () => {
+        // The card is the products' since the event Overview redesign (events
+        // show it again once "net" is designed), so it counts sales, not tickets.
         render(<ManageOverview stats={foodForThought()} listingHref={() => "#"} t={t} />);
-        expect(commissionLine().textContent).toMatch(/2\.21 a ticket on average/);
+        expect(commissionLine().textContent).toMatch(/2\.21 a sale on average/);
     });
 
     it("keeps the share for the other lines: they have no rate of their own here", () => {
