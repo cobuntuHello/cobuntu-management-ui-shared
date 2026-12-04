@@ -23,7 +23,8 @@ import type { AddonSelection, CatalogAddon } from "./types";
  *   picked     picked on this page, not sent yet (only the footer knows)
  *   requested  sent, the community has not answered
  *   price      the community answered with another price: the seller confirms it
- *   due        confirmed, the charge has not landed (or failed: `failed`)
+ *   due        confirmed, the charge has not landed (or failed: `failed`,
+ *              with Stripe's page to pay it in `payUrl` when there is one)
  *   booked     confirmed and paid
  *   included   in the package: never asked for, never charged
  */
@@ -51,6 +52,12 @@ export interface AddonCard {
     paidAt: string | null;
     /** The price the community answered with (state "price"). */
     proposedCents: number | null;
+    /** What the request costs with VAT, from the request itself (null before one). */
+    dueCents: number | null;
+    /** A failed charge's Stripe page (https only), where the seller pays it. */
+    payUrl: string | null;
+    /** When the community confirmed it. */
+    decidedAt: string | null;
 }
 
 const HIDDEN = new Set(["DECLINED", "CANCELLED", "WITHDRAWN"]);
@@ -77,6 +84,14 @@ export function imageOf(media: unknown): string | null {
     }
     return null;
 }
+
+/** Only a Stripe https page is ever a link on the page. */
+function payUrlOf(sel: AddonSelection | undefined): string | null {
+    const u = sel?.status === "CHARGE_FAILED" ? sel.payUrl : null;
+    return typeof u === "string" && /^https:\/\//i.test(u) ? u : null;
+}
+
+const dueOf = (sel: AddonSelection | undefined): number | null => sel && !sel.included ? sel.priceCents + (sel.vatCents ?? 0) : null;
 
 function stateOf(sel: AddonSelection | undefined): AddonState {
     if (!sel) return "add";
@@ -113,6 +128,9 @@ export function addonCards(catalog: CatalogAddon[], selections: AddonSelection[]
             failed: sel?.status === "CHARGE_FAILED",
             paidAt: sel?.paidAt ?? null,
             proposedCents: sel?.status === "PRICE_PROPOSED" ? (sel.proposedPriceCents ?? null) : null,
+            dueCents: dueOf(sel),
+            payUrl: payUrlOf(sel),
+            decidedAt: sel?.decidedAt ?? null,
         };
     });
     const known = new Set(catalog.map((c) => c.id));
@@ -123,6 +141,7 @@ export function addonCards(catalog: CatalogAddon[], selections: AddonSelection[]
             priceCents: s.priceCents, vatCents: s.vatCents ?? null, isFromPrice: false, state: stateOf(s),
             selectionId: s.id, required: s.required, failed: s.status === "CHARGE_FAILED", paidAt: s.paidAt ?? null,
             proposedCents: s.status === "PRICE_PROPOSED" ? (s.proposedPriceCents ?? null) : null,
+            dueCents: dueOf(s), payUrl: payUrlOf(s), decidedAt: s.decidedAt ?? null,
         });
     }
     return out;
@@ -155,10 +174,22 @@ export function footerAddons(cards: AddonCard[]): FooterAddons {
     return { kind: "many", cards: picked, marks: picked.slice(0, 3), count: picked.length, total: pickedTotal(cards) };
 }
 
+/**
+ * THE PAYMENTS THE SELLER STILL OWES (board 16c): confirmed add-ons whose
+ * charge failed and that have Stripe's page to pay them, oldest first. The
+ * footer turns into "Payment needed" and Pay opens the first one's page;
+ * each add-on is its own charge, so the next one shows once that is paid.
+ */
+export function paymentsDue(cards: AddonCard[]): AddonCard[] {
+    return cards.filter((c) => c.state === "due" && c.failed && !!c.payUrl);
+}
+
 /** The summary strip's add-on tile: what is waiting, else what is booked, else what is on offer. */
-export function addonsSummary(cards: AddonCard[]): { key: "ready" | "toConfirm" | "requested" | "booked" | "offered" | "none"; count: number } {
+export function addonsSummary(cards: AddonCard[]): { key: "ready" | "unpaid" | "toConfirm" | "requested" | "booked" | "offered" | "none"; count: number } {
     const n = (s: AddonState) => cards.filter((c) => c.state === s).length;
+    const unpaid = cards.filter((c) => c.state === "due" && c.failed).length;
     if (n("picked")) return { key: "ready", count: n("picked") };
+    if (unpaid) return { key: "unpaid", count: unpaid };
     if (n("price")) return { key: "toConfirm", count: n("price") };
     if (n("requested")) return { key: "requested", count: n("requested") };
     if (n("booked") + n("due")) return { key: "booked", count: n("booked") + n("due") };

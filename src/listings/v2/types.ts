@@ -164,6 +164,14 @@ export interface AddonSelection {
     /** In the booking's package: never requested, never charged. */
     included?: boolean;
     paidAt?: string | null;
+    /** When the community confirmed or declined it (listing add-ons). */
+    decidedAt?: string | null;
+    /**
+     * Stripe's hosted invoice page for a charge that failed (CHARGE_FAILED):
+     * the seller pays it there, or approves it with their bank (board 16c).
+     * Core sends it to the seller's seat only.
+     */
+    payUrl?: string | null;
 }
 
 /**

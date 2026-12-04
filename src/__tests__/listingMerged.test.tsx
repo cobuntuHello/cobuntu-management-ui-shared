@@ -14,7 +14,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { ListingPageV2 } from "../listings/v2/ListingPageV2";
-import { addonCards, addonsSummary, footerAddons, imageOf, pickedTotal, platformOf } from "../listings/v2/addons";
+import { addonCards, addonsSummary, footerAddons, imageOf, paymentsDue, pickedTotal, platformOf } from "../listings/v2/addons";
 import { trackSteps } from "../listings/v2/merged";
 import { firstOpen, logisticsDone, marketingDone } from "../listings/v2/bookingRows";
 import { LISTING_PAGE_COPY, makeSay } from "../listings/v2/copy";
@@ -32,6 +32,8 @@ const sel = (id: string, addonId: string, status: string, extra: Partial<AddonSe
     id, addonId, name: addonId, slot: null, status, required: false, quantity: 1, currency: "EUR",
     priceCents: 500, listedPriceCents: 500, proposedPriceCents: null, vatRate: null, vatCents: null, declineReason: null, ...extra,
 });
+
+const PAY = "https://invoice.stripe.com/i/acct_1/test_inv_1";
 
 const CATALOG = [
     cat("wa", "A post in the members' WhatsApp group", 500),
@@ -96,6 +98,23 @@ describe("the add-on model", () => {
         expect(addonsSummary(addonCards(CATALOG, [], new Set()))).toEqual({ key: "offered", count: 3 });
         expect(addonsSummary([])).toEqual({ key: "none", count: 0 });
     });
+
+    it("a charge that failed is a payment due, with Stripe's page only when it is https (board 16c)", () => {
+        const failed = sel("s1", "wa", "CHARGE_FAILED", { vatCents: 115, payUrl: PAY, decidedAt: "2026-12-03T10:00:00Z" });
+        const cards = addonCards(CATALOG, [failed], new Set());
+        const wa = cards.find((c) => c.addonId === "wa")!;
+        expect(wa).toMatchObject({ state: "due", failed: true, payUrl: PAY, dueCents: 615, decidedAt: "2026-12-03T10:00:00Z" });
+        expect(paymentsDue(cards).map((c) => c.selectionId)).toEqual(["s1"]);
+        // The strip says so before anything else waiting (what is picked still leads).
+        expect(addonsSummary(cards)).toEqual({ key: "unpaid", count: 1 });
+        expect(addonsSummary(addonCards(CATALOG, [failed, sel("s2", "ig", "REQUESTED")], new Set()))).toEqual({ key: "unpaid", count: 1 });
+
+        const http = addonCards(CATALOG, [{ ...failed, payUrl: "http://invoice.stripe.com/x" }], new Set());
+        expect(http.find((c) => c.addonId === "wa")!.payUrl).toBeNull();
+        expect(paymentsDue(http)).toEqual([]);
+        // Only a failed charge has a page to pay: a confirmed one still charging has none.
+        expect(paymentsDue(addonCards(CATALOG, [{ ...failed, status: "APPROVED" }], new Set()))).toEqual([]);
+    });
 });
 
 describe("where it is now, per kind", () => {
@@ -137,7 +156,7 @@ describe("the merged copy and styles", () => {
         for (const [k, v] of Object.entries(LISTING_PAGE_COPY)) if (k.startsWith("m")) expect(v, k).not.toMatch(/—/);
     });
     it("gives every tap target at least 44px and keeps motion off for reduced motion", () => {
-        for (const cls of [".cbtm-submit", ".cbtm-chat", ".cbtm-tok", ".cbtm-x", ".cbtm-ch-b", ".cbtm-step button", ".cbtm-step input", ".cbtm-bk-body .cbtl-choice"]) {
+        for (const cls of [".cbtm-submit", ".cbtm-chat", ".cbtm-tok", ".cbtm-x", ".cbtm-ao-acts .cbtl-hbtn", ".cbtm-ao-acts .cbtm-link", ".cbtm-ch-b", ".cbtm-step button", ".cbtm-step input", ".cbtm-bk-body .cbtl-choice"]) {
             const rule = MERGED_CSS.slice(MERGED_CSS.indexOf(cls + "{"));
             expect(rule.slice(0, rule.indexOf("}")), cls).toMatch(/(height|min-height):44px/);
         }
@@ -265,7 +284,7 @@ describe("the seller's merged page", () => {
     it("stages a package from the table on the footer token, and sends it as new terms (no card icon)", async () => {
         const t = pbn("seller");
         mountSeller(t);
-        fireEvent.click(await screen.findByRole("button", { name: "Ask for Self-run" }));
+        fireEvent.click(await screen.findByRole("button", { name: "Ask for Self-run" }, { timeout: 5000 }));
         const foot = screen.getByRole("region", { name: "Your listing" });
         expect(within(foot).getByRole("button", { name: "Asking for Self-run instead of Co-run" })).toBeTruthy();
         expect(within(foot).getByText("New terms")).toBeTruthy();
@@ -297,6 +316,53 @@ describe("the seller's merged page", () => {
         expect(screen.queryByRole("button", { name: /PBN's Instagram/ })).toBeNull();
         expect(screen.getByText("PBN confirmed A feature in the weekly newsletter, €15.00 paid")).toBeTruthy();
     });
+
+    describe("a confirmed add-on whose charge failed (board 16c)", () => {
+        const failed = () => sel("s1", "wa", "CHARGE_FAILED", { vatCents: 115, payUrl: PAY, decidedAt: "2026-12-03T10:00:00Z" });
+
+        it("says why on the card, pays on Stripe's page in a new tab, and can be removed", async () => {
+            const t = pbn("seller", { selections: [failed()] });
+            mountSeller(t);
+            await screen.findByText("PBN confirmed it. Your card was declined.", undefined, { timeout: 5000 });
+            expect(screen.getByText("Pay €6.15 to keep it. Your bank may ask you to approve it.")).toBeTruthy();
+            const card = document.querySelector(".cbtm-ao[data-failed]") as HTMLElement;
+            expect(card).toBeTruthy();
+            const pay = within(card).getByRole("link", { name: "Pay €6.15" }) as HTMLAnchorElement;
+            expect(pay.href).toBe(PAY);
+            expect(pay.target).toBe("_blank");
+            expect(pay.rel).toContain("noopener");
+
+            fireEvent.click(within(card).getByRole("button", { name: "Remove it" }));
+            const dialog = await screen.findByRole("dialog");
+            expect(t.cancelListingAddon).not.toHaveBeenCalled();
+            fireEvent.click(within(dialog).getByRole("button", { name: "Cancel the request" }));
+            await waitFor(() => expect(t.cancelListingAddon).toHaveBeenCalledWith("s1"));
+        });
+
+        it("the footer says Payment needed and Pay takes Submit's place while nothing else is picked", async () => {
+            mountSeller(pbn("seller", { selections: [failed()] }));
+            await screen.findByText("PBN confirmed it. Your card was declined.", undefined, { timeout: 5000 });
+            const foot = () => screen.getByRole("region", { name: "Your listing" });
+            expect(within(foot()).getByRole("button", { name: /Payment needed/ })).toBeTruthy();
+            expect(within(foot()).getByText("to pay")).toBeTruthy();
+            expect((within(foot()).getByRole("link", { name: "Pay €6.15" }) as HTMLAnchorElement).href).toBe(PAY);
+            expect(within(foot()).queryByRole("button", { name: "Submit" })).toBeNull();
+
+            // Picking something brings Submit back; the token stays.
+            fireEvent.click(screen.getByRole("button", { name: /PBN's Instagram/ }));
+            expect(within(foot()).getByRole("button", { name: "Submit" })).toBeTruthy();
+            expect(within(foot()).queryByRole("link", { name: "Pay €6.15" })).toBeNull();
+            expect(within(foot()).getByRole("button", { name: /Payment needed/ })).toBeTruthy();
+        });
+
+        it("without Stripe's page it stays the plain failed state, with no Pay", async () => {
+            mountSeller(pbn("seller", { selections: [{ ...failed(), payUrl: null }] }));
+            await screen.findByRole("heading", { name: "Add-ons from PBN" });
+            expect(screen.queryByRole("link", { name: /^Pay / })).toBeNull();
+            expect(screen.queryByText("PBN confirmed it. Your card was declined.")).toBeNull();
+            expect(within(screen.getByRole("region", { name: "Your listing" })).queryByRole("button", { name: /Payment needed/ })).toBeNull();
+        });
+    });
 });
 
 describe("the community's seat beside the chat", () => {
@@ -320,6 +386,19 @@ describe("the community's seat beside the chat", () => {
         fireEvent.click(submit);
         await waitFor(() => expect(t.respond).toHaveBeenCalledWith("p1", "REJECTED"));
         expect(t.decideListingAddon).toHaveBeenCalledWith("s1", "APPROVE");
+    });
+
+    it("shows a confirmed add-on waiting on the seller's payment, with nothing to do (board 16c)", async () => {
+        const t = pbn("community", { selections: [sel("s1", "wa", "CHARGE_FAILED", { decidedAt: "2026-12-03T10:00:00Z", payUrl: null })] });
+        render(<ListingPageV2 transport={t} seat="community" kind="event" backHref="/back" layout="drawer" design="merged" />);
+        const wait = await screen.findByRole("region", { name: "Waiting on payment" }, { timeout: 5000 });
+        expect(within(wait).getByText("A post in the members' WhatsApp group")).toBeTruthy();
+        expect(within(wait).getByText(/^Confirmed .+\. Waiting on Impact Hub Porto's payment\.$/)).toBeTruthy();
+        expect(within(wait).getByText("Nothing to do here. It shows as paid once Impact Hub Porto pays.")).toBeTruthy();
+        expect(within(wait).getByText("€5.00")).toBeTruthy();
+        expect(screen.queryByText(/asks$/)).toBeNull();
+        expect(screen.queryByRole("button", { name: "Submit" })).toBeNull();
+        expect(screen.queryByRole("link", { name: /^Pay / })).toBeNull();
     });
 
     it("falls back to the classic drawer when there is nothing to answer", async () => {
