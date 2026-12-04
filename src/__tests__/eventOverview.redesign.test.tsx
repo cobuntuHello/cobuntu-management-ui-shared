@@ -162,3 +162,48 @@ describe("the sales chart", () => {
     expect(niceMax(0)).toBe(1);
   });
 });
+
+describe("getting paid on the event Overview", () => {
+  const dest = (over: Record<string, unknown> = {}) => ({
+    scope: "user" as const, connected: false, payoutsEnabled: false, bankBrand: null, last4: null, country: null, currency: null, ...over,
+  });
+  const renderPay = (stats: OverviewStats, href: string | null = "/my-payouts/onboard") =>
+    render(<ManageOverview stats={stats} listingHref={() => "#"} t={t} extras={{ going: 1 }} connectStripeHref={() => href} />);
+
+  it("asks to connect Stripe, with the link, when no account is connected", () => {
+    renderPay(event({ ownership: "member", viewerRole: "owner", destination: dest() }));
+    expect(screen.getByText("Connect Stripe to get paid")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Connect Stripe" })).toHaveAttribute("href", "/my-payouts/onboard");
+  });
+
+  it("names the community that gets paid", () => {
+    renderPay(event({ ownership: "community", destination: dest({ scope: "community" }) }));
+    expect(screen.getByText("Connect Stripe so Impact Hub Lisboa gets paid")).toBeInTheDocument();
+  });
+
+  it("says payouts are off on a connected account that cannot be paid", () => {
+    renderPay(event({ ownership: "member", viewerRole: "owner", destination: dest({ connected: true }) }));
+    expect(screen.getByText("Payouts disabled")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Connect Stripe" })).toBeNull();
+  });
+
+  it("says nothing when payouts work, or to a carrying community", () => {
+    renderPay(event({ destination: dest({ connected: true, payoutsEnabled: true }) }));
+    expect(screen.queryByTestId("overview-connect-stripe")).toBeNull();
+    cleanup();
+    renderPay(event({ viewerRole: "carrier", destination: dest() }));
+    expect(screen.queryByTestId("overview-connect-stripe")).toBeNull();
+  });
+});
+
+describe("a partial read", () => {
+  it("renders instead of throwing when the backend sends no lists", () => {
+    const partial = { kind: "event", money: { net: 0, gross: 0, held: 0, due: 0, paid: 0, nextPayoutAt: null, currency: "EUR" }, sold: 0 } as unknown as OverviewStats;
+    render(<ManageOverview stats={partial} listingHref={() => "#"} t={t} />);
+    expect(screen.getByRole("heading", { name: "Ticket sales" })).toBeInTheDocument();
+    cleanup();
+    render(<ManageOverview stats={{ ...partial, kind: "product" } as OverviewStats} listingHref={() => "#"} t={t} />);
+    expect(screen.getByText("Gross earnings", { selector: "dt" })).toBeInTheDocument();
+  });
+});
+
