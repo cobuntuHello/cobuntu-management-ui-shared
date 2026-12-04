@@ -11,6 +11,8 @@ import { OverviewHero } from "./OverviewHero";
 import { StatsStrip } from "./StatsStrip";
 import { ListingsTable } from "./ListingsTable";
 import { ByCommunityChart } from "./ByCommunityChart";
+import { TicketSalesChart } from "./TicketSalesChart";
+import { defaultTranslate } from "../listings/copy";
 import { useLocale } from "../i18n/locale";
 
 /**
@@ -98,6 +100,11 @@ export interface ManageOverviewProps {
      * community's.
      */
     connectStripeHref?: (scope: "user" | "community") => string | null | undefined;
+    /**
+     * Events: opens the Communities tab, from the sales chart's "See each
+     * community". Omitted, the link is not shown.
+     */
+    onSeeCommunities?: () => void;
 }
 
 /**
@@ -134,8 +141,17 @@ function Delta({ pct, t, locale }: { pct: number | null; t: T; locale: string })
 
 export function ManageOverview({
     stats, extras, listingHref, onSelfList, onPublish, itemType,
-    t, locale: localeProp, footer, requestOn, connectStripeHref,
+    t: hostT, locale: localeProp, footer, requestOn, connectStripeHref, onSeeCommunities,
 }: ManageOverviewProps) {
+    /*
+     * The host's translator, falling back to this package's English for a key
+     * the host does not carry yet (next-intl hands back the key, sometimes
+     * namespaced). New copy then reads as English, never as "overviewChartTitle".
+     */
+    const t: T = (key, vars) => {
+        const r = hostT(key, vars);
+        return r === key || r.endsWith(`.${key}`) ? defaultTranslate(key, vars) : r;
+    };
     /*
      * The READER's locale. The community app passes no `locale`, so this used
      * to print en-GB inside a Portuguese page: "A COMUNIDADE FICA COM €0.00",
@@ -249,6 +265,63 @@ export function ManageOverview({
             }]),
         { label: t("overviewGrossEarnings"), value: cash(grossShown), sub: t("overviewGrossSub") },
     ];
+
+    /*
+     * ── EVENTS: the redesigned Overview (feat/manage-page-redesign) ─────────
+     *
+     * Four figures and the sales chart. What used to follow moved:
+     *   - the per-community table and chart to the Communities tab;
+     *   - the earnings hero and payouts card wait for "net" to be designed
+     *     (the Ledger tab carries the money meanwhile).
+     * The request to be carried here stays while nobody carries it, since
+     * that is the one action an uncarried event needs.
+     */
+    if (isEvent) {
+        const given = stats.given;
+        const communities = listings.filter((l) => l.status === "ACTIVE" || l.status === "PAUSED").length;
+        const eventCells = [
+            {
+                label: t("overviewPageViews"),
+                value: formatCount(views.total, locale),
+                sub: communities > 1 ? t("overviewFromCommunities", { count: communities }) : viewsDelta,
+            },
+            ...(extras?.going !== undefined
+                ? [{
+                    label: t("overviewAttending"),
+                    value: formatCount(extras.going, locale),
+                    sub: extras.capacity ? t("overviewOfCapacity", { capacity: formatCount(extras.capacity, locale) }) : t("overviewAttendingSub"),
+                }]
+                : []),
+            {
+                label: t("overviewTicketsSold"),
+                value: formatCount(stats.sold, locale),
+                sub: given ? t("overviewPlusGiven", { count: formatCount(given, locale) }) : t("overviewInLastWeeks", { count: soldWindow.current }),
+            },
+            { label: t("overviewGrossEarnings"), value: cash(money.gross), sub: t("overviewGrossSub") },
+        ];
+        return (
+            <div className="space-y-5">
+                {!sellable && <NextStep stats={stats} isEvent={isEvent} t={t} onSelfList={onSelfList} onPublish={onPublish} />}
+                <StatsStrip look="cards" cells={eventCells} />
+                <TicketSalesChart stats={stats} extras={extras} t={t} locale={locale} cash={cash} onSeeCommunities={onSeeCommunities} />
+                {requestOn && listings.length === 0 ? (
+                    <div className="rounded-[18px] border-2 border-b-4 border-[#efe6dd] bg-white p-4">
+                        <p className="text-[14px] font-semibold text-zinc-900">{t("overviewNotCarriedTitle")}</p>
+                        <p className="mt-0.5 text-[13px] text-zinc-600">{t("overviewNotCarriedBody", { community: requestOn.name })}</p>
+                        <button
+                            type="button"
+                            disabled={requestOn.pending}
+                            onClick={requestOn.onRequest}
+                            className="mt-3 min-h-11 cursor-pointer rounded-xl bg-[var(--brand-color,#cc8450)] px-4 text-[14px] font-semibold text-[var(--brand-contrast,#fff)] transition-opacity hover:opacity-90 disabled:opacity-50"
+                        >
+                            {requestOn.pending ? t("overviewRequesting") : t("overviewListItHere", { community: requestOn.name })}
+                        </button>
+                    </div>
+                ) : null}
+                {footer}
+            </div>
+        );
+    }
 
     return (
         <div className="space-y-5">

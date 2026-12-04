@@ -283,18 +283,21 @@ describe("the event variant", () => {
             stats({ kind: "event", sold: 1 }),
             { extras: { going: 6, capacity: null, startsAt: null } },
         );
-        expect(screen.getByText("Attending")).toBeInTheDocument();
-        expect(screen.getByText("6")).toBeInTheDocument();
-        expect(screen.getByText("Tickets sold")).toBeInTheDocument();
-        expect(screen.getByText("1")).toBeInTheDocument();
+        // Read from the figures themselves: the sales chart below repeats
+        // numbers of its own.
+        const figure = (label: string) => screen.getByText(label, { selector: "dt" }).closest("div")!.querySelector("dd")!.textContent;
+        expect(figure("Attending")).toBe("6");
+        expect(figure("Tickets sold")).toBe("1");
     });
 
     it("never labels a SOLD count as attendance when the count is missing", () => {
         // The old tile said "Going" and silently rendered stats.sold whenever
         // extras.going was absent, so a sales figure was read as a headcount.
+        // Since the redesign the sold figure is always "Tickets sold", and
+        // Attending appears only with a real headcount.
         renderIt(stats({ kind: "event", sold: 1 }), { extras: undefined });
-        expect(screen.queryByText("Tickets sold")).not.toBeInTheDocument();
-        expect(screen.getByText("Attending")).toBeInTheDocument();
+        expect(screen.getByText("Tickets sold", { selector: "dt" })).toBeInTheDocument();
+        expect(screen.queryByText("Attending", { selector: "dt" })).not.toBeInTheDocument();
     });
 
     it("drops the countdown for an event that has already run", () => {
@@ -627,7 +630,7 @@ describe("the stock position of a capped item", () => {
     });
 
     it("an event still says places", () => {
-        renderIt(stats({ kind: "event", sold: 9 }), { extras: { capacity: 12 } });
+        renderIt(stats({ kind: "event", sold: 9 }), { extras: { going: 9, capacity: 12 } });
         expect(screen.getByText("of 12 places")).toBeInTheDocument();
     });
 
