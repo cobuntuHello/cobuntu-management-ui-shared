@@ -158,7 +158,15 @@ export function ManageOverview({
      * "de €0.00 recebidos" (Impact Hub Porto, 29 Nov 2026).
      */
     const locale = useLocale(localeProp);
-    const { money, views, listings, weekly } = stats;
+    /*
+     * Tolerant of a partial read (an older or failing backend, a test double):
+     * a missing list is empty, missing views are none. Without this one absent
+     * `listings` threw inside render and took the whole manage page down.
+     */
+    const money = stats.money ?? { net: 0, gross: 0, held: 0, due: 0, paid: 0, nextPayoutAt: null, currency: "EUR" };
+    const views = stats.views ?? { total: 0, unattributed: 0 };
+    const listings = stats.listings ?? [];
+    const weekly = stats.weekly ?? [];
     /*
      * A Premium member's own item, carried elsewhere but not by this community:
      * offer this one too. Any row here counts as carried, whatever its status
@@ -299,9 +307,44 @@ export function ManageOverview({
             },
             { label: t("overviewGrossEarnings"), value: cash(money.gross), sub: t("overviewGrossSub") },
         ];
+        /*
+         * Getting paid. The payouts card waits for "net" to be designed, but a
+         * host whose money has nowhere to go must still be told, and handed the
+         * way to fix it: the same words and link that card used.
+         */
+        const dest = stats.destination;
+        const payoutsBlocked = !isCarrier && !!dest && (!dest.connected || !dest.payoutsEnabled);
+        const payee = stats.ownership === "member" ? null : stats.owner?.name?.trim() || null;
+        const payoutsNote = payoutsBlocked && dest ? (
+            <div
+                role="note"
+                data-testid="overview-connect-stripe"
+                className="flex flex-wrap items-center gap-3 rounded-[18px] border-2 border-b-4 border-[#f3dfb8] bg-[#fdf6e9] px-4 py-3.5"
+            >
+                <div className="min-w-0 flex-1">
+                    <p className="m-0 text-[14px] font-semibold text-zinc-900">
+                        {dest.connected
+                            ? t("feesDestPayoutsOff")
+                            : !stripeHref
+                                ? t("feesDestNone")
+                                : payee ? t("feesConnectToGetPaid", { name: payee }) : t("feesConnectToGetPaidYou")}
+                    </p>
+                    <p className="m-0 mt-0.5 text-[13px] text-zinc-700">{t("feesPaysOutEvent")}</p>
+                </div>
+                {!dest.connected && stripeHref ? (
+                    <a
+                        href={stripeHref}
+                        className="inline-flex min-h-11 items-center justify-center rounded-xl bg-zinc-900 px-4 text-[14px] font-semibold text-white no-underline transition-opacity hover:opacity-90"
+                    >
+                        {t("feesConnectStripe")}
+                    </a>
+                ) : null}
+            </div>
+        ) : null;
         return (
             <div className="space-y-5">
                 {!sellable && <NextStep stats={stats} isEvent={isEvent} t={t} onSelfList={onSelfList} onPublish={onPublish} />}
+                {payoutsNote}
                 <StatsStrip look="cards" cells={eventCells} />
                 <TicketSalesChart stats={stats} extras={extras} t={t} locale={locale} cash={cash} onSeeCommunities={onSeeCommunities} />
                 {requestOn && listings.length === 0 ? (

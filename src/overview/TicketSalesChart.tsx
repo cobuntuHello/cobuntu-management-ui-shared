@@ -61,7 +61,7 @@ export function salesBuckets(
   now: Date = new Date(),
 ): { buckets: Bucket[]; weekly: boolean } {
   const ownerId = stats.owner?.kind === "community" ? stats.owner.communityId ?? null : null;
-  const own = ownerId ? stats.listings.find((l) => l.communityId === ownerId) : undefined;
+  const own = ownerId ? (stats.listings ?? []).find((l) => l.communityId === ownerId) : undefined;
   const pick = (d: { sold: number; gross: number }) => (measure === "tickets" ? d.sold : d.gross);
   const total = new Map((stats.daily ?? []).map((d) => [d.day, pick(d)]));
   const mine = new Map((own?.daily ?? []).map((d) => [d.day, pick(d)]));
@@ -101,8 +101,8 @@ export function TicketSalesChart({ stats, extras, t, locale, cash, onSeeCommunit
   const fmt = (n: number) => (measure === "tickets" ? formatCount(n, locale) : cash(n));
 
   const ownerId = stats.owner?.kind === "community" ? stats.owner.communityId ?? null : null;
-  const ownListing = ownerId ? stats.listings.find((l) => l.communityId === ownerId) : undefined;
-  const split = !!ownListing && stats.listings.some((l) => l.communityId !== ownerId);
+  const ownListing = ownerId ? (stats.listings ?? []).find((l) => l.communityId === ownerId) : undefined;
+  const split = !!ownListing && (stats.listings ?? []).some((l) => l.communityId !== ownerId);
   const ownName = ownListing?.communityName ?? stats.owner?.name ?? "";
 
   const going = extras?.going;
