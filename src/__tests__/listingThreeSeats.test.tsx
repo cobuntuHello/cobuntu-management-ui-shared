@@ -219,7 +219,8 @@ describe("the reviewer's full page (boards 17a, 17e)", () => {
 
         const zone = screen.getByRole("region", { name: "Need to step away?" });
         expect(within(zone).getByText("Remove from your page")).toBeTruthy();
-        fireEvent.click(within(zone).getByRole("button", { name: "Pause sales" }));
+        expect(within(zone).getByText("Pause sales")).toBeTruthy();
+        fireEvent.click(within(zone).getByRole("button", { name: "Pause" }));
         const dialog = await screen.findByRole("dialog");
         fireEvent.click(within(dialog).getByRole("button", { name: "Pause sales" }));
         await waitFor(() => expect(t.setHidden).toHaveBeenCalledWith(true));
@@ -270,7 +271,9 @@ describe("the requester's page, round 3", () => {
         await screen.findByText("Chat with PBN");
         const zone = screen.getByRole("region", { name: "Need to step away?" });
         expect(within(zone).getByText("Pause sales")).toBeTruthy();
+        expect(within(zone).getByRole("button", { name: "Pause" })).toBeTruthy();
         expect(within(zone).getByText("Withdraw from PBN")).toBeTruthy();
+        expect(within(zone).getByRole("button", { name: "Withdraw" })).toBeTruthy();
         expect(within(zone).queryByText(/Your own page keeps selling/)).toBeNull();
     });
 
