@@ -374,9 +374,15 @@ export function metaOf(m: ListingMoney | null, termsRate: number | null): PanelM
  * (finances' calculateDonationSplit), so they are a line under it, never a
  * slice of the ring.
  */
-export function OneSalePanel({ say, seat, kind, m, parties, meta, title, subtitle, blurred, glide }: {
+export function OneSalePanel({ say, seat, kind, m, parties, meta, title, subtitle, blurred, glide, pick }: {
     say: Say; seat: Seat; kind: "event" | "product"; m: ListingMoney; parties: Parties; meta: PanelMeta;
     title: string; subtitle?: string; blurred?: ReactNode;
+    /**
+     * The price shown, picked OUTSIDE the panel (the merged page's price
+     * picker, boards 17a to 17d): the panel then draws no switch and no
+     * "every price" column of its own. Absent: the panel picks for itself.
+     */
+    pick?: number;
     /**
      * When `m` is replaced (Change terms re-prices the split at every click),
      * the amounts count to their new values and the ring's slices follow,
@@ -385,8 +391,10 @@ export function OneSalePanel({ say, seat, kind, m, parties, meta, title, subtitl
     glide?: boolean;
 }) {
     const prices = useMemo(() => pricesOf(m), [m]);
-    const [picked, setPicked] = useState(() => cheapestPaid(prices));
+    const [own, setPicked] = useState(() => cheapestPaid(prices));
     useEffect(() => { setPicked(cheapestPaid(prices)); }, [prices]);
+    const controlled = pick != null && pick >= 0 && pick < prices.length;
+    const picked = controlled ? pick : own;
     const cur = m.currency;
     const p = prices[picked] ?? prices[0];
     // Every amount below (lines, notes, the ring) reads these, so they glide together.
@@ -422,7 +430,7 @@ export function OneSalePanel({ say, seat, kind, m, parties, meta, title, subtitl
         <div className="cbtl-panel">
             <span className="cbtl-panel-head">
                 <span className="cbtl-panel-title"><b>{title}</b>{subtitle && <small>{subtitle}</small>}</span>
-                {prices.length > 1 && (
+                {prices.length > 1 && !controlled && (
                     <span className="cbtl-seg" role="group" aria-label={say("ovPrice")}>
                         {prices.map((x, i) => (
                             <button key={x.productId + i} type="button" aria-pressed={i === picked} onClick={() => setPicked(i)}>
@@ -435,7 +443,7 @@ export function OneSalePanel({ say, seat, kind, m, parties, meta, title, subtitl
             {p.free ? (
                 <span className="cbtl-panel-free">{say("earnNothingToSplit")}</span>
             ) : (
-                <div className="cbtl-panel-body" data-every={paid.length > 1 ? "" : undefined}>
+                <div className="cbtl-panel-body" data-every={paid.length > 1 && !controlled ? "" : undefined}>
                     <Ring rows={rows} gross={p.gross} center={money(p.gross, cur)} sub={labelOf(p)} />
                     <span className="cbtl-lines">
                         {rows.map((r) => (
@@ -447,7 +455,7 @@ export function OneSalePanel({ say, seat, kind, m, parties, meta, title, subtitl
                             </span>
                         ))}
                     </span>
-                    {paid.length > 1 && (
+                    {paid.length > 1 && !controlled && (
                         <span className="cbtl-every">
                             <span className="cbtl-kicker">{seat === "seller" ? say("earnYouKeepEvery") : say("earnKeepsEvery", { who: community })}</span>
                             {prices.map((x, i) => (

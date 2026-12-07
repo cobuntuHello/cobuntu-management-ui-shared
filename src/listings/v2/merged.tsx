@@ -248,11 +248,19 @@ export interface PackageColumn {
     keep: number | null;
 }
 
-export function PackagesTable({ say, community, unit, cur, columns, currentId, stagedId, onAsk }: {
+export function PackagesTable({ say, community, unit, cur, columns, currentId, stagedId, onAsk, keepLabel, review }: {
     say: Say; community: string; unit: string; cur: string; columns: PackageColumn[];
     currentId: string | null; stagedId: string | null;
     /** Ask for a package (stage it for the footer); the staged one again unstages it. Absent: no buttons. */
     onAsk?: (id: string | null) => void;
+    /** The money row's label: "You keep a ticket" (default) or, for the reviewer, "PBN earns a ticket". */
+    keepLabel?: string;
+    /**
+     * The reviewer's seat (board 17a): today's package says "Their package",
+     * the one the requester asked for "They asked for it", and every other
+     * "Offer <name>" (staged for the footer, like the requester's ask).
+     */
+    review?: { askedId: string | null; onOffer?: (id: string | null) => void };
 }) {
     const now = columns.find((c) => c.id === currentId) ?? null;
     const row = (label: string, cell: (c: PackageColumn) => ReactNode, key: string) => (
@@ -278,8 +286,8 @@ export function PackagesTable({ say, community, unit, cur, columns, currentId, s
             </div>
             {row(say("mpTakes", { community }), (c) => <strong className="cbtm-pt-rate">{c.rate === 0 ? "0%" : percent(c.rate)}</strong>, "takes")}
             {row(say("mpDoes", { community }), (c) => does(c).length ? does(c).map((t, i) => <span className="cbtm-pt-pt" key={i}><Icon d={MICON.check} size={13} stroke={2.4} />{t}</span>) : <span className="cbtm-pt-none">{say("mpNothingListed")}</span>, "does")}
-            {columns.some((c) => yours(c).length > 0) && row(say("mpYouDo"), (c) => yours(c).map((t, i) => <span className="cbtm-pt-pt" data-yours="" key={i}><i aria-hidden="true">–</i>{t}</span>), "you")}
-            {row(say("mpYouKeep", { unit }), (c) => {
+            {columns.some((c) => yours(c).length > 0) && row(review ? say("mrTheyDo") : say("mpYouDo"), (c) => yours(c).map((t, i) => <span className="cbtm-pt-pt" data-yours="" key={i}><i aria-hidden="true">–</i>{t}</span>), "you")}
+            {row(keepLabel ?? say("mpYouKeep", { unit }), (c) => {
                 if (c.keep == null) return <i className="cbtl-ghost" aria-hidden="true" />;
                 const diff = now && now.keep != null && c.id !== currentId ? c.keep - now.keep : null;
                 return (
@@ -289,7 +297,15 @@ export function PackagesTable({ say, community, unit, cur, columns, currentId, s
                     </span>
                 );
             }, "keep")}
-            {onAsk && row("", (c) => c.id === currentId
+            {review && row("", (c) => c.id === currentId
+                ? <span className="cbtm-pt-yours">{say("mrTheirPackage")}</span>
+                : c.id === review.askedId
+                    ? <span className="cbtm-pt-yours" data-asked="">{say("mrTheyAsked")}</span>
+                    : !review.onOffer ? null
+                        : c.id === stagedId
+                            ? <button type="button" className="cbtl-hbtn" data-kind="primary" aria-pressed="true" onClick={() => review.onOffer!(null)}><Icon d={MICON.check} size={14} stroke={2.4} />{say("mrOffered")}</button>
+                            : <button type="button" className="cbtl-hbtn" onClick={() => review.onOffer!(c.id)}>{say("mrOfferPkg", { name: c.name })}</button>, "ask")}
+            {!review && onAsk && row("", (c) => c.id === currentId
                 ? <span className="cbtm-pt-yours">{stagedId ? say("mpKeepThis", { name: c.name }) : say("mpYourPackage")}</span>
                 : c.id === stagedId
                     ? <button type="button" className="cbtl-hbtn" data-kind="primary" aria-pressed="true" onClick={() => onAsk(null)}><Icon d={MICON.check} size={14} stroke={2.4} />{say("mpAsked")}</button>
