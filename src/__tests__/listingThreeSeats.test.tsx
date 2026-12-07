@@ -290,6 +290,52 @@ describe("the requester's page, round 3", () => {
         const zone = await screen.findByRole("region", { name: "Need to step away?" });
         expect(within(zone).getByText("Ends the listing on PBN. Your own page keeps selling.")).toBeTruthy();
     });
+
+    it("asks before Withdraw, says what it does, and opens over the screen, not inside the page", async () => {
+        const t = pbn("seller", { ownedBy: { id: "ihp", name: "Impact Hub Porto" } });
+        const { container } = mountSeller(t);
+        const zone = await screen.findByRole("region", { name: "Need to step away?" });
+        fireEvent.click(within(zone).getByRole("button", { name: "Withdraw" }));
+        const dialog = await screen.findByRole("dialog", { name: "Withdraw it from PBN" });
+        // What the move does to the listing, and that the community's own page keeps selling.
+        expect(dialog.textContent).toContain("nobody can buy it any more");
+        expect(dialog.textContent).toContain("Your own page keeps selling.");
+        // Portalled to <body> in a themed layer: a host's containing block cannot pull it off-screen.
+        expect(container.contains(dialog)).toBe(false);
+        expect(dialog.closest(".cbtl-layer")).not.toBeNull();
+        expect(t.setStatus).not.toHaveBeenCalled();
+        fireEvent.click(within(dialog).getByRole("button", { name: "Withdraw" }));
+        await waitFor(() => expect(t.setStatus).toHaveBeenCalledWith("CANCELLED"));
+    });
+
+    it("asks before Pause, and Cancel changes nothing", async () => {
+        const t = pbn("seller");
+        mountSeller(t);
+        const zone = await screen.findByRole("region", { name: "Need to step away?" });
+        fireEvent.click(within(zone).getByRole("button", { name: "Pause" }));
+        const dialog = await screen.findByRole("dialog", { name: "Pause sales on PBN?" });
+        expect(dialog.textContent).toContain("Nobody can buy it until you resume");
+        fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+        await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+        expect(t.setStatus).not.toHaveBeenCalled();
+    });
+
+    it("staggers the tracker's entrance, one step after another", async () => {
+        mountSeller(pbn("seller"));
+        const track = await screen.findByRole("region", { name: "Where it is now" });
+        const steps = within(track).getAllByRole("listitem");
+        steps.forEach((li, i) => expect(li.style.getPropertyValue("--i")).toBe(String(i)));
+    });
+});
+
+describe("the page's own CSS", () => {
+    it("lets a button's class set its colour: the base reset is at element weight", async () => {
+        const { LISTING_PAGE_CSS } = await import("../listings/v2/styles");
+        // As ".cbtl button" the reset outweighed ".cbtm-submit{color:#fff}", and the
+        // admin's Submit drew ink on ink: an empty block.
+        expect(LISTING_PAGE_CSS).toContain(":where(.cbtl) button{font:inherit;color:inherit}");
+        expect(LISTING_PAGE_CSS).not.toMatch(/(^|\n)\.cbtl button\{/);
+    });
 });
 
 describe("the side panel's four choices (board 15c)", () => {
