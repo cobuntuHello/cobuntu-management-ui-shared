@@ -269,8 +269,9 @@ describe("the seller's merged page", () => {
         expect(within(foot()).getByRole("button", { name: /2 add-ons/ })).toBeTruthy();
         expect(within(foot()).getAllByText("€15.00").length).toBeGreaterThan(0);
         expect(within(foot()).getByText("when PBN confirms")).toBeTruthy();
-        // The chat is a paper plane, apart from Submit.
-        expect(within(foot()).getByRole("button", { name: "Write to PBN" })).toBeTruthy();
+        // The chat left the footer for a card of its own (board 17c, round 2: "too cluttered").
+        expect(within(foot()).queryByRole("button", { name: "Write to PBN" })).toBeNull();
+        expect(screen.getByText("Chat with PBN")).toBeTruthy();
 
         fireEvent.click(submit());
         const dialog = await screen.findByRole("dialog");
@@ -300,6 +301,7 @@ describe("the seller's merged page", () => {
         mountSeller(pbn("seller"));
         await screen.findByRole("heading", { name: "Add-ons from PBN" });
         expect(screen.queryByRole("button", { name: "Write to PBN" })).toBeNull();
+        expect(screen.queryByText("Chat with PBN")).toBeNull();
     });
 
     it("keeps each empty section in its place with one line", async () => {
@@ -377,11 +379,11 @@ describe("the community's seat beside the chat", () => {
         expect(submit.disabled).toBe(true);
         expect(screen.queryByRole("button", { name: /Write to/ })).toBeNull();
 
-        fireEvent.click(screen.getByRole("radio", { name: "Keep Co-run" }));
+        fireEvent.click(screen.getByRole("radio", { name: "Reject, keep Co-run" }));
         expect(submit.disabled).toBe(true);
         fireEvent.click(screen.getByRole("radio", { name: "Confirm" }));
         expect(submit.disabled).toBe(false);
-        expect(screen.getByText("+ €5.00 to PBN")).toBeTruthy();
+        expect(screen.getByText("+€5.00")).toBeTruthy();
 
         fireEvent.click(submit);
         await waitFor(() => expect(t.respond).toHaveBeenCalledWith("p1", "REJECTED"));
