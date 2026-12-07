@@ -1048,7 +1048,9 @@ export function ListingPageV2(props: ListingPageV2Props) {
                     : mv.id === "resume" ? say("dzResumeSeller", { community })
                         // A community's own event keeps selling on its own page (board 17d).
                         : say(status === "PENDING" ? "dzWithdrawPending" : "dzWithdraw", { community }) + (parties.owner && !parties.listedOnOwner ? " " + say("dzOwnPage") : ""),
-                button: mv.label, danger: mv.id === "withdraw", onClick: () => onMove(mv.id),
+                // The row says what it does; the button is one word (not the title again).
+                button: mv.id === "pause" ? say("dzPause") : mv.id === "resume" ? say("dzResume") : say("withdraw"),
+                danger: mv.id === "withdraw", onClick: () => onMove(mv.id),
             }));
 
         // ── the decision moves this page has no place for (an offer to answer) ──
@@ -1412,7 +1414,8 @@ export function ListingPageV2(props: ListingPageV2Props) {
                 id: mv.id,
                 title: mv.id === "pause" ? say("dzPauseTitle") : mv.id === "resume" ? say("dzResumeTitle") : say("dzRemoveTitle"),
                 body: mv.id === "pause" ? say("dzPauseCommunity") : mv.id === "resume" ? say("dzResumeCommunity") : say("dzRemove"),
-                button: mv.label, danger: mv.id === "remove", onClick: () => onMove(mv.id),
+                button: mv.id === "pause" ? say("dzPause") : mv.id === "resume" ? say("dzResume") : say("barRemove"),
+                danger: mv.id === "remove", onClick: () => onMove(mv.id),
             }));
 
         const crumbs = props.breadcrumbs ?? [{ label: say("crumbRequests"), href: props.backHref }];

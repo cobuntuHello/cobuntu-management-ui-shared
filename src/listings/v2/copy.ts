@@ -841,6 +841,8 @@ export const LISTING_PAGE_COPY = {
     dzResumeTitle: "Resume sales",
     dzWithdrawTitle: "Withdraw from {community}",
     dzRemoveTitle: "Remove from your page",
+    dzPause: "Pause",
+    dzResume: "Resume",
     // the reviewer's seat
     mrWaiting: "Waiting for your answer",
     mrSentOne: "{who} sent one ask. Answer it, then submit.",
@@ -884,7 +886,7 @@ export const LISTING_PAGE_COPY = {
     mrTermsTitle: "Terms with {who}",
     mrWhoSellsValue: "{who}, on your page",
     mrMoneyValue: "Paid out to {who}'s Stripe",
-    mrCommission: "Your commission",
+    mrCommission: "Commission",
     mrSentEvent: "{who} sent the event",
     mrSentProduct: "{who} sent the product",
     mrSentCourse: "{who} sent the course",

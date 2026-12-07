@@ -383,7 +383,8 @@ describe("the community's seat beside the chat", () => {
         expect(submit.disabled).toBe(true);
         fireEvent.click(screen.getByRole("radio", { name: "Confirm" }));
         expect(submit.disabled).toBe(false);
-        expect(screen.getByText("+€5.00")).toBeTruthy();
+        // The token and the footer's total both say it.
+        expect(screen.getAllByText("+€5.00").length).toBeGreaterThan(0);
 
         fireEvent.click(submit);
         await waitFor(() => expect(t.respond).toHaveBeenCalledWith("p1", "REJECTED"));
