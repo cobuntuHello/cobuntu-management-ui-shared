@@ -169,6 +169,7 @@ export { ManagedListingDetail, type ListingDetailConfig } from "./listings/Manag
  * every host has moved.
  */
 export { ListingPageV2, type ListingPageV2Props } from "./listings/v2/ListingPageV2";
+export { answerReady as listingAnswerReady, type ReviewAnswer as ListingReviewAnswer, type SellsOnRow } from "./listings/v2/seats";
 export { restTransport, TransportError, type ListingTransport, type RestTransportConfig, type DateOptions, type DateQuote } from "./listings/v2/transport";
 export { LISTING_PAGE_COPY, makeSay as makeListingPageSay, type ListingPageCopy, type ListingPageCopyKey } from "./listings/v2/copy";
 export { LISTING_PAGE_CSS, type ListingTheme } from "./listings/v2/styles";
