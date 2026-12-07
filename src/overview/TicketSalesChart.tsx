@@ -29,6 +29,8 @@ export interface TicketSalesChartProps {
   cash: (n: number) => string;
   /** Opens the Communities tab. Omitted, the link is not shown. */
   onSeeCommunities?: () => void;
+  /** Opens the Share dialog, from the empty state before the first sale. Omitted, no button. */
+  onShare?: () => void;
   /** Today, for tests. */
   now?: Date;
 }
@@ -91,7 +93,10 @@ export function salesBuckets(
   return { buckets, weekly };
 }
 
-export function TicketSalesChart({ stats, extras, t, locale, cash, onSeeCommunities, now }: TicketSalesChartProps) {
+/** The ghost bars behind the empty state: a chart's shape, no data. */
+const GHOST = [18, 26, 22, 34, 30, 40, 28, 46, 38, 52, 44, 36, 58, 48, 42, 62, 54, 46, 66, 58, 50, 70, 60, 52, 74, 64, 56, 68, 60, 50];
+
+export function TicketSalesChart({ stats, extras, t, locale, cash, onSeeCommunities, onShare, now }: TicketSalesChartProps) {
   const [period, setPeriod] = useState<Period>("30");
   const [measure, setMeasure] = useState<Measure>("tickets");
   const [active, setActive] = useState<number | null>(null);
@@ -124,6 +129,15 @@ export function TicketSalesChart({ stats, extras, t, locale, cash, onSeeCommunit
       : t("overviewChartBar", { when, total: fmt(total) });
   };
   const shown = active ?? null;
+  /*
+   * No bars to draw: the empty state of the 7 Dec 2026 mock, ghost bars under
+   * a card that says so and offers Share, instead of empty axes. Either nothing
+   * ever sold, or nothing sold in the period picked (then it points at a
+   * longer one, and the legend below still counts every sale).
+   */
+  const neverSold = (stats.sold ?? 0) === 0 && !(stats.daily ?? []).some((d) => d.sold > 0);
+  const periodEmpty = buckets.every((b) => b.own + b.other === 0);
+  const showZero = neverSold || periodEmpty;
 
   return (
     <section className="cw2-sales" aria-labelledby="cw2-sales-h">
@@ -179,68 +193,90 @@ export function TicketSalesChart({ stats, extras, t, locale, cash, onSeeCommunit
         </div>
       )}
 
-      <figure className="cw2-sales-plot" aria-label={t("overviewChartAria")}>
-        <div className="cw2-sales-axis" aria-hidden="true">
-          {[0, 0.5, 1].map((f) => (
-            <span key={f} style={{ bottom: `calc(28px + ${f} * (100% - 40px))` }}>{measure === "tickets" ? formatCount(max * f, locale) : ""}</span>
-          ))}
-        </div>
-        <div className="cw2-sales-area">
-          {[0.5, 1].map((f) => (
-            <span key={f} aria-hidden="true" className="cw2-sales-grid" style={{ bottom: `calc(28px + ${f} * (100% - 40px))` }} />
-          ))}
-          <span aria-hidden="true" className="cw2-sales-base" />
-          <div className="cw2-sales-bars">
-            {buckets.map((b, i) => {
-              const total = b.own + b.other;
-              const h = (v: number) => `${(v / max) * 100}%`;
-              return (
-                <button
-                  key={b.key}
-                  type="button"
-                  className="cw2-sales-bar"
-                  aria-label={describe(b)}
-                  data-active={shown === i || undefined}
-                  onMouseEnter={() => setActive(i)}
-                  onMouseLeave={() => setActive(null)}
-                  onFocus={() => setActive(i)}
-                  onBlur={() => setActive(null)}
-                  onClick={() => setActive(i)}
-                >
-                  <span className="cw2-sales-stack" style={{ height: h(total) }}>
-                    {split && b.other > 0 && <span className="cw2-sales-other" style={{ flexGrow: b.other }} />}
-                    {(split ? b.own : total) > 0 && <span className="cw2-sales-own" style={{ flexGrow: split ? b.own : total }} />}
-                  </span>
-                  {i % every === 0 && <span className="cw2-sales-x" aria-hidden="true">{dayLabel(b.start)}</span>}
-                </button>
-              );
-            })}
+      {showZero ? (
+        <div className="cw2-sales-zero" data-testid="sales-chart-empty">
+          <div className="cw2-sales-ghost" aria-hidden="true">
+            {GHOST.map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}
           </div>
-          {shown !== null && buckets[shown] && (
-            <div className="cw2-sales-tip" role="status" style={{ left: `${Math.min(82, Math.max(18, ((shown + 0.5) / buckets.length) * 100))}%` }}>
-              {describe(buckets[shown])}
+          <div className="cw2-sales-zero-wrap">
+            <div className="cw2-sales-zero-box">
+              <span className="cw2-sales-zero-ico" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><line x1="4" y1="20" x2="20" y2="20" /><rect x="6" y="11" width="3" height="6" rx="1" /><rect x="11" y="7" width="3" height="10" rx="1" /><rect x="16" y="13" width="3" height="4" rx="1" /></svg>
+              </span>
+              <p className="cw2-sales-zero-t">{t(neverSold ? "overviewChartNoSalesTitle" : "overviewChartPeriodEmptyTitle")}</p>
+              <p className="cw2-sales-zero-s">{t(neverSold || period === "all" ? "overviewChartNoSalesBody" : "overviewChartPeriodEmptyBody")}</p>
+              {onShare && (
+                <button type="button" className="cw2-sales-share" onClick={onShare}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /><polyline points="16 6 12 2 8 6" /><line x1="12" y1="2" x2="12" y2="15" /></svg>
+                  {t("overviewChartShare")}
+                </button>
+              )}
             </div>
+          </div>
+        </div>
+      ) : (
+        <figure className="cw2-sales-plot" aria-label={t("overviewChartAria")}>
+          <div className="cw2-sales-axis" aria-hidden="true">
+            {[0, 0.5, 1].map((f) => (
+              <span key={f} style={{ bottom: `calc(28px + ${f} * (100% - 40px))` }}>{measure === "tickets" ? formatCount(max * f, locale) : ""}</span>
+            ))}
+          </div>
+          <div className="cw2-sales-area">
+            {[0.5, 1].map((f) => (
+              <span key={f} aria-hidden="true" className="cw2-sales-grid" style={{ bottom: `calc(28px + ${f} * (100% - 40px))` }} />
+            ))}
+            <span aria-hidden="true" className="cw2-sales-base" />
+            <div className="cw2-sales-bars">
+              {buckets.map((b, i) => {
+                const total = b.own + b.other;
+                const h = (v: number) => `${(v / max) * 100}%`;
+                return (
+                  <button
+                    key={b.key}
+                    type="button"
+                    className="cw2-sales-bar"
+                    aria-label={describe(b)}
+                    data-active={shown === i || undefined}
+                    onMouseEnter={() => setActive(i)}
+                    onMouseLeave={() => setActive(null)}
+                    onFocus={() => setActive(i)}
+                    onBlur={() => setActive(null)}
+                    onClick={() => setActive(i)}
+                  >
+                    <span className="cw2-sales-stack" style={{ height: h(total) }}>
+                      {split && b.other > 0 && <span className="cw2-sales-other" style={{ flexGrow: b.other }} />}
+                      {(split ? b.own : total) > 0 && <span className="cw2-sales-own" style={{ flexGrow: split ? b.own : total }} />}
+                    </span>
+                    {i % every === 0 && <span className="cw2-sales-x" aria-hidden="true">{dayLabel(b.start)}</span>}
+                  </button>
+                );
+              })}
+            </div>
+            {shown !== null && buckets[shown] && (
+              <div className="cw2-sales-tip" role="status" style={{ left: `${Math.min(82, Math.max(18, ((shown + 0.5) / buckets.length) * 100))}%` }}>
+                {describe(buckets[shown])}
+              </div>
+            )}
+          </div>
+        </figure>
+      )}
+
+      {!neverSold && (
+        <div className="cw2-sales-legend">
+          {split ? (
+            <>
+              <span><i className="cw2-sales-own" aria-hidden="true" />{ownName} <b>{formatCount(ownListing?.sold ?? 0, locale)}</b></span>
+              <span><i className="cw2-sales-other" aria-hidden="true" />{t("overviewChartOthers")} <b>{formatCount(Math.max(0, stats.sold - (ownListing?.sold ?? 0)), locale)}</b></span>
+            </>
+          ) : (
+            <span><i className="cw2-sales-own" aria-hidden="true" />{t("overviewChartTicketsSold")} <b>{formatCount(stats.sold, locale)}</b></span>
+          )}
+          <span className="flex-1" />
+          {onSeeCommunities && (
+            <button type="button" className="cw2-sales-link" onClick={onSeeCommunities}>{t("overviewChartSeeCommunities")}</button>
           )}
         </div>
-        {buckets.every((b) => b.own + b.other === 0) && (
-          <figcaption className="cw2-sales-empty">{t("overviewChartEmpty")}</figcaption>
-        )}
-      </figure>
-
-      <div className="cw2-sales-legend">
-        {split ? (
-          <>
-            <span><i className="cw2-sales-own" aria-hidden="true" />{ownName} <b>{formatCount(ownListing?.sold ?? 0, locale)}</b></span>
-            <span><i className="cw2-sales-other" aria-hidden="true" />{t("overviewChartOthers")} <b>{formatCount(Math.max(0, stats.sold - (ownListing?.sold ?? 0)), locale)}</b></span>
-          </>
-        ) : (
-          <span><i className="cw2-sales-own" aria-hidden="true" />{t("overviewChartTicketsSold")} <b>{formatCount(stats.sold, locale)}</b></span>
-        )}
-        <span className="flex-1" />
-        {onSeeCommunities && (
-          <button type="button" className="cw2-sales-link" onClick={onSeeCommunities}>{t("overviewChartSeeCommunities")}</button>
-        )}
-      </div>
+      )}
       {/* Peak marker for screen readers, which cannot scan the bars. */}
       {buckets[peak] && buckets[peak].own + buckets[peak].other > 0 && (
         <p className="sr-only">{t("overviewChartPeak", { bar: describe(buckets[peak]) })}</p>
@@ -250,7 +286,7 @@ export function TicketSalesChart({ stats, extras, t, locale, cash, onSeeCommunit
 }
 
 const SALES_CSS = `
-.cw2-sales{background:#fff;border:2px solid #efe6dd;border-bottom-width:4px;border-radius:18px;padding:22px 22px 18px}
+.cw2-sales{display:flex;flex-direction:column;min-width:0;box-sizing:border-box;background:#fff;border:2px solid #efe6dd;border-bottom-width:4px;border-radius:18px;padding:24px 24px 20px}
 .cw2-seg{display:inline-flex;padding:3px;border-radius:12px;background:#f4ede6}
 .cw2-seg button{border:0;background:transparent;min-height:36px;padding:0 13px;border-radius:9px;font:inherit;font-size:13px;font-weight:600;color:#52525b;cursor:pointer}
 .cw2-seg button[aria-pressed=true]{background:#fff;color:#18181b;box-shadow:0 2px 0 #e6d9cc}
@@ -259,7 +295,7 @@ const SALES_CSS = `
 .cw2-sales-track{position:relative;margin-top:10px;height:16px;border-radius:999px;background:#efe8e1;box-shadow:inset 0 2px 0 rgba(0,0,0,.05)}
 .cw2-sales-fill{position:relative;height:100%;border-radius:999px;background:var(--brand-color,#cc8450);overflow:hidden}
 .cw2-sales-fill span{position:absolute;left:8px;right:8px;top:3px;height:4px;border-radius:99px;background:rgba(255,255,255,.4)}
-.cw2-sales-plot{position:relative;display:flex;gap:10px;margin:26px 0 0;height:220px}
+.cw2-sales-plot{position:relative;display:flex;gap:10px;margin:24px 0 0;flex:1 1 auto;min-height:220px}
 .cw2-sales-axis{position:relative;width:26px;flex:none;font-size:11px;color:#71717a;text-align:right}
 .cw2-sales-axis span{position:absolute;right:0;transform:translateY(50%)}
 .cw2-sales-area{position:relative;flex:1;min-width:0}
@@ -274,14 +310,31 @@ const SALES_CSS = `
 .cw2-sales-other{display:block;background:color-mix(in srgb,var(--brand-color,#cc8450) 45%,#fff)}
 .cw2-sales-x{position:absolute;bottom:6px;left:0;font-size:11px;color:#71717a;white-space:nowrap}
 .cw2-sales-tip{position:absolute;top:0;transform:translate(-50%,-100%);max-width:240px;padding:9px 12px;border-radius:12px;background:#18181b;color:#fff;font-size:12px;line-height:1.45;pointer-events:none;z-index:2;white-space:normal}
-.cw2-sales-empty{position:absolute;inset:0 0 28px 36px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#71717a}
-.cw2-sales-legend{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:18px;padding-top:16px;border-top:2px solid #f4ede6;font-size:13px;color:#18181b}
+.cw2-sales-zero{position:relative;margin-top:24px;flex:1 1 auto;min-height:230px}
+.cw2-sales-ghost{position:absolute;inset:0;display:flex;gap:3px;align-items:flex-end;border-bottom:1px solid #e7ddd3}
+.cw2-sales-ghost i{flex:1;min-width:0;border-radius:4px 4px 0 0;background:#f6f0ea}
+.cw2-sales-zero-wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 24px}
+.cw2-sales-zero-box{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:320px;padding:20px 24px;border-radius:16px;background:#fff;border:2px solid #efe6dd;box-shadow:0 10px 24px -18px rgba(24,24,27,.35)}
+.cw2-sales-zero-ico{width:44px;height:44px;border-radius:13px;background:#faf4ef;color:#9f673e;display:flex;align-items:center;justify-content:center}
+.cw2-sales-zero-t{margin:12px 0 0;font-size:16px;font-weight:600;color:#18181b}
+.cw2-sales-zero-s{margin:4px 0 0;font-size:13px;line-height:1.45;color:#52525b}
+.cw2-sales-share{margin-top:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;background:#fff;color:#18181b;border:2px solid #efe6dd;border-bottom-width:4px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:transform .15s ease,border-color .15s ease}
+.cw2-sales-share:hover{border-color:var(--brand-color,#cc8450);transform:translateY(-1px)}
+.cw2-sales-share:active{transform:translateY(2px);border-bottom-width:2px}
+.cw2-sales-share:focus-visible{outline:3px solid var(--brand-color,#cc8450);outline-offset:2px}
+.cw2-sales-legend{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:16px;padding-top:12px;border-top:2px solid #f4ede6;font-size:13px;color:#18181b}
 .cw2-sales-legend>span{display:inline-flex;align-items:center;gap:8px}
 .cw2-sales-legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
 .cw2-sales-link{border:0;background:transparent;padding:0;min-height:44px;font:inherit;font-size:13px;font-weight:600;color:color-mix(in srgb,var(--brand-color,#cc8450) 78%,#000);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:639px){
-  .cw2-sales{padding:18px 16px 16px}
-  .cw2-sales-plot{height:180px}
+  .cw2-sales{padding:18px 16px 14px}
+  .cw2-sales-plot{min-height:180px}
   .cw2-sales-bars{gap:2px}
+  .cw2-sales-zero{margin-top:18px;min-height:200px}
+  .cw2-sales-zero-wrap{padding:0 12px}
+  .cw2-sales-zero-box{padding:16px}
+  .cw2-sales-zero-t{font-size:15px}
+  .cw2-sales-share{align-self:stretch;margin-top:14px}
 }
+@media (prefers-reduced-motion:reduce){.cw2-sales-share{transition:none}}
 `;
