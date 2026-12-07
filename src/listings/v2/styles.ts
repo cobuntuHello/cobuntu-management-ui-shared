@@ -62,7 +62,13 @@ export const LISTING_PAGE_CSS = `
 --cbtl-commit:#191714;--cbtl-accent:#6E1A2B;--cbtl-display:Fraunces,Georgia,serif;--cbtl-body:Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;--cbtl-radius:16px;--cbtl-strong:600;
 container-type:inline-size;font-family:var(--cbtl-body);color:var(--cbtl-ink);background:var(--cbtl-page,var(--cbtl-bg));font-size:14px;line-height:1.4;box-sizing:border-box}
 .cbtl *,.cbtl *::before,.cbtl *::after{box-sizing:border-box}
-.cbtl button{font:inherit;color:inherit}
+/* The portal wrapper for dialogs and the toast (the "layer" in ListingPageV2): carries the theme, draws no box, contains nothing. */
+.cbtl.cbtl-layer{display:contents;container-type:normal}
+/* :where() keeps this reset at element weight, so every button's own class
+   (a solid Submit's white label, its weight and size) still applies. As
+   ".cbtl button" it outweighed them: on a host with no brand colours (the
+   admin) the footer's Submit drew ink text on an ink fill, an empty block. */
+:where(.cbtl) button{font:inherit;color:inherit}
 .cbtl-inner{display:flex;flex-direction:column;gap:18px;max-width:900px;margin:0 auto;padding:24px 0 48px}
 .cbtl-crumb{display:flex;align-items:center;gap:8px;min-width:0;font-size:15px;line-height:1.3;color:var(--cbtl-ink)}
 .cbtl-crumb-back{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(128,128,128,.06);color:var(--cbtl-ink);text-decoration:none}

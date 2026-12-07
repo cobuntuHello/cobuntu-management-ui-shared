@@ -51,10 +51,14 @@ export const MERGED_CSS = `
 .cbtm-track-row{list-style:none;margin:14px 0 0;padding:0;display:grid}
 .cbtm-track-row li{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;font-size:13px}
 .cbtm-track-row li:not([data-last])::after{content:"";position:absolute;top:22px;left:calc(50% + 26px);right:calc(-50% + 26px);height:3px;border-radius:2px;background:var(--cbtl-line)}
-.cbtm-track-row li[data-state="done"]:not([data-last])::after{background:var(--cbtl-ink)}
+.cbtm-track-row li[data-state="done"]:not([data-last])::after{background:var(--cbtl-ink);transform-origin:left center;animation:cbtm-grow .7s ease-out calc(var(--i,0) * .25s + .3s) both}
 .cbtm-node{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;border:2px solid var(--cbtl-line);color:var(--cbtl-faint);background:var(--cbtl-card);margin-bottom:6px}
-li[data-state="done"] .cbtm-node{background:var(--cbtl-ink);border-color:var(--cbtl-ink);color:#fff}
-li[data-state="now"] .cbtm-node{border-color:var(--cbtl-ink);color:var(--cbtl-ink);box-shadow:0 0 0 4px color-mix(in srgb,var(--cbtl-tint) 18%,transparent)}
+li[data-state="done"] .cbtm-node{background:var(--cbtl-ink);border-color:var(--cbtl-ink);color:#fff;animation:cbtm-pop .5s cubic-bezier(.3,1.9,.5,1) calc(var(--i,0) * .25s) both}
+li[data-state="now"] .cbtm-node{position:relative;border-color:var(--cbtl-ink);color:var(--cbtl-ink);box-shadow:0 0 0 4px color-mix(in srgb,var(--cbtl-tint) 18%,transparent);animation:cbtm-pop .5s cubic-bezier(.3,1.9,.5,1) calc(var(--i,0) * .25s) both,cbtm-bob 2.4s ease-in-out 1.8s infinite}
+li[data-state="now"] .cbtm-node::after{content:"";position:absolute;inset:-8px;border-radius:17px;border:2px solid var(--cbtl-ink);opacity:0;pointer-events:none;animation:cbtm-halo 2.4s ease-out 1.8s infinite}
+@keyframes cbtm-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes cbtm-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes cbtm-halo{0%{transform:scale(.9);opacity:.5}100%{transform:scale(1.3);opacity:0}}
 .cbtm-track-row b{font-weight:var(--cbtl-strong)}
 li[data-state="next"] b{color:var(--cbtl-faint)}
 .cbtm-track-row small{font-size:11.5px;color:var(--cbtl-muted)}
@@ -187,9 +191,12 @@ li[data-state="now"] small{color:var(--cbtl-ink);font-weight:600}
 .cbtm-away-links{display:flex;gap:16px}
 
 /* ── footer C ── */
-.cbtm-foot{position:sticky;bottom:0;z-index:40;display:flex;align-items:center;gap:14px;margin:24px -20px 0;padding:12px 20px;background:color-mix(in srgb,var(--cbtl-card) 94%,transparent);backdrop-filter:blur(10px);border:1px solid var(--cbtl-line);border-bottom:0;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.05)}
+/* A floating dock: whole (four borders, four corners) and 12px off the bottom, so it never reads as cut off,
+   whether it is stuck over the page or resting at its end, and whatever padding the host puts under it. */
+.cbtm-foot{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:14px;margin:24px -20px 0;padding:12px 20px;background:color-mix(in srgb,var(--cbtl-card) 94%,transparent);backdrop-filter:blur(10px);border:1px solid var(--cbtl-line);border-radius:16px;box-shadow:0 10px 30px -12px rgba(0,0,0,.22)}
 .cbtm-foot-k{flex:none;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--cbtl-muted)}
-.cbtm-foot-toks{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;overflow:hidden}
+/* overflow:clip plus a clip margin: long rows still end at the edge, but a token's ring, focus outline and dot are not shaved. */
+.cbtm-foot-toks{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;overflow:clip;overflow-clip-margin:8px}
 .cbtm-tok{flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 12px 0 8px;border:1px solid var(--cbtl-line);border-radius:12px;background:var(--cbtl-card);font-size:13px;cursor:pointer;white-space:nowrap}
 .cbtm-tok:disabled{cursor:default}
 .cbtm-tok b{font-weight:var(--cbtl-strong);overflow:hidden;text-overflow:ellipsis}
@@ -397,6 +404,6 @@ a.cbtm-submit{text-decoration:none}
   .cbtm-ws-r+.cbtm-ws-r{border-left:0;border-top:1px solid var(--cbtl-line)}
 }
 @media (prefers-reduced-motion:reduce){
-  .cbtl[data-design="merged"] *{animation:none !important;transition:none !important}
+  .cbtl[data-design="merged"] *,.cbtl[data-design="merged"] *::before,.cbtl[data-design="merged"] *::after{animation:none !important;transition:none !important}
 }
 `;
