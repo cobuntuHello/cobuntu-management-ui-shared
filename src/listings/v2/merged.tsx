@@ -197,7 +197,9 @@ export function Tracker({ say, steps }: { say: Say; steps: TrackStep[] }) {
             <span className="cbtm-kicker">{say("mtWhere")}</span>
             <ol className="cbtm-track-row" style={{ gridTemplateColumns: `repeat(${steps.length}, 1fr)` }}>
                 {steps.map((s, i) => (
-                    <li key={s.key} data-state={s.state} data-last={i === steps.length - 1 ? "" : undefined} aria-current={s.state === "now" ? "step" : undefined}>
+                    <li key={s.key} data-state={s.state} data-last={i === steps.length - 1 ? "" : undefined} aria-current={s.state === "now" ? "step" : undefined}
+                        /* --i staggers the entrance: each step pops, then its line draws to the next. */
+                        style={{ ["--i" as string]: i } as CSSProperties}>
                         <span className="cbtm-node"><Icon d={s.state === "done" ? MICON.check : s.icon} size={18} stroke={2.2} /></span>
                         <b>{s.label}</b>
                         {s.sub && <small>{s.sub}</small>}

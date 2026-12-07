@@ -24,6 +24,7 @@
  * that transport offers and the backend's state machine allows.
  */
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { makeSay, type ListingPageCopy } from "./copy";
 import { clockOf, money, percent, shortDate, toRate } from "./format";
 import { Result, Upfront, type Parties } from "./MoneyStep";
@@ -159,6 +160,9 @@ export function ListingPageV2(props: ListingPageV2Props) {
     const [failed, setFailed] = useState(false);
     const [focus, setFocus] = useState<SectionId | null>(null);
     const [confirm, setConfirm] = useState<ConfirmSpec | null>(null);
+    /** After mount, dialogs and the toast portal to <body> (see `layer`); before it they render in place, as the server did. */
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => setMounted(true), []);
     const [sheet, setSheet] = useState<null | "card" | "request" | "terms" | "accept" | "premium" | "package" | { pkg: string | null } | { price: UpfrontAddon }>(null);
     /** The packages the seller's tier is offered, while the listing is on one (T-415: Change package). */
     const [myPackages, setMyPackages] = useState<Package[] | null>(null);
@@ -614,7 +618,8 @@ export function ListingPageV2(props: ListingPageV2Props) {
                 return;
             case "withdraw":
                 if (status === "PENDING") lever({ title: say("confirmWithdrawTitle"), body: say("confirmWithdrawBody"), confirm: say("withdrawRequest"), danger: true, act: () => transport.setStatus("CANCELLED") });
-                else lever({ title: say("confirmWithdrawLiveTitle", { community }), body: say("confirmWithdrawLiveBody", { community }), confirm: say("withdraw"), danger: true, act: () => transport.setStatus("CANCELLED") });
+                // A community's own event keeps selling on its own page (board 17d): the confirm says so, like the warning row.
+                else lever({ title: say("confirmWithdrawLiveTitle", { community }), body: say("confirmWithdrawLiveBody", { community }) + (parties.owner && !parties.listedOnOwner ? " " + say("dzOwnPage") : ""), confirm: say("withdraw"), danger: true, act: () => transport.setStatus("CANCELLED") });
                 return;
             case "acceptBooking":
                 if (eventId && transport.decideBooking) lever({ title: say("confirmAcceptTitle"), body: say("confirmAcceptBody", { seller }), confirm: say("acceptBooking"), act: () => transport.decideBooking!(eventId, "ACCEPT") });
@@ -831,12 +836,25 @@ export function ListingPageV2(props: ListingPageV2Props) {
                 </div>
                 <DrawerFooter moves={footer} onMove={onMove} />
                 {overlays}
-                {toast && <div className="cbtl-toast" role="status">{toast}</div>}
+                {toast && layer(<div className="cbtl-toast" role="status">{toast}</div>)}
             </div>
         );
     }
 
-    const overlays = (
+    /*
+     * FIXED LAYERS GO TO <body>. The page root is a size container
+     * (container-type:inline-size, for its @container rules), and containment
+     * makes it the containing block of every position:fixed child. A dialog's
+     * backdrop then covered the whole tall page instead of the screen and
+     * centred its card far below the fold: Pause and Withdraw opened their
+     * confirm where nobody could see it, so the buttons looked dead. The
+     * wrapper keeps the page's class, theme and seat, so a dialog still wears
+     * them; .cbtl-layer gives it no box of its own (styles.ts).
+     */
+    const layer = (node: ReactNode) => (mounted
+        ? createPortal(<div className="cbtl cbtl-layer" style={rootStyle} data-seat={seat} data-design={merged ? "merged" : undefined}>{node}</div>, document.body)
+        : node);
+    const overlays = layer(
         <>
             {confirm && <Confirm spec={confirm} onClose={() => setConfirm(null)} cancel={say("cancel")} failed={say("failed")} />}
             {sheet === "package" && (
@@ -1228,7 +1246,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
                     )}
                 </div>
                 {overlays}
-                {toast && <div className="cbtl-toast" role="status">{toast}</div>}
+                {toast && layer(<div className="cbtl-toast" role="status">{toast}</div>)}
             </div>
         );
     }
@@ -1522,7 +1540,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
                     )}
                 </div>
                 {overlays}
-                {toast && <div className="cbtl-toast" role="status">{toast}</div>}
+                {toast && layer(<div className="cbtl-toast" role="status">{toast}</div>)}
             </div>
         );
     }
@@ -1576,7 +1594,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
                 {count > 0 && <AnswerFooter say={say} tokens={tokens} seller={seller} ready={ready} busy={busy} onSubmit={() => void send()}
                     gain={gainCents > 0 ? `+${money(gainCents, addonSource.currency)}` : null} />}
                 {overlays}
-                {toast && <div className="cbtl-toast" role="status">{toast}</div>}
+                {toast && layer(<div className="cbtl-toast" role="status">{toast}</div>)}
             </div>
         );
     }
@@ -1658,7 +1676,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
             </div>
 
             {overlays}
-            {toast && <div className="cbtl-toast" role="status">{toast}</div>}
+            {toast && layer(<div className="cbtl-toast" role="status">{toast}</div>)}
         </div>
     );
 }
