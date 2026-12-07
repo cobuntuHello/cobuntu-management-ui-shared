@@ -6,22 +6,97 @@ import type { ReactNode } from "react";
  * Four bordered boxes read as a table of cells; one hairline-divided strip reads
  * as figures. Cells wrap to two across on a phone.
  */
-export function StatsStrip({ cells, look = "strip" }: { cells: Array<{ label: string; value: string; sub?: ReactNode }>; look?: "strip" | "cards" }) {
+export type StatIcon = "views" | "attending" | "tickets" | "earnings";
+
+/*
+ * Two-tone glyphs for the event cards: a tinted body and a brand-ink outline.
+ * `.t` takes the tint, `.c` a solid dot of the ink.
+ */
+const GLYPHS: Record<StatIcon, ReactNode> = {
+    views: (
+        <>
+            <path className="t" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+            <circle className="c" cx="12" cy="12" r="3.2" />
+        </>
+    ),
+    attending: (
+        <>
+            <circle className="t" cx="9" cy="7.5" r="3.5" />
+            <path className="t" d="M2.5 20v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1z" />
+            <path d="M16 4.3a3.5 3.5 0 0 1 0 6.4" />
+            <path d="M18.5 14.2a5 5 0 0 1 3 4.8v1" />
+        </>
+    ),
+    tickets: (
+        <>
+            <path className="t" d="M5 5h14a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5V7a2 2 0 0 1 2-2z" />
+            <path d="M15 5v2" />
+            <path d="M15 11v2" />
+            <path d="M15 17v2" />
+        </>
+    ),
+    earnings: (
+        <>
+            <rect className="t" x="2" y="6" width="20" height="12" rx="2.5" />
+            <circle className="c" cx="12" cy="12" r="2.8" />
+            <path d="M6 10v.01" />
+            <path d="M18 14v.01" />
+        </>
+    ),
+};
+
+/*
+ * The event cards lead with the glyph, then the figure, then its name. The
+ * quick actions above are raised tiles (4px bottom edge) with an icon in a
+ * coloured square: raised reads as "press". These are white with a flat 2px
+ * border and a bare glyph, so the figures never pass for buttons (design
+ * canvas, option 1; white instead of the beige well, 7 Dec 2026). One ink for
+ * every glyph, the design's terracotta rather than the community's brand
+ * colour (a near-black brand turned them black, Surf Club): colour stays the
+ * actions'. Literal colours, like the chart beside them, so a host theme's
+ * `bg-white` or zinc remap cannot repaint them.
+ */
+const KPI_CSS = `
+.cw2-kpi{display:flex;flex-direction:column;min-width:0;box-sizing:border-box;border-radius:18px;background:#fff;border:2px solid #efe6dd;padding:14px 16px}
+.cw2-kpi-g{display:block;width:32px;height:32px;flex:none;color:#8a5a37}
+.cw2-kpi-g .t{fill:#ead9ca}
+.cw2-kpi-g .c{fill:currentColor;stroke:none}
+.cw2-kpi dd{order:1;margin:10px 0 0;font-size:24px;font-weight:700;line-height:1.1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:#18181b}
+.cw2-kpi dt{order:2;margin-top:3px;font-size:13px;color:#52525b}
+.cw2-kpi-s{order:3;margin-top:2px;font-size:12px;line-height:1.35;color:#52525b}
+@media (min-width:640px){
+  .cw2-kpi{padding:20px 22px}
+  .cw2-kpi-g{width:40px;height:40px}
+  .cw2-kpi dd{margin-top:14px;font-size:28px}
+  .cw2-kpi-s{font-size:12.5px}
+}
+`;
+
+export function StatsStrip({ cells, look = "strip" }: { cells: Array<{ label: string; value: string; sub?: ReactNode; icon?: StatIcon }>; look?: "strip" | "cards" }) {
     /*
-     * "cards" (feat/manage-page-redesign, events): four separate cards in the
-     * wizard v2 look, two across on a phone. The strip stays for products.
+     * "cards" (feat/manage-page-redesign, events): four separate wells, two
+     * across on a phone. The strip stays for products.
      */
     if (look === "cards") {
         return (
-            <dl className="m-0 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3.5">
-                {cells.map((c) => (
-                    <div key={c.label} className="flex flex-col gap-1 rounded-[18px] border-2 border-b-4 border-[#efe6dd] bg-white px-4 py-3.5 sm:px-5 sm:py-4">
-                        <dt className="text-[13px] text-zinc-600">{c.label}</dt>
-                        <dd className="m-0 mt-1 text-[24px] font-bold leading-none tracking-tight tabular-nums text-zinc-900 sm:text-[28px]">{c.value}</dd>
-                        {c.sub ? <div className="mt-1 text-[12px] leading-snug text-zinc-600 sm:text-[12.5px]">{c.sub}</div> : null}
-                    </div>
-                ))}
-            </dl>
+            <>
+                <style>{KPI_CSS}</style>
+                <dl className="m-0 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3.5">
+                    {cells.map((c) => (
+                        <div key={c.label} className="cw2-kpi" data-testid="overview-kpi">
+                            {c.icon ? (
+                                <svg className="cw2-kpi-g" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-icon={c.icon}>
+                                    {GLYPHS[c.icon]}
+                                </svg>
+                            ) : null}
+                            {/* The name stays before the figure for a screen reader; `order` shows the figure first. */}
+                            <dt>{c.label}</dt>
+                            <dd>{c.value}</dd>
+                            {c.sub ? <div className="cw2-kpi-s">{c.sub}</div> : null}
+                        </div>
+                    ))}
+                </dl>
+            </>
         );
     }
     return (

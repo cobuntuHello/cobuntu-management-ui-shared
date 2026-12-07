@@ -6,6 +6,7 @@ import {
 } from "./format";
 import { EmptyState, ShelfIcon } from "./EmptyState";
 import { PayoutsAndFees } from "./PayoutsAndFees";
+import { EventPayoutsCard } from "./EventPayoutsCard";
 import { NextStep } from "./NextStep";
 import { OverviewHero } from "./OverviewHero";
 import { StatsStrip } from "./StatsStrip";
@@ -101,6 +102,14 @@ export interface ManageOverviewProps {
      */
     connectStripeHref?: (scope: "user" | "community") => string | null | undefined;
     /**
+     * Where Cobuntu Premium is bought. The host passes it only to a viewer who
+     * is not Premium (and only where Premium is offered); the event Overview
+     * then offers it on a member's own event that paid Cobuntu a fee.
+     */
+    premiumHref?: string | null;
+    /** Events: opens the Share dialog, from the sales chart before the first sale. */
+    onShare?: () => void;
+    /**
      * Events: opens the Communities tab, from the sales chart's "See each
      * community". Omitted, the link is not shown.
      */
@@ -141,7 +150,7 @@ function Delta({ pct, t, locale }: { pct: number | null; t: T; locale: string })
 
 export function ManageOverview({
     stats, extras, listingHref, onSelfList, onPublish, itemType,
-    t: hostT, locale: localeProp, footer, requestOn, connectStripeHref, onSeeCommunities,
+    t: hostT, locale: localeProp, footer, requestOn, connectStripeHref, onSeeCommunities, premiumHref, onShare,
 }: ManageOverviewProps) {
     /*
      * The host's translator, falling back to this package's English for a key
@@ -279,8 +288,8 @@ export function ManageOverview({
      *
      * Four figures and the sales chart. What used to follow moved:
      *   - the per-community table and chart to the Communities tab;
-     *   - the earnings hero and payouts card wait for "net" to be designed
-     *     (the Ledger tab carries the money meanwhile).
+     *   - the earnings hero and the ring of who takes what gave way to one
+     *     payouts card beside the chart (EventPayoutsCard).
      * The request to be carried here stays while nobody carries it, since
      * that is the one action an uncarried event needs.
      */
@@ -289,64 +298,59 @@ export function ManageOverview({
         const communities = listings.filter((l) => l.status === "ACTIVE" || l.status === "PAUSED").length;
         const eventCells = [
             {
+                icon: "views" as const,
                 label: t("overviewPageViews"),
                 value: formatCount(views.total, locale),
                 sub: communities > 1 ? t("overviewFromCommunities", { count: communities }) : viewsDelta,
             },
             ...(extras?.going !== undefined
                 ? [{
+                    icon: "attending" as const,
                     label: t("overviewAttending"),
                     value: formatCount(extras.going, locale),
                     sub: extras.capacity ? t("overviewOfCapacity", { capacity: formatCount(extras.capacity, locale) }) : t("overviewAttendingSub"),
                 }]
                 : []),
             {
+                icon: "tickets" as const,
                 label: t("overviewTicketsSold"),
                 value: formatCount(stats.sold, locale),
                 sub: given ? t("overviewPlusGiven", { count: formatCount(given, locale) }) : t("overviewInLastWeeks", { count: soldWindow.current }),
             },
-            { label: t("overviewGrossEarnings"), value: cash(money.gross), sub: t("overviewGrossSub") },
+            { icon: "earnings" as const, label: t("overviewGrossEarnings"), value: cash(money.gross), sub: t("overviewGrossSub") },
         ];
         /*
-         * Getting paid. The payouts card waits for "net" to be designed, but a
-         * host whose money has nowhere to go must still be told, and handed the
-         * way to fix it: the same words and link that card used.
+         * Getting paid, beside the chart (the 50/50 row): the payouts card once
+         * Stripe is connected, or the card that asks to connect it. Not for a
+         * carrier (the money is not theirs) and not on a backend that names no
+         * destination, where the chart keeps the whole row.
          */
         const dest = stats.destination;
-        const payoutsBlocked = !isCarrier && !!dest && (!dest.connected || !dest.payoutsEnabled);
         const payee = stats.ownership === "member" ? null : stats.owner?.name?.trim() || null;
-        const payoutsNote = payoutsBlocked && dest ? (
-            <div
-                role="note"
-                data-testid="overview-connect-stripe"
-                className="flex flex-wrap items-center gap-3 rounded-[18px] border-2 border-b-4 border-[#f3dfb8] bg-[#fdf6e9] px-4 py-3.5"
-            >
-                <div className="min-w-0 flex-1">
-                    <p className="m-0 text-[14px] font-semibold text-zinc-900">
-                        {dest.connected
-                            ? t("feesDestPayoutsOff")
-                            : !stripeHref
-                                ? t("feesDestNone")
-                                : payee ? t("feesConnectToGetPaid", { name: payee }) : t("feesConnectToGetPaidYou")}
-                    </p>
-                    <p className="m-0 mt-0.5 text-[13px] text-zinc-700">{t("feesPaysOutEvent")}</p>
-                </div>
-                {!dest.connected && stripeHref ? (
-                    <a
-                        href={stripeHref}
-                        className="inline-flex min-h-11 items-center justify-center rounded-xl bg-zinc-900 px-4 text-[14px] font-semibold text-white no-underline transition-opacity hover:opacity-90"
-                    >
-                        {t("feesConnectStripe")}
-                    </a>
-                ) : null}
-            </div>
+        const payouts = !isCarrier && dest ? (
+            <EventPayoutsCard
+                money={money}
+                destination={dest}
+                payee={payee}
+                connectStripeHref={dest.connected ? null : stripeHref}
+                // Premium is a person's plan: only on a member's event, to its owner.
+                premiumHref={stats.ownership === "member" && (!role || role === "owner") ? premiumHref ?? null : null}
+                t={t}
+                cash={cash}
+                locale={locale}
+            />
         ) : null;
+        // A flex gap, not space-y: space-y spaces children with margins, and the
+        // KPI cards' <dl> resets its own margin (m-0), which glued the cards to
+        // the chart below them.
         return (
-            <div className="space-y-5">
+            <div className="flex flex-col gap-5">
                 {!sellable && <NextStep stats={stats} isEvent={isEvent} t={t} onSelfList={onSelfList} onPublish={onPublish} />}
-                {payoutsNote}
                 <StatsStrip look="cards" cells={eventCells} />
-                <TicketSalesChart stats={stats} extras={extras} t={t} locale={locale} cash={cash} onSeeCommunities={onSeeCommunities} />
+                <div className={payouts ? "grid grid-cols-1 gap-5 md:grid-cols-2" : undefined}>
+                    <TicketSalesChart stats={stats} extras={extras} t={t} locale={locale} cash={cash} onSeeCommunities={onSeeCommunities} onShare={onShare} />
+                    {payouts}
+                </div>
                 {requestOn && listings.length === 0 ? (
                     <div className="rounded-[18px] border-2 border-b-4 border-[#efe6dd] bg-white p-4">
                         <p className="text-[14px] font-semibold text-zinc-900">{t("overviewNotCarriedTitle")}</p>
