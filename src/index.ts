@@ -490,6 +490,7 @@ export {
 // framing each photo, reorder, re-frame, replace, remove (MediaManager.tsx).
 export {
   MediaManager,
+  MediaWholePhotoProvider,
   type ManagedMedia,
   type FramedPhoto,
   type MediaRules,
