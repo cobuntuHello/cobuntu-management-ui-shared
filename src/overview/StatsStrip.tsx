@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
  * Four bordered boxes read as a table of cells; one hairline-divided strip reads
  * as figures. Cells wrap to two across on a phone.
  */
-export type StatIcon = "views" | "attending" | "tickets" | "earnings";
+export type StatIcon = "views" | "attending" | "tickets" | "sold" | "earnings";
 
 /*
  * Two-tone glyphs for the event cards: a tinted body and a brand-ink outline.
@@ -33,6 +33,13 @@ const GLYPHS: Record<StatIcon, ReactNode> = {
             <path d="M15 5v2" />
             <path d="M15 11v2" />
             <path d="M15 17v2" />
+        </>
+    ),
+    // A product's Sales: a shopping bag, the product page's twin of the ticket.
+    sold: (
+        <>
+            <path className="t" d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9z" />
+            <path d="M9 10V7a3 3 0 0 1 6 0v3" />
         </>
     ),
     earnings: (
@@ -74,16 +81,23 @@ const KPI_CSS = `
 
 export function StatsStrip({ cells, look = "strip" }: { cells: Array<{ label: string; value: string; sub?: ReactNode; icon?: StatIcon }>; look?: "strip" | "cards" }) {
     /*
-     * "cards" (feat/manage-page-redesign, events): four separate wells, two
-     * across on a phone. The strip stays for products.
+     * "cards" (feat/manage-page-redesign): separate wells, two across on a
+     * phone. Events, products and courses all use them since 8 Dec 2026.
      */
     if (look === "cards") {
         return (
             <>
                 <style>{KPI_CSS}</style>
-                <dl className="m-0 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3.5">
-                    {cells.map((c) => (
-                        <div key={c.label} className="cw2-kpi" data-testid="overview-kpi">
+                {/* Three cards (a product, or an event with no attendance figure)
+                    sit three across, and on a phone the third takes the whole
+                    second row rather than leaving half of it empty. */}
+                <dl className={`m-0 grid grid-cols-2 gap-2.5 sm:gap-3.5 ${cells.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-4"}`}>
+                    {cells.map((c, i) => (
+                        <div
+                            key={c.label}
+                            className={`cw2-kpi${cells.length % 2 === 1 && i === cells.length - 1 ? " col-span-2 sm:col-span-1" : ""}`}
+                            data-testid="overview-kpi"
+                        >
                             {c.icon ? (
                                 <svg className="cw2-kpi-g" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-icon={c.icon}>
                                     {GLYPHS[c.icon]}

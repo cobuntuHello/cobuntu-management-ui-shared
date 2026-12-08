@@ -397,6 +397,13 @@ export const LISTING_DETAIL_COPY: Record<string, string> = {
     overviewChartOthers: "Other communities",
     overviewChartTicketsSold: "Tickets sold",
     overviewChartSeeCommunities: "See each community",
+    // The same chart on a product or a course (8 Dec 2026).
+    overviewChartTitleItem: "Sales",
+    overviewChartNoSalesTitleItem: "Nothing sold yet",
+    overviewChartNoSalesTitleCourse: "No students yet",
+    overviewChartShareProduct: "Share the product",
+    overviewChartShareCourse: "Share the course",
+    overviewSalesLine: "Sales",
     overviewSales: "Sales",
     overviewTrendTitleViews: "Views over time",
     overviewTrendNoEarningsYet: "Nothing has sold yet, so there is no earnings line to draw. The bars are weekly views.",

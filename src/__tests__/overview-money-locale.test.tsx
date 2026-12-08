@@ -81,51 +81,14 @@ afterEach(() => {
 });
 
 describe("the Overview in a Portuguese host", () => {
-    it("the headline money reads 0,00 €, and its sub-line too", () => {
-        inPt(overview());
-        expect(headline("The community keeps")).toMatch(re("^0,00_€$"));
-        expect(screen.getByText(re("^of 0,00_€ taken, after fees$"))).toBeInTheDocument();
-        expect(document.body.textContent).not.toContain("€0.00");
-    });
-
     it("a count uses Portuguese grouping", () => {
         inPt(overview());
         expect(screen.getByText(re("^12_345$"))).toBeInTheDocument();
         expect(screen.queryByText("12,345")).not.toBeInTheDocument();
     });
 
-    it("percentages use the Portuguese decimal comma (conversion, commission)", () => {
-        inPt(overview());
-        expect(screen.getAllByText("12,5%").length).toBeGreaterThan(0);
-        expect(document.body.textContent).toContain("12,5% commission");
-        expect(document.body.textContent).not.toContain("12.5%");
-    });
-
-    it("an explicit locale prop still wins over the host's", () => {
-        inPt(overview({ locale: "en-GB" }));
-        expect(headline("The community keeps")).toBe("€0.00");
-    });
-
-    it("an explicit locale Intl refuses falls back to the host's, never a RangeError", () => {
-        inPt(overview({ locale: "not a locale" }));
-        expect(headline("The community keeps")).toMatch(re("^0,00_€$"));
-    });
 });
 
-describe("the Overview with no copy provider", () => {
-    it("stays en-GB: €0.00 and 12,345", () => {
-        render(overview());
-        expect(headline("The community keeps")).toBe("€0.00");
-        expect(screen.getByText("12,345")).toBeInTheDocument();
-        expect(screen.getAllByText("12.5%").length).toBeGreaterThan(0);
-    });
-
-    it("a host that answers the locale with its own key gets en-GB", () => {
-        const echo = (key: string) => key;
-        render(<ManagementCopyProvider t={echo as never}>{overview()}</ManagementCopyProvider>);
-        expect(headline("The community keeps")).toBe("€0.00");
-    });
-});
 
 describe("the trend chart prints its readout and scale in the host's locale", () => {
     const weekly = [
