@@ -651,12 +651,14 @@ export function AddonAsk({ say, card, cur, cover, value, onPick }: {
     );
 }
 
-export function AnswerFooter({ say, tokens, gain, seller, onSubmit, busy, ready }: {
+export function AnswerFooter({ say, tokens, gain, seller, onSubmit, busy, ready, page }: {
     say: Say; tokens: Array<{ key: string; label: string; mark?: ReactNode; extra?: string; yes: boolean }>;
     gain: string | null; seller: string; onSubmit: () => void; busy?: boolean; ready: boolean;
+    /** On the reviewer's full page: sticky at the bottom of the viewport, not the end of the page. */
+    page?: boolean;
 }) {
     return (
-        <div className="cbtm-afoot" role="region" aria-label={say("mcYourAnswer")}>
+        <div className="cbtm-afoot" role="region" aria-label={say("mcYourAnswer")} data-page={page ? "" : undefined}>
             <span className="cbtm-kicker">{say("mcYourAnswer")}</span>
             <span className="cbtm-foot-toks">
                 {tokens.map((t) => (

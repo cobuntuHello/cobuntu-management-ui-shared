@@ -456,6 +456,8 @@ export const LISTING_PAGE_COPY = {
     barBookingReview: "{community} reviews your booking",
     barBookingReviewSub: "You paid the first half. {community} confirms the room when it accepts.",
     barPickAnother: "Pick another",
+    /** The reviewer's footer: new terms of its own (another package or a commission). */
+    barCounter: "Counter",
     barTheyPicked: "{who} picked {terms}",
     barTheyPickedSub: "Accept it, or pick a different package.",
     barYouPicked: "You offered {terms}",

@@ -102,9 +102,59 @@ export function StatusIcon({ tone, size = 20 }: { tone: Decision["tone"]; size?:
     );
 }
 
-export function DecisionBar({ decision, onMove, busy }: { decision: Decision; onMove: (id: MoveId) => void; busy?: boolean }) {
+/** A Counter button's choices: new terms of the reviewer's own, which the seller says yes to first. */
+export interface CounterMenu {
+    label: string;
+    options: Array<{ key: string; label: string; sub?: string; onPick: () => void }>;
+}
+
+/**
+ * Where it stands and the moves open now. `counter` adds a Counter button
+ * before the primary move (the reviewer's footer: Decline, Counter, Approve),
+ * opening its choices above the bar.
+ */
+export function DecisionBar({ decision, onMove, busy, counter, footer }: {
+    decision: Decision; onMove: (id: MoveId) => void; busy?: boolean;
+    counter?: CounterMenu | null;
+    /** The page's footer: sticky at the bottom of the viewport for the whole page. */
+    footer?: boolean;
+}) {
+    const [open, setOpen] = useState(false);
+    const hasCounter = !!counter && counter.options.length > 0;
+    // Counter sits just before the primary move, so the order reads Decline, Counter, Approve.
+    const firstPrimary = decision.moves.findIndex((m) => m.primary);
+    const at = firstPrimary === -1 ? decision.moves.length : firstPrimary;
+    const counterButton = hasCounter ? (
+        <span key="counter" className="cbtl-dctr">
+            <button type="button" className="cbtl-dbtn" aria-haspopup="menu" aria-expanded={open}
+                disabled={busy} onClick={() => setOpen((v) => !v)}>
+                {counter!.label}
+                <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><polyline points="18 15 12 9 6 15" /></svg>
+            </button>
+            {open && (
+                <span className="cbtl-dctr-menu" role="menu" aria-label={counter!.label}>
+                    {counter!.options.map((o) => (
+                        <button key={o.key} type="button" role="menuitem" className="cbtl-dctr-item"
+                            onClick={() => { setOpen(false); o.onPick(); }}>
+                            <b>{o.label}</b>
+                            {o.sub && <small>{o.sub}</small>}
+                        </button>
+                    ))}
+                </span>
+            )}
+        </span>
+    ) : null;
+    const buttons = decision.moves.map((m) => (
+        <button key={m.id + m.label} type="button" className="cbtl-dbtn"
+            data-kind={m.primary ? "primary" : m.text ? "text" : undefined}
+            disabled={m.disabled || busy} title={m.title} onClick={() => onMove(m.id)}>
+            {m.label}
+        </button>
+    ));
+    if (counterButton) buttons.splice(at, 0, counterButton);
     return (
-        <div className="cbtl-dbar" role="region" aria-label={decision.eyebrow} data-tone={decision.tone}>
+        <div className="cbtl-dbar" role="region" aria-label={decision.eyebrow} data-tone={decision.tone} data-footer={footer ? "" : undefined}
+            onKeyDown={(e) => { if (e.key === "Escape" && open) setOpen(false); }}>
             <span className="cbtl-dbar-state">
                 <StatusIcon tone={decision.tone} />
                 <span className="cbtl-dbar-text">
@@ -113,17 +163,7 @@ export function DecisionBar({ decision, onMove, busy }: { decision: Decision; on
                     {decision.sub && <small>{decision.sub}</small>}
                 </span>
             </span>
-            {decision.moves.length > 0 && (
-                <span className="cbtl-dbar-moves">
-                    {decision.moves.map((m) => (
-                        <button key={m.id + m.label} type="button" className="cbtl-dbtn"
-                            data-kind={m.primary ? "primary" : m.text ? "text" : undefined}
-                            disabled={m.disabled || busy} title={m.title} onClick={() => onMove(m.id)}>
-                            {m.label}
-                        </button>
-                    ))}
-                </span>
-            )}
+            {buttons.length > 0 && <span className="cbtl-dbar-moves">{buttons}</span>}
         </div>
     );
 }

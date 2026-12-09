@@ -39,13 +39,13 @@ import {
     SectionHead, SummaryStrip, TermsDeal, Tracker, trackSteps, type AnswerChoice, type Moment, type PackageColumn,
 } from "./merged";
 import {
-    ChatCard, DangerZone, PricePicker, ReviewAddonRows, ReviewAddonsEmpty, ReviewPackagesEmpty, ReviewTermsAsk, SellsOn, SpecialDeal,
+    ChatCard, DangerZone, PricePicker, ReviewAddonRows, ReviewAddonsEmpty, ReviewPackagesEmpty, ReviewTermsAsk, SellsOn,
     answerLabel, answerReady, type DangerMove, type PickPrice, type ReviewAnswer, type SellsOnRow,
 } from "./seats";
 import { MERGED_CSS } from "./mergedStyles";
 import { derive } from "./derive";
 import { decisionOf, offerTermsPct, termsLabel, type MoveId } from "./decision";
-import { DecisionBar, EarningsSection, NegotiationSection, OverviewSection, PackageSheet, SectionTiles, chatItems, type SectionId, type TileState } from "./sections";
+import { DecisionBar, type CounterMenu, EarningsSection, NegotiationSection, OverviewSection, PackageSheet, SectionTiles, chatItems, type SectionId, type TileState } from "./sections";
 import { Avatar, Confirm, ICON, Icon, type ConfirmSpec } from "./ui";
 import { AcceptDialog, AskCard, AskCompare, ChangeTermsSheet, PremiumCard, PremiumSheet, cheapestSale, type PremiumCheckout } from "./terms";
 import { PackageSwitchSheet, packagePoints } from "./packageSwitch";
@@ -1427,6 +1427,15 @@ export function ListingPageV2(props: ListingPageV2Props) {
         // Only where the packages section draws (it holds the table, the special deal or the empty state).
         if (canOffer && myPackages !== null) { handled.add("changeTerms"); if (pkgs.length) handled.add("pickPackage"); }
         const rest = decision.moves.filter((mv) => !handled.has(mv.id));
+        // Counter (in the footer): new terms of the reviewer's own, which the
+        // seller says yes to first. Another package goes through the table's
+        // Offer (staged, then Send in the footer); a commission opens the sheet.
+        const counterOptions: CounterMenu["options"] = [];
+        if (canOffer && myPackages !== null && pkgs.some((p) => p.id !== (currentPkg?.id ?? null))) {
+            counterOptions.push({ key: "package", label: say("mrOffer"), onPick: () => document.getElementById("cbtm-packages")?.scrollIntoView({ behavior: "smooth", block: "start" }) });
+        }
+        if (canOffer && myPackages !== null) counterOptions.push({ key: "rate", label: say("mrSetRate"), sub: say("sdBody", { who: seller }), onPick: setRate });
+        const counter: CounterMenu | null = !closed && counterOptions.length > 0 ? { label: say("barCounter"), options: counterOptions } : null;
         const danger: DangerMove[] = decision.moves.filter((mv) => mv.id === "pause" || mv.id === "resume" || mv.id === "remove")
             .map((mv) => ({
                 id: mv.id,
@@ -1478,8 +1487,6 @@ export function ListingPageV2(props: ListingPageV2Props) {
                             </div>
                         </section>
                     )}
-                    {rest.length > 0 && <DecisionBar decision={{ ...decision, moves: rest }} onMove={onMove} />}
-
                     {!parties.listedOnOwner && myPackages !== null && pricePicker("community", say("ppEarns", { community }), pkgs.length > 0, ringMoney)}
                     {!parties.listedOnOwner && myPackages !== null && (
                         <section className="cbtm-sec" id="cbtm-packages">
@@ -1491,7 +1498,6 @@ export function ListingPageV2(props: ListingPageV2Props) {
                                         currentId={currentPkg?.id ?? null} stagedId={offeredId}
                                         keepLabel={say("mrEarnsUnit", { community, unit: unitWord })}
                                         review={{ askedId: review?.askedId ?? null, onOffer: canOffer ? onOffer : undefined }} />
-                                    {canOffer && <SpecialDeal say={say} who={seller} onSet={setRate} />}
                                 </>
                             ) : (
                                 <ReviewPackagesEmpty say={say}
@@ -1534,10 +1540,20 @@ export function ListingPageV2(props: ListingPageV2Props) {
                     {props.chatHref && <ChatCard say={say} who={seller} icon={owner.image ?? null} onChat={openChat} />}
                     <DangerZone say={say} sub={say("dzSub", { community })} moves={danger} />
 
-                    {!closed && (count > 0 || !!offerUnasked) && (
+                    {/*
+                     * THE FOOTER: every move the reviewer can make, in one bar
+                     * held at the bottom of the screen (sticky, so it never
+                     * scrolls away). An ask on the table, or a package staged
+                     * in the table, makes it the answer (tokens and Send);
+                     * otherwise it is the decision: Decline, Counter, Approve.
+                     * Nothing else on the page carries these moves.
+                     */}
+                    {!closed && (count > 0 || !!offerUnasked) ? (
                         <AnswerFooter say={say} tokens={tokens} seller={seller} ready={ready} busy={busy} onSubmit={() => void send()}
-                            gain={gainCents > 0 ? `+${money(gainCents, addonSource.currency)}` : null} />
-                    )}
+                            gain={gainCents > 0 ? `+${money(gainCents, addonSource.currency)}` : null} page />
+                    ) : (rest.length > 0 || counter) ? (
+                        <DecisionBar decision={{ ...decision, moves: rest }} onMove={onMove} counter={counter} footer />
+                    ) : null}
                 </div>
                 {overlays}
                 {toast && layer(<div className="cbtl-toast" role="status">{toast}</div>)}
