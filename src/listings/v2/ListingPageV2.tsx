@@ -1078,6 +1078,8 @@ export function ListingPageV2(props: ListingPageV2Props) {
         // ── footer C ──
         const picks = pickedCards(cards);
         const total = pickedTotal(cards);
+        /** The community's terms to answer, and nothing of the seller's own staged: the answer is the footer. */
+        const answerInFooter = rest.length > 0 && !stagedPkg && picks.length === 0;
         const pkgToken = packageName || rateText || stagedPkg
             ? {
                 name: packageName ?? (rateText ? say("mfYourRate") : say("msNotAgreed")),
@@ -1145,7 +1147,8 @@ export function ListingPageV2(props: ListingPageV2Props) {
                     </div>
 
                     {asking && pendingAsk && <AskCard say={say} names={names} parties={parties} offer={pendingAsk} now={rate ?? 0} />}
-                    {rest.length > 0 && <DecisionBar decision={{ ...decision, moves: rest }} onMove={onMove} />}
+                    {/* Only while the footer is busy with the seller's own picks (see THE FOOTER below). */}
+                    {rest.length > 0 && !answerInFooter && <DecisionBar decision={{ ...decision, moves: rest }} onMove={onMove} />}
 
                     {booking && eventId && seat === "seller" && (
                         // A venue booking (TEJÁ-style): what the venue needs to run it, in place (board 14d).
@@ -1236,7 +1239,18 @@ export function ListingPageV2(props: ListingPageV2Props) {
                     {props.chatHref && <ChatCard say={say} who={community} icon={parties.community.icon} onChat={openChat} />}
                     <DangerZone say={say} sub={say("dzSub", { community })} moves={danger} />
 
-                    {!closed && (
+                    {/*
+                     * THE FOOTER, the seller's seat (9 Dec 2026, like the
+                     * reviewer's): an answer the community is waiting for
+                     * (their new terms: Keep, Accept) is held at the bottom of
+                     * the screen, so it never scrolls away mid-page. Once the
+                     * seller stages a package or picks add-ons, footer C takes
+                     * the bottom for Submit and the answer goes back up the
+                     * page, so no move is ever hidden.
+                     */}
+                    {answerInFooter ? (
+                        <DecisionBar decision={{ ...decision, moves: rest }} onMove={onMove} footer />
+                    ) : !closed && (
                         <ListingFooter say={say} community={parties.community} pkg={pkgToken}
                             addons={footerAddons(cards)} cur={addonSource.currency} total={total} hasPayment={picks.length > 0} newTerms={!!stagedPkg}
                             onPackage={pkgs.length ? () => document.getElementById("cbtm-packages")?.scrollIntoView({ behavior: "smooth", block: "start" }) : undefined}
