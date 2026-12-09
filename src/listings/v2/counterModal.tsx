@@ -145,7 +145,7 @@ export function CounterModal({
     const ready = !!pkg || (pick?.kind === "rate" && rate !== start);
     const pickedRate = pkg ? pkg.rate : pick?.kind === "rate" ? rate : null;
     const sendLabel = pkg ? say("cmSendPkg", { name: pkg.name, who })
-        : pick?.kind === "rate" ? say("cmSendRate", { rate: percent(rate), who }) : say("cmSend", { who });
+        : pick?.kind === "rate" && rate !== start ? say("cmSendRate", { rate: percent(rate), who }) : say("cmSend", { who });
 
     const send = async () => {
         if (!ready || busy) return;
