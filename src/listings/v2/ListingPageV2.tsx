@@ -43,6 +43,7 @@ import {
     answerLabel, answerReady, type DangerMove, type PickPrice, type ReviewAnswer, type SellsOnRow,
 } from "./seats";
 import { MERGED_CSS } from "./mergedStyles";
+import { CounterModal, counterAccent, type CounterPackage, type CounterPick } from "./counterModal";
 import { derive } from "./derive";
 import { decisionOf, offerTermsPct, termsLabel, type MoveId } from "./decision";
 import { DecisionBar, type CounterMenu, EarningsSection, NegotiationSection, OverviewSection, PackageSheet, SectionTiles, chatItems, type SectionId, type TileState } from "./sections";
@@ -176,6 +177,8 @@ export function ListingPageV2(props: ListingPageV2Props) {
     const merged = props.design === "merged";
     /** Merged page: add-ons picked here, not sent yet (the footer carries them). */
     const [picked, setPicked] = useState<Set<string>>(() => new Set());
+    /** Merged page: the Counter window, open (with a pick from the table's Offer, or none) or closed. */
+    const [counterAt, setCounterAt] = useState<{ pick: CounterPick | null } | null>(null);
     /** Merged page: the package asked for in the table, not sent yet. */
     const [staged, setStaged] = useState<string | null>(null);
     /** Merged page: each package's split, for the table's "You keep" row and the ring. */
@@ -933,6 +936,35 @@ export function ListingPageV2(props: ListingPageV2Props) {
         const at = priceAt(mm, pickedId);
         return at && !at.free ? keepOf(viewSeat, at.lines, parties) : null;
     };
+    /**
+     * THE COUNTER WINDOW (merged page, either seat): the packages this side
+     * can move to, each with what it does and what this side earns or keeps
+     * a sale, and for the community its own commission. Sends a proposal the
+     * other side says yes to first.
+     */
+    function counterWindow(c: { who: string; packages: Package[]; allowRate: boolean }) {
+        if (!counterAt) return null;
+        const cur = m?.currency ?? "EUR";
+        const packages: CounterPackage[] = c.packages.map((p) => {
+            const k = keepAt(seat, pkgMoney[p.id] ?? null);
+            return {
+                id: p.id, name: p.name, rate: Number(p.rate),
+                does: packagePoints(p.description).filter((x) => !x.yours).map((x) => x.text).slice(0, 3),
+                earns: k == null ? null : seat === "community"
+                    ? say("cmEarns", { who: names.community, amount: money(k, cur), unit: unitWord })
+                    : say("cmKeep", { amount: money(k, cur), unit: unitWord }),
+            };
+        });
+        const initial = counterAt.pick?.kind === "package" && !packages.some((p) => p.id === (counterAt.pick as { id: string }).id) ? null : counterAt.pick;
+        const { accent, accentOn } = counterAccent(theme);
+        return layer(
+            <CounterModal say={say} kind={kind} seat={seat} transport={transport} parties={parties} who={c.who} unit={unitWord}
+                nowLabel={termsLabel(say, rate, packageName, kind) || say("msNotAgreed")} nowRate={rate}
+                packages={packages} allowRate={c.allowRate} initial={initial} accent={accent} accentOn={accentOn}
+                onClose={() => setCounterAt(null)} onDone={(msg) => { setCounterAt(null); setStaged(null); void after(msg); }} />,
+        );
+    }
+
     /** The picked price's place in another split, for the ring (only when the picker shows). */
     const pickIn = (mm: ListingMoney | null) => {
         if (allPrices.length < 2) return undefined;
@@ -1078,6 +1110,15 @@ export function ListingPageV2(props: ListingPageV2Props) {
         // ── footer C ──
         const picks = pickedCards(cards);
         const total = pickedTotal(cards);
+        /** The community's terms to answer, and nothing of the seller's own staged: the answer is the footer. */
+        const answerInFooter = rest.length > 0 && !stagedPkg && picks.length === 0;
+        // Counter, beside the answer (Decline the offer, Counter, Accept): ask
+        // the community for another of its packages instead of the one it
+        // offered. Never today's, never the one on the table.
+        const counterPkgs = theirOffer && !closed && myPackages !== null && !parties.listedOnOwner
+            ? pkgs.filter((p) => p.id !== (currentPkg?.id ?? null) && p.id !== (theirOffer.package?.id ?? null)) : [];
+        const counter: CounterMenu | null = counterPkgs.length > 0
+            ? { label: say("barCounter"), onOpen: () => setCounterAt({ pick: null }) } : null;
         const pkgToken = packageName || rateText || stagedPkg
             ? {
                 name: packageName ?? (rateText ? say("mfYourRate") : say("msNotAgreed")),
@@ -1145,7 +1186,8 @@ export function ListingPageV2(props: ListingPageV2Props) {
                     </div>
 
                     {asking && pendingAsk && <AskCard say={say} names={names} parties={parties} offer={pendingAsk} now={rate ?? 0} />}
-                    {rest.length > 0 && <DecisionBar decision={{ ...decision, moves: rest }} onMove={onMove} />}
+                    {/* Only while the footer is busy with the seller's own picks (see THE FOOTER below). */}
+                    {rest.length > 0 && !answerInFooter && <DecisionBar decision={{ ...decision, moves: rest }} onMove={onMove} counter={counter} />}
 
                     {booking && eventId && seat === "seller" && (
                         // A venue booking (TEJÁ-style): what the venue needs to run it, in place (board 14d).
@@ -1236,7 +1278,18 @@ export function ListingPageV2(props: ListingPageV2Props) {
                     {props.chatHref && <ChatCard say={say} who={community} icon={parties.community.icon} onChat={openChat} />}
                     <DangerZone say={say} sub={say("dzSub", { community })} moves={danger} />
 
-                    {!closed && (
+                    {/*
+                     * THE FOOTER, the seller's seat (9 Dec 2026, like the
+                     * reviewer's): an answer the community is waiting for
+                     * (their new terms: Keep, Accept) is held at the bottom of
+                     * the screen, so it never scrolls away mid-page. Once the
+                     * seller stages a package or picks add-ons, footer C takes
+                     * the bottom for Submit and the answer goes back up the
+                     * page, so no move is ever hidden.
+                     */}
+                    {answerInFooter ? (
+                        <DecisionBar decision={{ ...decision, moves: rest }} onMove={onMove} counter={counter} footer />
+                    ) : !closed && (
                         <ListingFooter say={say} community={parties.community} pkg={pkgToken}
                             addons={footerAddons(cards)} cur={addonSource.currency} total={total} hasPayment={picks.length > 0} newTerms={!!stagedPkg}
                             onPackage={pkgs.length ? () => document.getElementById("cbtm-packages")?.scrollIntoView({ behavior: "smooth", block: "start" }) : undefined}
@@ -1246,6 +1299,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
                     )}
                 </div>
                 {overlays}
+                {counter && counterWindow({ who: community, packages: counterPkgs, allowRate: false })}
                 {toast && layer(<div className="cbtl-toast" role="status">{toast}</div>)}
             </div>
         );
@@ -1352,14 +1406,16 @@ export function ListingPageV2(props: ListingPageV2Props) {
         // The package offered: from the ask's answer when there is an ask, else staged in the table.
         const offeredId = sellerOffer ? (termsAnswer?.kind === "package" ? termsAnswer.packageId : null) : staged;
         const offerUnasked = !sellerOffer && staged ? pkgs.find((p) => p.id === staged) ?? null : null;
+        // With an ask on the table, the table's Offer answers it (in the asks
+        // section); with none, it opens the Counter window on that package.
         const onOffer = (id: string | null) => {
             if (sellerOffer) setTermsAnswer(id ? { kind: "package", packageId: id } : null);
-            else setStaged(id);
+            else if (id) setCounterAt({ pick: { kind: "package", id } });
         };
         const toAsks = () => document.getElementById("cbtm-asks")?.scrollIntoView({ behavior: "smooth", block: "start" });
         const setRate = () => {
             if (sellerOffer) { setTermsAnswer({ kind: "rate", rate: null }); toAsks(); }
-            else setSheet("terms");
+            else setCounterAt({ pick: { kind: "rate" } });
         };
         const pick = (id: string) => (v: AnswerChoice) => setAnswers((a) => ({ ...a, [id]: v }));
         const { tokens, ready, send, gainCents } = answerParts(sellerOffer, asked, offerUnasked, review);
@@ -1428,14 +1484,11 @@ export function ListingPageV2(props: ListingPageV2Props) {
         if (canOffer && myPackages !== null) { handled.add("changeTerms"); if (pkgs.length) handled.add("pickPackage"); }
         const rest = decision.moves.filter((mv) => !handled.has(mv.id));
         // Counter (in the footer): new terms of the reviewer's own, which the
-        // seller says yes to first. Another package goes through the table's
-        // Offer (staged, then Send in the footer); a commission opens the sheet.
-        const counterOptions: CounterMenu["options"] = [];
-        if (canOffer && myPackages !== null && pkgs.some((p) => p.id !== (currentPkg?.id ?? null))) {
-            counterOptions.push({ key: "package", label: say("mrOffer"), onPick: () => document.getElementById("cbtm-packages")?.scrollIntoView({ behavior: "smooth", block: "start" }) });
-        }
-        if (canOffer && myPackages !== null) counterOptions.push({ key: "rate", label: say("mrSetRate"), sub: say("sdBody", { who: seller }), onPick: setRate });
-        const counter: CounterMenu | null = !closed && counterOptions.length > 0 ? { label: say("barCounter"), options: counterOptions } : null;
+        // seller says yes to first, all in one window (the other packages and
+        // its own commission). Today's package is never among them.
+        const counterPkgs = pkgs.filter((p) => p.id !== (currentPkg?.id ?? null));
+        const counter: CounterMenu | null = !closed && canOffer && myPackages !== null
+            ? { label: say("barCounter"), onOpen: () => setCounterAt({ pick: null }) } : null;
         const danger: DangerMove[] = decision.moves.filter((mv) => mv.id === "pause" || mv.id === "resume" || mv.id === "remove")
             .map((mv) => ({
                 id: mv.id,
@@ -1556,6 +1609,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
                     ) : null}
                 </div>
                 {overlays}
+                {counter && counterWindow({ who: seller, packages: counterPkgs, allowRate: true })}
                 {toast && layer(<div className="cbtl-toast" role="status">{toast}</div>)}
             </div>
         );
