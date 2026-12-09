@@ -60,7 +60,9 @@ const mount = (t: ListingTransport) => render(<ListingPageV2 transport={t} seat=
 describe("the reviewer's footer", () => {
     it("is the page's last element and holds Decline, Counter and Approve, in that order", async () => {
         mount(buildRoom());
-        const foot = await screen.findByRole("region", { name: "Your move" }, { timeout: 5000 });
+        // The packages load after the listing: Counter comes with them.
+        await screen.findByRole("button", { name: "Counter" }, { timeout: 5000 });
+        const foot = screen.getByRole("region", { name: "Your move" });
         expect(foot.hasAttribute("data-footer")).toBe(true);
         expect(foot.nextElementSibling).toBeNull();
         const moves = within(foot).getAllByRole("button").map((b) => b.textContent?.trim());
@@ -69,7 +71,7 @@ describe("the reviewer's footer", () => {
 
     it("is the only place the moves live: no special-deal card, one Approve, one Decline", async () => {
         mount(buildRoom());
-        await screen.findByRole("region", { name: "Your move" }, { timeout: 5000 });
+        await screen.findByRole("button", { name: "Counter" }, { timeout: 5000 });
         expect(screen.queryByText("A special deal instead")).toBeNull();
         expect(screen.getAllByRole("button", { name: "Approve at 8%" })).toHaveLength(1);
         expect(screen.getAllByRole("button", { name: "Decline" })).toHaveLength(1);
@@ -77,7 +79,9 @@ describe("the reviewer's footer", () => {
 
     it("Counter offers another package or a commission; a commission opens the terms sheet", async () => {
         mount(buildRoom());
-        const foot = await screen.findByRole("region", { name: "Your move" }, { timeout: 5000 });
+        // The packages load after the listing: Counter comes with them.
+        await screen.findByRole("button", { name: "Counter" }, { timeout: 5000 });
+        const foot = screen.getByRole("region", { name: "Your move" });
         expect(within(foot).queryByRole("menu")).toBeNull();
         fireEvent.click(within(foot).getByRole("button", { name: "Counter" }));
         const menu = within(foot).getByRole("menu", { name: "Counter" });
@@ -89,7 +93,9 @@ describe("the reviewer's footer", () => {
 
     it("Escape closes the Counter menu", async () => {
         mount(buildRoom());
-        const foot = await screen.findByRole("region", { name: "Your move" }, { timeout: 5000 });
+        // The packages load after the listing: Counter comes with them.
+        await screen.findByRole("button", { name: "Counter" }, { timeout: 5000 });
+        const foot = screen.getByRole("region", { name: "Your move" });
         fireEvent.click(within(foot).getByRole("button", { name: "Counter" }));
         fireEvent.keyDown(within(foot).getByRole("menu"), { key: "Escape" });
         expect(within(foot).queryByRole("menu")).toBeNull();
