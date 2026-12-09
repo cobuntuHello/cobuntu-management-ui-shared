@@ -319,12 +319,19 @@ export const COUNTER_CSS = `
 @keyframes cbtk-rise{from{opacity:0;transform:translateY(14px)}}
 @keyframes cbtk-badge{from{transform:scale(0) rotate(-45deg)}}
 @keyframes cbtk-pop{from{transform:scale(0)}}
+/* Phone: the window is the whole screen, the buttons stack, and the split stacks
+   its ring over its rows. The page's own narrow rule (an @container on .cbtl)
+   never reaches in here: the window renders in the portal layer, which has no
+   container of its own. */
 @media (max-width:639px){
 .cbtk-back{padding:0;align-items:stretch}
 .cbtk{width:100%;max-height:none;height:100%;border-radius:0;animation-name:cbtk-up}
 .cbtk-grab{display:block;position:relative;align-self:center;margin-top:8px;width:48px;height:4px;border-radius:2px;background:#d4d4d8}
 .cbtk-body{padding:8px 16px 18px}
 .cbtk-rate{padding:0 14px 14px}
+.cbtk-money .cbtl-panel{padding:16px}
+.cbtk-money .cbtl-panel-body,.cbtk-money .cbtl-panel-body[data-every]{grid-template-columns:1fr;justify-items:center}
+.cbtk-money .cbtl-lines{width:100%}
 .cbtk-foot{flex-direction:column-reverse;padding:14px 16px max(22px,env(safe-area-inset-bottom))}
 .cbtk-btn{width:100%}
 }

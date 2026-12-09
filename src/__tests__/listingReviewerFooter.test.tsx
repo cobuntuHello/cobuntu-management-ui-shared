@@ -22,6 +22,8 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { ListingPageV2 } from "../listings/v2/ListingPageV2";
+import { COUNTER_CSS } from "../listings/v2/counterModal";
+import { LISTING_PAGE_CSS } from "../listings/v2/styles";
 import type { ListingTransport } from "../listings/v2/transport";
 import type { ListingMoney } from "../listings/v2/types";
 
@@ -187,5 +189,17 @@ describe("the seller's footer", () => {
         fireEvent.click(within(dlg).getByRole("button", { name: "Send PBN-run to PBN" }));
         await waitFor(() => expect(t.propose).toHaveBeenCalledWith({ packageId: "pbn" }));
         expect(t.respond).not.toHaveBeenCalled();
+    });
+});
+
+describe("on a phone", () => {
+    it("stacks the window's split, which the page's narrow rule cannot reach in the portal", () => {
+        const phone = COUNTER_CSS.slice(COUNTER_CSS.indexOf("@media (max-width:639px)"));
+        expect(phone).toContain(".cbtk-money .cbtl-panel-body,.cbtk-money .cbtl-panel-body[data-every]{grid-template-columns:1fr");
+    });
+    it("gives the header's buttons their own row, so the page is never wider than the screen", () => {
+        const narrow = LISTING_PAGE_CSS.slice(LISTING_PAGE_CSS.indexOf("@container (max-width: 640px)"));
+        expect(narrow).toContain(".cbtl-crumb{font-size:14px;flex-wrap:wrap");
+        expect(narrow).toContain(".cbtl-tools{width:100%;margin-left:0}");
     });
 });

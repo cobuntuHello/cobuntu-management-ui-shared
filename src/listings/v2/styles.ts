@@ -716,7 +716,11 @@ a.cbtl-crumb-link:hover{opacity:.8}
 @container (max-width: 640px){
 .cbtl-chg-body{grid-template-columns:1fr;padding:0 16px 16px}.cbtl-chg-chart{display:none}.cbtl-chg-note{display:none}.cbtl-chg-points{padding-left:30px}.cbtl-chg-keep{margin-left:30px}.cbtl-chg-states{flex-direction:column;align-items:stretch}.cbtl-terms{flex-wrap:wrap}.cbtl-terms-btn{flex:1 1 100%}
 .cbtl-ct-body{padding:8px 16px 20px}.cbtl-acc-head{padding:22px 16px 4px}.cbtl-acc-body{padding:14px 16px 18px}.cbtl-ask{gap:16px;padding:18px}.cbtl-ask-terms{width:100%;justify-content:space-between}.cbtl-ask-chip{flex:1;width:auto}.cbtl-prem-card{grid-template-columns:1fr;gap:14px;padding:16px}.cbtl-prem-acts{width:100%}.cbtl-prem-h{font-size:24px}
-.cbtl-crumb{font-size:14px}.cbtl-crumb-link{max-width:110px}
+.cbtl-crumb{font-size:14px;flex-wrap:wrap;row-gap:12px}.cbtl-crumb-link{max-width:110px}
+/* The header's buttons (View live, Details) get their own full-width row: kept
+   beside the crumb, they never shrink, squeezed the crumb to "/ /" and pushed
+   the page wider than a phone (438px on a 390px screen, 9 Dec 2026). */
+.cbtl-tools{width:100%;margin-left:0}.cbtl-tools>*{flex:1 1 0;min-width:0}
 .cbtl-secs{gap:8px}.cbtl-sec{padding:12px 10px;gap:8px}.cbtl-sec-ic{width:32px;height:32px;border-radius:9px}
 .cbtl-sec-text b{font-size:13px}.cbtl-sec-text small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .cbtl-sec-badge{top:10px;right:10px}
