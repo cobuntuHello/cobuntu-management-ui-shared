@@ -30,7 +30,7 @@ import { clockOf, money, percent, shortDate, toRate } from "./format";
 import { Result, Upfront, type Parties } from "./MoneyStep";
 import { CardSheet, PriceSheet, RequestSheet } from "./sheets";
 import { BookingRows } from "./bookingRows";
-import { LISTING_PAGE_CSS, themeVars, type ListingTheme } from "./styles";
+import { LISTING_PAGE_CSS, bannerFontCss, themeVars, type ListingTheme } from "./styles";
 import type { ListingTransport } from "./transport";
 import type { BookingAddons, BookingView, CatalogAddon, ListingAddons, ListingDetail, ListingMoney, ListingStatus, Package, Proposal, Seat, Topic, UpfrontAddon } from "./types";
 import { addonCards, addonsSummary, footerAddons, paymentsDue, pickedCards, pickedTotal, type AddonCard } from "./addons";
@@ -390,7 +390,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
     }, [data, seat, transport, after, say]);
 
     const rootStyle = { ...themeVars(theme) } as CSSProperties;
-    const css = merged ? LISTING_PAGE_CSS + MERGED_CSS : LISTING_PAGE_CSS;
+    const css = merged ? LISTING_PAGE_CSS + MERGED_CSS + bannerFontCss(theme) : LISTING_PAGE_CSS;
     if (failed && !data) {
         return (
             <div className={props.layout === "drawer" ? "cbtl cbtl-drw" : "cbtl"} style={rootStyle}><style>{LISTING_PAGE_CSS}</style>
@@ -976,7 +976,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
         const foot = size === "drawer"
             ? [say("mbFrom", { who: owner.name || names.seller }), packageName].filter(Boolean).join(" · ")
             : status === "PENDING" ? say("mbSentTo", { community }) : say("mbListedOn", { community });
-        return <Banner size={size} title={itemName} cover={coverUrl} badge={badge} badgeTone={tone} countdown={size === "page" ? countdown : undefined}
+        return <Banner size={size} title={itemName} badge={badge} badgeTone={tone} countdown={size === "page" ? countdown : undefined}
             dateLine={dateLine} foot={foot} community={parties.community} />;
     }
 

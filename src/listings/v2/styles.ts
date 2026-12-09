@@ -39,6 +39,14 @@ export interface ListingTheme {
      * them see-through too.
      */
     background?: string;
+    /**
+     * The listing banner (option A, the stamp): the LISTING community's own
+     * brand colour as its ground and its heading font for the title. Each
+     * defaults to the page's (`tint`, `display`). `fontUrl` loads a font the
+     * host hasn't (the admin has no community fonts); a host that already
+     * loads it (the community app, via --heading-font) passes only `font`.
+     */
+    banner?: { ground?: string; font?: string; fontUrl?: string; weight?: number };
 }
 
 export function themeVars(t: ListingTheme | undefined): Record<string, string> {
@@ -52,7 +60,22 @@ export function themeVars(t: ListingTheme | undefined): Record<string, string> {
     if (t.radius) v["--cbtl-radius"] = t.radius;
     if (t.strong) v["--cbtl-strong"] = String(t.strong);
     if (t.background) v["--cbtl-page"] = t.background;
+    if (t.banner?.ground) v["--cbtm-ground"] = t.banner.ground;
+    if (t.banner?.font) v["--cbtm-font"] = t.banner.font;
+    if (t.banner?.weight) v["--cbtm-font-weight"] = String(t.banner.weight);
     return v;
+}
+
+/**
+ * The banner font's @font-face, when the host passes a file for it. The family
+ * name is the font's own (quotes and backslashes stripped), the url quoted.
+ */
+export function bannerFontCss(t: ListingTheme | undefined): string {
+    const name = t?.banner?.font?.split(",")[0]?.replace(/["'\\]/g, "").trim();
+    const url = t?.banner?.fontUrl;
+    if (!name || !url || name.startsWith("var(") || !/^https?:\/\//.test(url)) return "";
+    const fmt = /\.woff2(\?|$)/i.test(url) ? "woff2" : /\.woff(\?|$)/i.test(url) ? "woff" : /\.otf(\?|$)/i.test(url) ? "opentype" : "truetype";
+    return `@font-face{font-family:"${name}";src:url("${url.replace(/["\\]/g, "")}") format("${fmt}");font-display:swap}`;
 }
 
 export const LISTING_PAGE_CSS = `

@@ -28,6 +28,7 @@ import { initials, money, percent, shortDate } from "./format";
 import type { AddonCard, FooterAddons, PlatformMark } from "./addons";
 import type { PackagePoint } from "./packagePoints";
 import { ICON, Icon, addonIcon } from "./ui";
+import { INK_GOLD, hexToRgb, parseCssColor, pickInk, stampAlpha } from "./bannerInk";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Icons and the real platform marks
@@ -101,20 +102,86 @@ export function CommunityLogo({ name, icon, size = 28 }: { name: string; icon?: 
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Banner, option C
+// Banner, option A: the stamp (board 12c)
 // ─────────────────────────────────────────────────────────────────────────────
 
-export function Banner({ title, cover, badge, badgeTone, countdown, dateLine, foot, community, size = "page" }: {
-    title: string; cover: string | null;
+/**
+ * The community's logo printed in one ink (bannerInk.ts, stampAlpha), as a
+ * data URL. `undefined` while it loads (the stamp's place stays empty, so the
+ * logo never flashes in its own colours first); null when it can't be printed
+ * (a host that refuses cross-origin reads, a photo used as a logo), and the
+ * banner then shows the logo as it is.
+ */
+function useInkStamp(src: string | null | undefined, ink: string): string | null | undefined {
+    const [url, setUrl] = useState<string | null | undefined>(undefined);
+    useEffect(() => {
+        setUrl(undefined);
+        if (!src || typeof document === "undefined") return;
+        const rgb = hexToRgb(ink);
+        if (!rgb) { setUrl(null); return; }
+        let live = true;
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onerror = () => { if (live) setUrl(null); };
+        img.onload = () => { if (live) setUrl(printStamp(img, rgb)); };
+        img.src = src;
+        return () => { live = false; };
+    }, [src, ink]);
+    return url;
+}
+
+/** Draws a loaded logo in one ink; null when it can't be read or printed. */
+function printStamp(img: HTMLImageElement, rgb: [number, number, number]): string | null {
+    try {
+        const scale = Math.min(1, 320 / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+        const w = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+        const h = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        const ctx = c.getContext("2d");
+        if (!ctx) return null;
+        ctx.drawImage(img, 0, 0, w, h);
+        const px = ctx.getImageData(0, 0, w, h);
+        const alpha = stampAlpha(px.data, w, h);
+        if (!alpha) return null;
+        for (let p = 0; p < w * h; p++) {
+            px.data[p * 4] = rgb[0]; px.data[p * 4 + 1] = rgb[1]; px.data[p * 4 + 2] = rgb[2]; px.data[p * 4 + 3] = alpha[p];
+        }
+        ctx.putImageData(px, 0, 0);
+        return c.toDataURL("image/png");
+    } catch {
+        return null; // a tainted canvas (the host sends no CORS header): the logo shows as it is
+    }
+}
+
+/**
+ * The listing's banner, the tejahouse.com way (option A, picked 9 Dec 2026,
+ * listing canvas board 12c; bannerInk.ts has the why). The community's brand
+ * colour under a paper grain, ONE ink for every word on it, the title in the
+ * community's heading font and leading, the date small and tracked, and the
+ * community's logo printed in the ink as the stamp. No cover, blur, shadow or
+ * tilted card: the cover lives on the item's own page.
+ */
+export function Banner({ title, badge, badgeTone, countdown, dateLine, foot, community, size = "page" }: {
+    title: string;
     badge: string; badgeTone: "live" | "wait" | "paused" | "closed";
     countdown?: string; dateLine?: string; foot: string;
     community: { name: string; icon?: string | null };
     size?: "page" | "drawer";
 }) {
+    const ref = useRef<HTMLElement | null>(null);
+    const [ink, setInk] = useState(INK_GOLD);
+    // The ground is a CSS colour (often a var() from the host), so the ink is
+    // picked from what the browser actually painted.
+    useEffect(() => {
+        const el = ref.current;
+        if (!el || typeof getComputedStyle === "undefined") return;
+        setInk(pickInk(parseCssColor(getComputedStyle(el).backgroundColor)));
+    });
+    const stamp = useInkStamp(community.icon, ink);
+    const hasLogo = !!community.icon;
     return (
-        <section className="cbtm-ban" data-size={size} data-cover={cover ? "" : undefined}>
-            {cover && <span className="cbtm-ban-bg" style={{ backgroundImage: `url("${cover.replace(/"/g, "%22")}")` }} aria-hidden="true" />}
-            <span className="cbtm-ban-tint" aria-hidden="true" />
+        <section ref={ref} className="cbtm-ban" data-size={size} data-bare={hasLogo ? undefined : ""} style={{ "--cbtm-ink": ink } as CSSProperties}>
             <span className="cbtm-ban-grain" aria-hidden="true" />
             <span className="cbtm-ban-text">
                 <span className="cbtm-ban-top">
@@ -125,12 +192,16 @@ export function Banner({ title, cover, badge, badgeTone, countdown, dateLine, fo
                     {countdown && <span className="cbtm-ban-count">{countdown}</span>}
                 </span>
                 <h1 className="cbtm-ban-title">{title}</h1>
-                {dateLine && <span className="cbtm-ban-date">{dateLine}</span>}
-                <span className="cbtm-ban-foot">{size !== "drawer" && <CommunityLogo name={community.name} icon={community.icon} size={26} />}{foot}</span>
+                <span className="cbtm-ban-meta">
+                    {dateLine && <span className="cbtm-ban-date">{dateLine}</span>}
+                    <span className="cbtm-ban-foot">{foot}</span>
+                </span>
             </span>
-            <span className="cbtm-ban-cover">
-                {cover ? <img src={cover} alt="" /> : <CommunityLogo name={community.name} icon={community.icon} size={size === "drawer" ? 56 : 96} />}
-            </span>
+            {hasLogo && (
+                <span className="cbtm-ban-stamp" data-printed={stamp ? "" : undefined}>
+                    {stamp !== undefined && <img src={stamp ?? community.icon!} alt={community.name} />}
+                </span>
+            )}
         </section>
     );
 }
