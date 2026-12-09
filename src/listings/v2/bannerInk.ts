@@ -60,14 +60,19 @@ export function contrast(a: Rgb, b: Rgb): number {
  * The one ink for a ground: gold whenever it reads (4.5:1, body-text
  * contrast, since the date and the "Listed on" line are small), else whichever
  * of cream and near-black reads best. A pale brand colour (a yellow, a white)
- * gets the dark ink; a mid-tone that gold can't clear gets cream.
+ * gets the dark ink; a mid-tone that gold can't clear gets cream. Where
+ * neither reaches 4.5:1, pure white or black.
  */
 export function pickInk(ground: Rgb | null): string {
     if (!ground) return INK_GOLD;
     const gold = hexToRgb(INK_GOLD)!;
     if (contrast(ground, gold) >= 4.5) return INK_GOLD;
     const cream = hexToRgb(INK_CREAM)!, dark = hexToRgb(INK_DARK)!;
-    return contrast(ground, cream) >= contrast(ground, dark) ? INK_CREAM : INK_DARK;
+    const soft = contrast(ground, cream) >= contrast(ground, dark) ? INK_CREAM : INK_DARK;
+    if (contrast(ground, hexToRgb(soft)!) >= 4.5) return soft;
+    // A few mid-tones (a bright green, an orange) sit where neither cream nor
+    // near-black reaches 4.5:1; pure white or black always does.
+    return contrast(ground, [255, 255, 255]) >= contrast(ground, [0, 0, 0]) ? "#ffffff" : "#000000";
 }
 
 /** Solid enough to count as part of the logo (soft antialiased fringes don't). */
