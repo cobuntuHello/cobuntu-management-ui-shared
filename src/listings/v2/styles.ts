@@ -313,6 +313,11 @@ a.cbtl-crumb-link:hover{opacity:.8}
 .cbtl-dbtn[data-kind=primary]{border:none;background:#fff;color:#191714;font-weight:600;padding:0 18px}
 .cbtl-dbtn[data-kind=text]{border:none;color:rgba(255,255,255,.75);text-decoration:underline;text-underline-offset:3px;padding:0 8px}
 .cbtl-dbtn:disabled{opacity:.45;cursor:not-allowed}
+.cbtl-dbar[data-footer]{margin-top:24px;bottom:max(12px,env(safe-area-inset-bottom));z-index:40}.cbtl-dbar[data-footer] .cbtl-dbtn{height:44px}
+.cbtl-dctr{position:relative;display:inline-flex}.cbtl-dctr>.cbtl-dbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#fff}
+.cbtl-dctr-menu{position:absolute;right:0;bottom:calc(100% + 10px);width:300px;max-width:calc(100vw - 32px);display:flex;flex-direction:column;padding:6px;border-radius:14px;background:#fff;border:1px solid var(--cbtl-line);box-shadow:0 16px 40px -12px rgba(0,0,0,.3);z-index:41}
+.cbtl-dctr-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:52px;padding:8px 12px;border:0;border-radius:10px;background:transparent;text-align:left;cursor:pointer;color:var(--cbtl-ink)}
+.cbtl-dctr-item:hover{background:var(--cbtl-sand)}.cbtl-dctr-item b{font-size:14px;font-weight:600}.cbtl-dctr-item small{font-size:12px;color:var(--cbtl-muted);line-height:1.4}
 .cbtl-mk{flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;background:var(--cbtl-sand);color:var(--cbtl-muted);font-size:11px;font-weight:600}
 .cbtl-mk[data-sq]{border-radius:8px}.cbtl-mk[data-pad]{padding:3px}
 .cbtl-mk img{width:100%;height:100%;object-fit:cover}.cbtl-mk[data-pad] img{object-fit:contain}.cbtl-mk i{font-style:normal}
@@ -698,6 +703,7 @@ a.cbtl-crumb-link:hover{opacity:.8}
 .cbtl-sec-badge{top:10px;right:10px}
 .cbtl-dbar{flex-direction:column;align-items:stretch;gap:12px;bottom:8px}
 .cbtl-dbar-moves{width:100%}.cbtl-dbtn{flex:1 1 0;height:44px}.cbtl-dbtn[data-kind=primary]{flex:1.4 1 0}
+.cbtl-dctr{flex:1 1 0}.cbtl-dctr>.cbtl-dbtn{width:100%}.cbtl-dctr-menu{left:0;right:auto;width:min(300px,calc(100vw - 32px))}
 .cbtl-panel{padding:16px}
 .cbtl-panel-body,.cbtl-panel-body[data-every]{grid-template-columns:1fr;justify-items:center}
 .cbtl-lines,.cbtl-every{width:100%}
