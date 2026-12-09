@@ -20,28 +20,29 @@ export const MERGED_CSS = `
 .cbtm-rise>*{animation:cbtm-rise .45s cubic-bezier(.2,.8,.2,1) both}
 .cbtm-rise>*:nth-child(2){animation-delay:60ms}.cbtm-rise>*:nth-child(3){animation-delay:120ms}.cbtm-rise>*:nth-child(4){animation-delay:180ms}.cbtm-rise>*:nth-child(5){animation-delay:240ms}.cbtm-rise>*:nth-child(n+6){animation-delay:300ms}
 
-/* ── the banner, option C ── */
-.cbtm-ban{position:relative;overflow:hidden;display:flex;gap:24px;align-items:center;min-height:240px;padding:28px 28px 28px 32px;border-radius:var(--cbtl-radius);color:#fff;background:linear-gradient(135deg,var(--cbtl-tint),color-mix(in srgb,var(--cbtl-tint) 55%,#000));border-bottom:4px solid color-mix(in srgb,var(--cbtl-tint) 60%,#000)}
-.cbtm-ban-bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(34px) saturate(1.2);transform:scale(1.1)}
-.cbtm-ban-tint{position:absolute;inset:0;background:linear-gradient(100deg,color-mix(in srgb,var(--cbtl-tint) 82%,#000) 0%,color-mix(in srgb,var(--cbtl-tint) 55%,transparent) 70%,transparent)}
-.cbtm-ban:not([data-cover]) .cbtm-ban-tint{background:none}
-.cbtm-ban-grain{position:absolute;inset:0;opacity:.16;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.cbtm-ban-text{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:12px}
-.cbtm-ban-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.cbtm-ban-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--cbtl-gold);color:#2a1d05}
-.cbtm-ban-badge[data-tone="wait"]{background:#fff;color:var(--cbtl-ink)}
-.cbtm-ban-badge[data-tone="paused"],.cbtm-ban-badge[data-tone="closed"]{background:rgba(255,255,255,.18);color:#fff}
-.cbtm-ban-count{font-size:13px;opacity:.9}
-.cbtm-ban-title{margin:0;font-family:var(--cbtl-display);font-weight:var(--cbtl-strong);font-size:40px;line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
-.cbtm-ban-date{font-size:14px;font-weight:600;color:var(--cbtl-gold)}
-.cbtm-ban-foot{display:flex;align-items:center;gap:10px;font-size:13px;opacity:.92}
-.cbtm-ban-cover{position:relative;flex:none;width:190px;height:190px;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 30px rgba(0,0,0,.28);transform:rotate(2deg)}
-.cbtm-ban-cover img{width:100%;height:100%;object-fit:cover;display:block}
-.cbtm-ban[data-size="drawer"]{min-height:0;padding:16px;gap:12px;border-radius:14px}
-.cbtm-ban[data-size="drawer"] .cbtm-ban-title{font-size:20px}
-.cbtm-ban[data-size="drawer"] .cbtm-ban-cover{width:84px;height:84px;transform:none}
-.cbtm-ban[data-size="drawer"] .cbtm-ban-text{gap:6px}
-.cbtm-ban[data-size="drawer"] .cbtm-ban-date{font-size:12px}
+/* ── the banner, option A: the stamp (bannerInk.ts) ── */
+.cbtm-ban{--cbtm-ink:#e0a94e;position:relative;overflow:hidden;isolation:isolate;display:flex;gap:32px;align-items:center;min-height:260px;padding:30px 36px;border-radius:var(--cbtl-radius);background-color:var(--cbtm-ground,var(--cbtl-tint));color:var(--cbtm-ink)}
+.cbtm-ban-grain{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.32;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .35' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");background-size:220px 220px,360px 360px}
+.cbtm-ban-text{position:relative;z-index:1;flex:1 1 0;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.cbtm-ban-top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.cbtm-ban-badge{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 14px;border:1px solid currentColor;border-radius:999px;font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;line-height:1.2}
+.cbtm-ban-badge[data-tone="wait"]{border-style:dashed}
+.cbtm-ban-badge[data-tone="paused"],.cbtm-ban-badge[data-tone="closed"]{opacity:.75}
+.cbtm-ban-count{font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;opacity:.85}
+.cbtm-ban-title{margin:0;font-family:var(--cbtm-font,var(--cbtl-display));font-weight:var(--cbtm-font-weight,400);font-size:52px;line-height:.98;letter-spacing:.005em;text-transform:uppercase;overflow-wrap:anywhere;text-wrap:balance;color:inherit}
+.cbtm-ban-meta{display:flex;flex-direction:column;gap:8px}
+.cbtm-ban-date{font-size:12px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;line-height:1.5}
+.cbtm-ban-foot{font-size:11px;letter-spacing:.16em;text-transform:uppercase;opacity:.8}
+.cbtm-ban-stamp{position:relative;z-index:1;flex:none;width:200px;height:200px;display:flex;align-items:center;justify-content:center}
+.cbtm-ban-stamp img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.cbtm-ban-stamp:not([data-printed]) img{border-radius:12px}
+.cbtm-ban[data-size="drawer"]{min-height:0;padding:16px 18px;gap:14px;border-radius:14px}
+.cbtm-ban[data-size="drawer"] .cbtm-ban-text{gap:10px}
+.cbtm-ban[data-size="drawer"] .cbtm-ban-title{font-size:26px}
+.cbtm-ban[data-size="drawer"] .cbtm-ban-badge{min-height:26px;padding:0 10px;font-size:10px;letter-spacing:.06em}
+.cbtm-ban[data-size="drawer"] .cbtm-ban-stamp{width:72px;height:72px;align-self:flex-start}
+.cbtm-ban[data-size="drawer"] .cbtm-ban-date{font-size:10px;letter-spacing:.12em}
+.cbtm-ban[data-size="drawer"] .cbtm-ban-foot{font-size:10px;letter-spacing:.12em}
 .cbtm-logo{flex:none;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;border-radius:7px;background:#fff;border:1px solid rgba(0,0,0,.08)}
 .cbtm-logo img{width:100%;height:100%;object-fit:cover}
 .cbtm-logo i{font-style:normal;font-size:11px;font-weight:700;color:var(--cbtl-ink)}
@@ -309,9 +310,13 @@ a.cbtm-submit{text-decoration:none}
 
 /* ── narrow: the container, not the window ── */
 @container (max-width:760px){
-  .cbtm-ban{flex-direction:column-reverse;align-items:flex-start;padding:20px}
-  .cbtm-ban-title{font-size:30px}
-  .cbtm-ban-cover{width:120px;height:120px}
+  /* the stamp moves to the top right, the title takes the full width (board 12c, A on a phone) */
+  .cbtm-ban[data-size="page"]{display:block;min-height:0;padding:22px 20px}
+  .cbtm-ban[data-size="page"] .cbtm-ban-text{gap:16px}
+  .cbtm-ban[data-size="page"]:not([data-bare]) .cbtm-ban-top{min-height:96px;align-items:flex-start;padding-right:108px}
+  .cbtm-ban[data-size="page"] .cbtm-ban-badge{font-size:10px;letter-spacing:.08em;padding:0 10px}
+  .cbtm-ban[data-size="page"] .cbtm-ban-title{font-size:40px}
+  .cbtm-ban[data-size="page"] .cbtm-ban-stamp{position:absolute;top:20px;right:20px;width:96px;height:96px}
   .cbtm-strip{grid-template-columns:1fr !important}
   .cbtm-strip-it+.cbtm-strip-it{border-left:0;border-top:1px solid var(--cbtl-line)}
   .cbtm-pt{overflow-x:auto}
