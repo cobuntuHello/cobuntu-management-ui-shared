@@ -102,16 +102,20 @@ export function StatusIcon({ tone, size = 20 }: { tone: Decision["tone"]; size?:
     );
 }
 
-/** A Counter button's choices: new terms of the reviewer's own, which the seller says yes to first. */
+/**
+ * The Counter button: new terms of this side's own, which the other side says
+ * yes to first. It opens the counter window (counterModal.tsx), never a menu
+ * over the bar (Diogo, 9 Dec 2026: "why does this footer open a popover?").
+ */
 export interface CounterMenu {
     label: string;
-    options: Array<{ key: string; label: string; sub?: string; onPick: () => void }>;
+    onOpen: () => void;
 }
 
 /**
  * Where it stands and the moves open now. `counter` adds a Counter button
- * before the primary move (the reviewer's footer: Decline, Counter, Approve),
- * opening its choices above the bar.
+ * before the primary move, so the footer reads Decline, Counter, Approve (the
+ * reviewer) or Decline the offer, Counter, Accept (the seller).
  */
 export function DecisionBar({ decision, onMove, busy, counter, footer }: {
     decision: Decision; onMove: (id: MoveId) => void; busy?: boolean;
@@ -119,30 +123,13 @@ export function DecisionBar({ decision, onMove, busy, counter, footer }: {
     /** The page's footer: sticky at the bottom of the viewport for the whole page. */
     footer?: boolean;
 }) {
-    const [open, setOpen] = useState(false);
-    const hasCounter = !!counter && counter.options.length > 0;
-    // Counter sits just before the primary move, so the order reads Decline, Counter, Approve.
+    // Counter sits just before the primary move.
     const firstPrimary = decision.moves.findIndex((m) => m.primary);
     const at = firstPrimary === -1 ? decision.moves.length : firstPrimary;
-    const counterButton = hasCounter ? (
-        <span key="counter" className="cbtl-dctr">
-            <button type="button" className="cbtl-dbtn" aria-haspopup="menu" aria-expanded={open}
-                disabled={busy} onClick={() => setOpen((v) => !v)}>
-                {counter!.label}
-                <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><polyline points="18 15 12 9 6 15" /></svg>
-            </button>
-            {open && (
-                <span className="cbtl-dctr-menu" role="menu" aria-label={counter!.label}>
-                    {counter!.options.map((o) => (
-                        <button key={o.key} type="button" role="menuitem" className="cbtl-dctr-item"
-                            onClick={() => { setOpen(false); o.onPick(); }}>
-                            <b>{o.label}</b>
-                            {o.sub && <small>{o.sub}</small>}
-                        </button>
-                    ))}
-                </span>
-            )}
-        </span>
+    const counterButton = counter ? (
+        <button key="counter" type="button" className="cbtl-dbtn" aria-haspopup="dialog" disabled={busy} onClick={counter.onOpen}>
+            {counter.label}
+        </button>
     ) : null;
     const buttons = decision.moves.map((m) => (
         <button key={m.id + m.label} type="button" className="cbtl-dbtn"
@@ -153,8 +140,7 @@ export function DecisionBar({ decision, onMove, busy, counter, footer }: {
     ));
     if (counterButton) buttons.splice(at, 0, counterButton);
     return (
-        <div className="cbtl-dbar" role="region" aria-label={decision.eyebrow} data-tone={decision.tone} data-footer={footer ? "" : undefined}
-            onKeyDown={(e) => { if (e.key === "Escape" && open) setOpen(false); }}>
+        <div className="cbtl-dbar" role="region" aria-label={decision.eyebrow} data-tone={decision.tone} data-footer={footer ? "" : undefined}>
             <span className="cbtl-dbar-state">
                 <StatusIcon tone={decision.tone} />
                 <span className="cbtl-dbar-text">

@@ -189,14 +189,15 @@ describe("the reviewer's full page (boards 17a, 17e)", () => {
         expect(screen.getByRole("radio", { name: "Offer another package" }).getAttribute("aria-checked")).toBe("true");
     });
 
-    it("offers a package unasked from the table, sent as new terms", async () => {
+    it("offers a package unasked from the table: the Counter window opens on it and sends it as new terms", async () => {
         const t = pbn("community");
         mountReviewer(t);
         const table = await screen.findByRole("table", undefined, { timeout: 5000 });
         expect(screen.queryByRole("region", { name: "Your answer" })).toBeNull();
         fireEvent.click(within(table).getByRole("button", { name: "Offer Self-run" }));
-        expect(within(answerFoot()).getByText("Offer Self-run")).toBeTruthy();
-        fireEvent.click(within(answerFoot()).getByRole("button", { name: "Submit" }));
+        const dlg = screen.getByRole("dialog");
+        expect(within(dlg).getByRole("radio", { name: /^Self-run/ }).getAttribute("aria-checked")).toBe("true");
+        fireEvent.click(within(dlg).getByRole("button", { name: "Send Self-run to Impact Hub Porto" }));
         await waitFor(() => expect(t.propose).toHaveBeenCalledWith({ packageId: "self" }));
     });
 
