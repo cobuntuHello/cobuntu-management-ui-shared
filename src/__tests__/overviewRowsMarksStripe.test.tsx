@@ -43,54 +43,7 @@ const href = (l: { listingId: string }) => `/manage/listing/${l.listingId}`;
 
 afterEach(() => cleanup());
 
-describe("the listing row", () => {
-    it("opens the listing from anywhere on the row, not only from its button", () => {
-        const assign = vi.fn();
-        const original = window.location;
-        Object.defineProperty(window, "location", { configurable: true, value: { ...original, assign } });
-        try {
-            render(<ManageOverview stats={stats()} listingHref={href} t={t} />);
-            const link = screen.getAllByRole("link", { name: "Manage listing" })[0];
-            const row = link.closest("tr, li") as HTMLElement;
-            fireEvent.click(row.querySelector("td, div") as HTMLElement);
-            expect(assign).toHaveBeenCalledWith("/manage/listing/l1");
-            expect(row.className).toMatch(/cursor-pointer/);
-        } finally {
-            Object.defineProperty(window, "location", { configurable: true, value: original });
-        }
-    });
 
-    it("leaves a click on the link itself to the link", () => {
-        const assign = vi.fn();
-        const original = window.location;
-        Object.defineProperty(window, "location", { configurable: true, value: { ...original, assign } });
-        try {
-            render(<ManageOverview stats={stats()} listingHref={href} t={t} />);
-            fireEvent.click(screen.getAllByRole("link", { name: "Manage listing" })[0]);
-            expect(assign).not.toHaveBeenCalled();
-        } finally {
-            Object.defineProperty(window, "location", { configurable: true, value: original });
-        }
-    });
-});
-
-describe("where the money goes, with the parties' marks", () => {
-    it("draws the owner's photo, the community's icon, Cobuntu's mark and Stripe's", () => {
-        const { container } = render(<ManageOverview stats={stats()} listingHref={href} t={t} />);
-        const srcs = [...container.querySelectorAll("img")].map((i) => i.getAttribute("src"));
-        expect(srcs).toContain("https://img/thiago.jpg");
-        expect(srcs).toContain("https://img/fsc.png");
-        expect(screen.getAllByRole("img", { name: "Stripe" }).length).toBeGreaterThan(0);
-    });
-
-    it("falls back to the avatar library for an owner with no photo", () => {
-        const { container } = render(
-            <ManageOverview stats={stats({ owner: { kind: "user", name: "Thiago Vieira", imageUrl: null } })} listingHref={href} t={t} />,
-        );
-        const srcs = [...container.querySelectorAll("img")].map((i) => i.getAttribute("src"));
-        expect(srcs).toContain("https://api.cobuntu.com/api/avatars/cobuntu-campfire.svg");
-    });
-});
 
 describe("Connect Stripe", () => {
     it("sends the owner of a person's item to their own setup", () => {

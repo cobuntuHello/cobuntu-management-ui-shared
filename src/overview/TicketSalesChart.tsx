@@ -31,6 +31,11 @@ export interface TicketSalesChartProps {
   onSeeCommunities?: () => void;
   /** Opens the Share dialog, from the empty state before the first sale. Omitted, no button. */
   onShare?: () => void;
+  /**
+   * A product or a course: the same chart in its own words ("Sales", "Students",
+   * "Share the course"). Absent: an event's tickets.
+   */
+  item?: "product" | "course";
   /** Today, for tests. */
   now?: Date;
 }
@@ -96,7 +101,13 @@ export function salesBuckets(
 /** The ghost bars behind the empty state: a chart's shape, no data. */
 const GHOST = [18, 26, 22, 34, 30, 40, 28, 46, 38, 52, 44, 36, 58, 48, 42, 62, 54, 46, 66, 58, 50, 70, 60, 52, 74, 64, 56, 68, 60, 50];
 
-export function TicketSalesChart({ stats, extras, t, locale, cash, onSeeCommunities, onShare, now }: TicketSalesChartProps) {
+export function TicketSalesChart({ stats, extras, t, locale, cash, onSeeCommunities, onShare, item, now }: TicketSalesChartProps) {
+  /* The words that name what is sold: tickets, sales or students. */
+  const words = item === "course"
+    ? { title: "overviewChartTitleItem", units: "overviewStudents", none: "overviewChartNoSalesTitleCourse", share: "overviewChartShareCourse", sold: "overviewStudents" }
+    : item === "product"
+      ? { title: "overviewChartTitleItem", units: "overviewSales", none: "overviewChartNoSalesTitleItem", share: "overviewChartShareProduct", sold: "overviewSales" }
+      : { title: "overviewChartTitle", units: "overviewChartTickets", none: "overviewChartNoSalesTitle", share: "overviewChartShare", sold: "overviewChartTicketsSold" };
   const [period, setPeriod] = useState<Period>("30");
   const [measure, setMeasure] = useState<Measure>("tickets");
   const [active, setActive] = useState<number | null>(null);
@@ -143,12 +154,12 @@ export function TicketSalesChart({ stats, extras, t, locale, cash, onSeeCommunit
     <section className="cw2-sales" aria-labelledby="cw2-sales-h">
       <style>{SALES_CSS}</style>
       <div className="flex flex-wrap items-center gap-3">
-        <h2 id="cw2-sales-h" className="m-0 text-[18px] font-semibold text-zinc-900">{t("overviewChartTitle")}</h2>
+        <h2 id="cw2-sales-h" className="m-0 text-[18px] font-semibold text-zinc-900">{t(words.title)}</h2>
         <span className="flex-1" />
         <div className="cw2-seg" role="group" aria-label={t("overviewChartMeasure")}>
           {(["tickets", "revenue"] as Measure[]).map((m) => (
             <button key={m} type="button" aria-pressed={measure === m} onClick={() => setMeasure(m)}>
-              {m === "tickets" ? t("overviewChartTickets") : t("overviewChartRevenue")}
+              {m === "tickets" ? t(words.units) : t("overviewChartRevenue")}
             </button>
           ))}
         </div>
@@ -203,12 +214,12 @@ export function TicketSalesChart({ stats, extras, t, locale, cash, onSeeCommunit
               <span className="cw2-sales-zero-ico" aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><line x1="4" y1="20" x2="20" y2="20" /><rect x="6" y="11" width="3" height="6" rx="1" /><rect x="11" y="7" width="3" height="10" rx="1" /><rect x="16" y="13" width="3" height="4" rx="1" /></svg>
               </span>
-              <p className="cw2-sales-zero-t">{t(neverSold ? "overviewChartNoSalesTitle" : "overviewChartPeriodEmptyTitle")}</p>
+              <p className="cw2-sales-zero-t">{t(neverSold ? words.none : "overviewChartPeriodEmptyTitle")}</p>
               <p className="cw2-sales-zero-s">{t(neverSold || period === "all" ? "overviewChartNoSalesBody" : "overviewChartPeriodEmptyBody")}</p>
               {onShare && (
                 <button type="button" className="cw2-sales-share" onClick={onShare}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /><polyline points="16 6 12 2 8 6" /><line x1="12" y1="2" x2="12" y2="15" /></svg>
-                  {t("overviewChartShare")}
+                  {t(words.share)}
                 </button>
               )}
             </div>
@@ -269,7 +280,7 @@ export function TicketSalesChart({ stats, extras, t, locale, cash, onSeeCommunit
               <span><i className="cw2-sales-other" aria-hidden="true" />{t("overviewChartOthers")} <b>{formatCount(Math.max(0, stats.sold - (ownListing?.sold ?? 0)), locale)}</b></span>
             </>
           ) : (
-            <span><i className="cw2-sales-own" aria-hidden="true" />{t("overviewChartTicketsSold")} <b>{formatCount(stats.sold, locale)}</b></span>
+            <span><i className="cw2-sales-own" aria-hidden="true" />{t(words.sold)} <b>{formatCount(stats.sold, locale)}</b></span>
           )}
           <span className="flex-1" />
           {onSeeCommunities && (

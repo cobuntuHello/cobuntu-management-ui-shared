@@ -48,6 +48,8 @@ export interface EventPayoutsCardProps {
      * and that Premium takes nothing. Null or absent: no Premium block.
      */
     premiumHref?: string | null;
+    /** A product or a course: "Sales" and the item payout line. Absent: an event's tickets. */
+    item?: "product" | "course";
     t: T;
     cash: (n: number) => string;
     locale: string;
@@ -64,7 +66,7 @@ function StripeMark() {
     );
 }
 
-export function EventPayoutsCard({ money, destination: dest, payee, connectStripeHref, premiumHref, t, cash, locale }: EventPayoutsCardProps) {
+export function EventPayoutsCard({ money, destination: dest, payee, connectStripeHref, premiumHref, item, t, cash, locale }: EventPayoutsCardProps) {
     const connected = dest.connected;
     const pending = money.held + money.due;
 
@@ -114,7 +116,7 @@ export function EventPayoutsCard({ money, destination: dest, payee, connectStrip
                 <span className="cw2-pay-grow" />
                 {chip}
             </div>
-            <p className="cw2-pay-account">{connected ? account : t("feesPaysOutEvent")}</p>
+            <p className="cw2-pay-account">{connected ? account : t(item ? "feesPaysOutItem" : "feesPaysOutEvent")}</p>
 
             {/*
               * The box: the next payout once an account is connected; without
@@ -137,7 +139,7 @@ export function EventPayoutsCard({ money, destination: dest, payee, connectStrip
             {b && (
                 <dl className="cw2-pay-lines">
                     <div className="cw2-pay-row">
-                        <dt>{t("overviewTicketSalesLine")}</dt>
+                        <dt>{t(item ? "overviewSalesLine" : "overviewTicketSalesLine")}</dt>
                         <dd>{cash(money.gross)}</dd>
                     </div>
                     {lines.map((l) => (
