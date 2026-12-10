@@ -483,6 +483,9 @@ export {
   mentionHref,
   mentionUrlTransform,
   richTextToPlain,
+  looksLikeLegacyHtml,
+  legacyHtmlToMarkdown,
+  toMarkdownSource,
   type MentionPerson,
 } from "./editor/richText";
 
