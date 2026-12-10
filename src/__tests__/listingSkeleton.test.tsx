@@ -136,6 +136,13 @@ describe("the listing page's loading skeleton", () => {
         expect(screen.getByText("Loading…")).toBeTruthy();
     });
 
+    it("keeps the trail inside a phone's width: a shorter trail, the buttons on their own row", () => {
+        expect(SKELETON_CSS).toMatch(/\.cbtm-sk-trail\{flex-wrap:wrap/);
+        expect(SKELETON_CSS).toMatch(/\.cbtm-sk-trail>\.cbtm-sk-gap\{flex:1 0 100%/);
+        mount(transport());
+        expect(skeleton()!.querySelector(".cbtm-sk-trail .cbtm-sk-gap")).toBeTruthy();
+    });
+
     it("stops the shimmer for people who ask for less motion", () => {
         expect(SKELETON_CSS).toMatch(/@media \(prefers-reduced-motion:reduce\)\{\.cbtm-sk-b::after\{animation:none/);
     });
