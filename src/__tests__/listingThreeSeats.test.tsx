@@ -354,3 +354,39 @@ describe("the side panel's four choices (board 15c)", () => {
         expect(t.respond).not.toHaveBeenCalled();
     });
 });
+
+/*
+ * Nothing to agree (a community listing its own event, or a free event): the
+ * page said "Not agreed yet" and kept an empty footer with a dead Submit, as
+ * if the seller still owed an answer.
+ */
+describe("the seller's seat with no terms to agree", () => {
+    /** The listing with no rate and no package, as an approved own listing arrives. */
+    async function noTerms(over: Record<string, unknown>, ownedBy?: { id: string; name: string }) {
+        const t = pbn("seller", { addons: "none", packages: false, ownedBy });
+        const base = await (t.listing as any)();
+        (t.listing as any).mockImplementation(async () => ({ ...base, commissionRate: null, packageId: null, package: null, ...over }));
+        return t;
+    }
+
+    it("on a community's own listing: says there is no commission, and shows no footer", async () => {
+        mountSeller(await noTerms({}, { id: "pbn", name: "PBN" }));
+        expect((await screen.findAllByText("No commission, your own listing")).length).toBeGreaterThan(0);
+        expect(screen.queryByText("Not agreed yet")).toBeNull();
+        expect(screen.queryByRole("region", { name: "Your listing" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Submit" })).toBeNull();
+    });
+
+    it("on a free event: says there is no commission", async () => {
+        mountSeller(await noTerms({ isPaid: false, listingPrice: null }));
+        expect((await screen.findAllByText("No commission, free event")).length).toBeGreaterThan(0);
+        expect(screen.queryByText("Not agreed yet")).toBeNull();
+        expect(screen.queryByRole("region", { name: "Your listing" })).toBeNull();
+    });
+
+    it("on a paid listing of someone else's community: still not agreed", async () => {
+        mountSeller(await noTerms({}));
+        expect((await screen.findAllByText("Not agreed yet")).length).toBeGreaterThan(0);
+        expect(screen.queryByText(/^No commission,/)).toBeNull();
+    });
+});

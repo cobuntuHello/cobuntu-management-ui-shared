@@ -664,6 +664,9 @@ export const LISTING_PAGE_COPY = {
     msPackage: "Your package",
     msTerms: "Your terms",
     msNotAgreed: "Not agreed yet",
+    // In place of "Not agreed yet" where there is nothing to agree.
+    msOwnNoCommission: "No commission, your own listing",
+    msFreeNoCommission: "No commission, free event",
     msTickets: "Tickets",
     msSales: "Sales",
     msSeats: "Seats",
