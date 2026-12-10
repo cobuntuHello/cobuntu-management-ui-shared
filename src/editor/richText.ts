@@ -194,7 +194,8 @@ export function looksLikeLegacyHtml(text: string | null | undefined): boolean {
 
 function decodeEntities(s: string): string {
   return s
-    .replace(/&nbsp;|&#160;|&#xa0;/gi, " ")
+    // The old editor wrote spaces as &nbsp; and sometimes as the character itself.
+    .replace(/&nbsp;|&#160;|&#xa0;|\u00a0/gi, " ")
     .replace(/&lt;/gi, "<")
     .replace(/&gt;/gi, ">")
     .replace(/&quot;/gi, '"')

@@ -25,6 +25,10 @@ describe("legacyHtmlToMarkdown", () => {
     expect(legacyHtmlToMarkdown('<ol><li data-list="bullet">A</li><li data-list="bullet">B</li></ol>')).toBe("- A\n- B");
   });
 
+  it("turns a literal no-break space into a plain one", () => {
+    expect(legacyHtmlToMarkdown("<p>Why\u00a0&amp;\u00a0How</p>")).toBe("Why & How");
+  });
+
   it("drops empty paragraphs instead of leaving blank runs", () => {
     expect(legacyHtmlToMarkdown("<p>A</p><p><br></p><p><br></p><p>B</p>")).toBe("A\n\nB");
   });
@@ -51,7 +55,8 @@ describe("detection", () => {
 
 describe("MarkdownEditor", () => {
   it("shows an HTML description as text, with the count of what is shown", () => {
-    render(<MarkdownEditor value="<p>Why&nbsp;&amp;&nbsp;How</p>" onChange={() => {}} mentions={false} images={false} />);
+    // A JS string, as stored: a JSX string attribute would decode the entities first.
+    render(<MarkdownEditor value={"<p>Why&nbsp;&amp;&nbsp;How</p>"} onChange={() => {}} mentions={false} images={false} />);
     const box = screen.getByRole("textbox") as HTMLTextAreaElement;
     expect(box.value).toBe("Why & How");
     expect(screen.getByText("9 / 2000")).toBeTruthy();
