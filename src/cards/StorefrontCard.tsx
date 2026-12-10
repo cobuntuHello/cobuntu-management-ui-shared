@@ -132,12 +132,12 @@ export function StorefrontCard({
             taxonomy. Mirrors the two community-app cards. */}
         {isEvent
           ? data.dateLabel && (
-              <div className="text-[12px] font-semibold uppercase tracking-wide text-zinc-400">
+              <div className="text-[12.5px] font-medium text-zinc-400">
                 {data.dateLabel}
               </div>
             )
           : data.taxonomy && (
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400">
+              <div className="text-[12.5px] font-medium text-zinc-400">
                 {data.taxonomy}
               </div>
             )}

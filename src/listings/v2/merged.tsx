@@ -19,8 +19,8 @@
  *   CommunityAsks  the community's seat beside the chat: answer each, Submit
  *
  * Style rules the boards were approved under: one accent (the community's
- * brand colour), buttons keep their normal design, the 3D edge only on what
- * you pick (add-on cards, answer choices), info flat. No emojis, no em dashes.
+ * brand colour) marking what is picked, buttons keep their normal design,
+ * every card flat with a hairline. No emojis, no em dashes.
  */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Say } from "./copy";
@@ -299,7 +299,8 @@ export function SummaryStrip({ items }: { items: Array<{ key: string; icon: stri
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// A section's heading: the tilted badge and its two sparks
+// A section's heading: a grey icon circle beside the title (its two spark
+// marks stay in the markup and are hidden by the stylesheet)
 // ─────────────────────────────────────────────────────────────────────────────
 
 export function SectionHead({ icon, title, sub, id }: { icon: string; title: string; sub?: string; id?: string }) {
@@ -490,7 +491,7 @@ export function AddonCardView({ say, card, cur, community, cover, onToggle, onCa
     return <div className="cbtm-ao" data-state={card.state} data-failed={card.failed ? "" : undefined} style={{ animationDelay: `${delay}ms` }}>{body}</div>;
 }
 
-/** No add-ons: a dashed card and its tilted badge (board 13f). */
+/** No add-ons: a dashed card and its icon circle (board 13f). */
 export function AddonsEmpty({ say, community }: { say: Say; community: string }) {
     return (
         <div className="cbtm-empty" data-what="addons">

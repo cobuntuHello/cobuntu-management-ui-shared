@@ -212,7 +212,7 @@ export function DealSpine({
          */
         <Card className="overflow-hidden text-[var(--ink)]">
             <div className="p-4 sm:p-5">
-                <p className="text-[11px] font-bold uppercase tracking-[.13em] text-[var(--ink-3)]">
+                <p className="text-[12.5px] font-medium text-[var(--ink-3)]">
                     {label("spineHeading", `${communityName}'s cut`)}
                 </p>
                 {/*
@@ -254,7 +254,7 @@ export function DealSpine({
                       * fee lives in the commission, so percentages add up and
                       * this stays in %.
                       */}
-                    <p className="text-[11px] font-bold uppercase tracking-[.13em] text-[var(--ink-3)]">
+                    <p className="text-[12.5px] font-medium text-[var(--ink-3)]">
                         {say("spineCommissionSplit", { rate: shown }, `Where the ${shown}% commission goes`)}
                     </p>
                     <dl className="mt-3 space-y-2" data-testid="spine-commission-split">
@@ -293,7 +293,7 @@ export function DealSpine({
                       */}
                     {euro ? (
                         <div className="mt-4 border-t border-[var(--line-soft)] pt-4">
-                            <p className="text-[11px] font-bold uppercase tracking-[.13em] text-[var(--ink-3)]">
+                            <p className="text-[12.5px] font-medium text-[var(--ink-3)]">
                                 {say("spineEuroHeading", { price: eur(samplePrice as number) }, `On a ${eur(samplePrice as number)} ticket, where every euro goes`)}
                             </p>
                             <div className="mt-3 flex h-3 w-full gap-[2px] overflow-hidden rounded-full">
@@ -321,7 +321,7 @@ export function DealSpine({
                         </div>
                     ) : (
                         <div className="mt-4 border-t border-[var(--line-soft)] pt-4">
-                            <p className="text-[11px] font-bold uppercase tracking-[.13em] text-[var(--ink-3)]">
+                            <p className="text-[12.5px] font-medium text-[var(--ink-3)]">
                                 {label("spineSplitHeading", "Every sale, split")}
                             </p>
                             <div className="mt-3 flex h-3 w-full gap-[2px] overflow-hidden rounded-full" role="img"

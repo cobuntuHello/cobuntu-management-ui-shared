@@ -35,7 +35,7 @@ export function AccessSummaryCard({ kind, see, act }: { kind: CreateKindV2; see:
           <HeadIcon size={17} />
         </span>
         <span className="flex flex-1 flex-col gap-0.5">
-          <span className="text-[11px] font-semibold uppercase tracking-[.06em] text-zinc-400">{t("heading")}</span>
+          <span className="text-[12.5px] font-medium text-zinc-400">{t("heading")}</span>
           <b className="text-[15px] font-semibold text-zinc-900">{t(`combos.${combo.key}`, { act: verb, kind })}</b>
           <span className="text-[13px] leading-snug text-zinc-600">{t(`combos.${combo.key}Line`, { act: verb, kind })}</span>
         </span>
@@ -95,14 +95,14 @@ function Lane({ icon, who, path, steps, kind, first, t }: {
           return (
             <span key={label} className="relative z-[1] flex flex-col items-center gap-1.5 text-center">
               <span
-                className="cw2-pop relative flex h-9 w-9 items-center justify-center rounded-[13px] box-border"
+                className="cw2-pop relative flex h-9 w-9 items-center justify-center rounded-full box-border"
                 style={{
                   animationDelay: `${(first ? 0.35 : 0.65) + i * 0.1}s`,
                   ...(k === "y"
-                    ? { background: "var(--cw2-wash)", border: "2px solid color-mix(in srgb, var(--cw2-accent) 40%, #fff)", color: "var(--cw2-ink)" }
+                    ? { background: "var(--cw2-wash)", border: "1px solid color-mix(in srgb, var(--cw2-accent) 40%, #fff)", color: "var(--cw2-ink)" }
                     : k === "l"
-                      ? { background: "#fff", border: "2px dashed var(--cw2-accent)", color: "var(--cw2-ink)" }
-                      : { background: "#f4f4f5", border: "2px solid #e4e4e7", color: "#c4c4c8" }),
+                      ? { background: "#fff", border: "1px dashed var(--cw2-accent)", color: "var(--cw2-ink)" }
+                      : { background: "rgba(21,21,21,.04)", border: "1px solid rgba(21,21,21,.08)", color: "rgba(21,21,21,.3)" }),
                 }}
               >
                 <Icon size={16} />

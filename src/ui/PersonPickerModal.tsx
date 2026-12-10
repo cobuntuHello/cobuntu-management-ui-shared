@@ -783,7 +783,7 @@ export function PersonPickerModal({
                             <div className="px-5 sm:px-6 py-3 border-b border-zinc-100 space-y-2.5">
                                 {shortcuts.map((row) => (
                                     <div key={row.label}>
-                                        <p className="m-0 mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.07em] text-zinc-400">
+                                        <p className="m-0 mb-1.5 text-[12.5px] font-medium text-zinc-400">
                                             {row.label}
                                         </p>
                                         <div className="flex flex-wrap gap-1.5">
@@ -978,7 +978,7 @@ export function PersonPickerModal({
                             ) : (
                                 groups.map((g) => (
                                     <div key={g.name}>
-                                        <p className="px-5 sm:px-6 pt-3 pb-1 m-0 text-[10.5px] font-semibold uppercase tracking-[0.07em] text-zinc-400">
+                                        <p className="px-5 sm:px-6 pt-3 pb-1 m-0 text-[12.5px] font-medium text-zinc-400">
                                             {g.name}
                                         </p>
                                         {g.people.map((p) => (
@@ -990,7 +990,7 @@ export function PersonPickerModal({
 
                             {!rosterLoading && outsiders && outsiderHits.length > 0 && (
                                 <div>
-                                    <p className="px-5 sm:px-6 pt-3 pb-1 m-0 text-[10.5px] font-semibold uppercase tracking-[0.07em] text-zinc-400">
+                                    <p className="px-5 sm:px-6 pt-3 pb-1 m-0 text-[12.5px] font-medium text-zinc-400">
                                         {outsiders.label}
                                     </p>
                                     {outsiderHits.map((o) => (
@@ -1027,7 +1027,7 @@ export function PersonPickerModal({
                         {multiple && picked.length > 0 && (
                             <div className="px-5 sm:px-6 py-3 border-t border-zinc-100 bg-zinc-50/60">
                                 <div className="flex items-baseline justify-between mb-2">
-                                    <p className="m-0 text-[10.5px] font-semibold uppercase tracking-[0.07em] text-zinc-400">
+                                    <p className="m-0 text-[12.5px] font-medium text-zinc-400">
                                         {copy.selectedTitle}
                                     </p>
                                     <button

@@ -410,7 +410,7 @@ export function ListingFilterBar({
                 const current = value[f.key] ?? neutral;
                 return (
                   <div key={f.key} className="pt-4">
-                    <p className="m-0 mb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-zinc-400">{f.title}</p>
+                    <p className="m-0 mb-2 text-[12.5px] font-medium text-zinc-400">{f.title}</p>
                     <div className="flex flex-col gap-0.5">
                       {[{ value: neutral, label: t.all }, ...f.options].map((o) => {
                         const on = current === o.value;

@@ -87,7 +87,7 @@ export function PackageStep({ kind, itemName, communityName, packages, tiers, va
   return (
     <div className="cw2 relative">
       <WizardMotionStyles />
-      <p className="mt-6 text-[11px] font-bold uppercase tracking-[.1em] text-[#8a6a52]">{tt("heading")}</p>
+      <p className="mt-6 text-[12.5px] font-medium text-zinc-400">{tt("heading")}</p>
       <CreateTracker kind={kind} position={{ at: 1, listIt: "now" }} className="cw2-rise mt-2.5" />
 
       {menu.length > 1 && tier && (
@@ -108,7 +108,7 @@ export function PackageStep({ kind, itemName, communityName, packages, tiers, va
       )}
 
       <div className="mt-6 flex items-baseline gap-2">
-        <p className="m-0 flex-1 text-[11px] font-bold uppercase tracking-[.1em] text-[#8a6a52]">{t("compare")}</p>
+        <p className="m-0 flex-1 text-[12.5px] font-medium text-zinc-400">{t("compare")}</p>
         <span className="text-xs text-zinc-500">{t("offered", { count: cols, community: communityName })}</span>
       </div>
       <div className="cw2-card mt-2.5 overflow-x-auto">
@@ -160,7 +160,7 @@ export function PackageStep({ kind, itemName, communityName, packages, tiers, va
         </div>
       </div>
 
-      <p className="mb-0 mt-7 text-[11px] font-bold uppercase tracking-[.1em] text-[#8a6a52]">
+      <p className="mb-0 mt-7 text-[12.5px] font-medium text-zinc-400">
         {picked ? t("whereSaleGoesWith", { package: picked.name }) : t("whereSaleGoes")}
       </p>
       {tier && (picked ? (
@@ -202,7 +202,7 @@ export function PackageStep({ kind, itemName, communityName, packages, tiers, va
 }
 
 function Label({ children }: { children: React.ReactNode }) {
-  return <div className="border-t border-zinc-100 bg-white px-4 py-3.5 text-[13px] font-semibold text-[#8a6a52]">{children}</div>;
+  return <div className="border-t border-zinc-100 bg-white px-4 py-3.5 text-[13px] font-medium text-zinc-500">{children}</div>;
 }
 
 type T = ReturnType<typeof useSharedT>;
@@ -283,7 +283,7 @@ function PremiumUpsell({ more, price, kind, onSeePremium, onHide, t }: {
   more: string; price: string; kind: CreateKindV2; onSeePremium: () => void; onHide: () => void; t: T;
 }) {
   return (
-    <div className="relative mt-3.5 flex items-center gap-3.5 rounded-2xl border-b-4 border-[#0d121c] bg-[#1d2433] py-4 pl-[18px] pr-[52px] text-[#f4ebe1]">
+    <div className="relative mt-3.5 flex items-center gap-3.5 rounded-2xl border-[#0d121c] bg-[#1d2433] py-4 pl-[18px] pr-[52px] text-[#f4ebe1]">
       <span className="flex flex-1 flex-col gap-0.5">
         <span className="text-3xl font-semibold leading-none text-white" style={{ fontFamily: "var(--heading-font, inherit)" }}>+{more}</span>
         <span className="text-[13px] leading-snug text-[#d9cfc4]">{t("premiumMore", { price, kind })}</span>

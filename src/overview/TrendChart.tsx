@@ -96,7 +96,7 @@ export function TrendChart({
     return (
         <figure className="m-0 flex h-full flex-col rounded-xl border border-zinc-200/70 bg-white p-4">
             <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-[.1em] text-zinc-400">
+                <span className="text-[12.5px] font-medium text-zinc-400">
                     {earned ? t("overviewTrendTitle") : t("overviewTrendTitleViews")}
                 </span>
                 <span className="text-[12px] text-zinc-500">

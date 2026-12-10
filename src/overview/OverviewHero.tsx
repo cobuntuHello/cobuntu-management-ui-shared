@@ -43,7 +43,7 @@ export function OverviewHero({
         <div className="grid gap-5 rounded-2xl border border-zinc-200/70 bg-zinc-50 p-5 sm:p-7 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-8">
             <div className="flex flex-col justify-between gap-5">
                 <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[.1em] text-zinc-500">{label}</p>
+                    <p className="text-[12.5px] font-medium text-zinc-500">{label}</p>
                     <p className="mt-2 text-[44px] font-bold leading-none tracking-tight tabular-nums text-emerald-800 sm:text-[52px]">{value}</p>
                     {sub ? <div className="mt-2 text-[13.5px] leading-snug text-zinc-500">{sub}</div> : null}
                 </div>

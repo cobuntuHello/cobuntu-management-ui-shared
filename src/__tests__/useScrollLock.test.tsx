@@ -86,19 +86,18 @@ describe("useScrollLock", () => {
 });
 
 describe("WHOLE_ROW_TONES", () => {
-  it("gives each whole-item row its own tone, and ROW_TINT exposes them by the same names", () => {
+  it("gives every whole-item row the same neutral icon well, and ROW_TINT exposes them by the same names", () => {
+    const well = { bg: "rgba(21,21,21,.06)", fg: "rgba(21,21,21,.64)" };
     expect(WHOLE_ROW_TONES).toEqual({
-      capacity: { bg: "#e0f2fe", fg: "#0369a1" },
-      form: { bg: "#f3e8ff", fg: "#7e22ce" },
-      memberPrices: { bg: "#fef3c7", fg: "#b45309" },
-      approval: { bg: "#ccfbf1", fg: "#0f766e" },
-      included: { bg: "#dcfce7", fg: "#15803d" },
-      donations: { bg: "#ffe4e6", fg: "#be123c" },
+      capacity: well,
+      form: well,
+      memberPrices: well,
+      approval: well,
+      included: well,
+      donations: well,
     });
     for (const [k, t] of Object.entries(WHOLE_ROW_TONES)) {
       expect(ROW_TINT[k as keyof typeof ROW_TINT]).toEqual({ background: t.bg, color: t.fg });
     }
-    const bgs = Object.values(WHOLE_ROW_TONES).map((t) => t.bg);
-    expect(new Set(bgs).size).toBe(bgs.length);
   });
 });

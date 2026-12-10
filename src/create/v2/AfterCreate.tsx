@@ -105,9 +105,9 @@ export function CreatedStep({ kind, name, preview, onViewPage, onManage }: Creat
       <WizardMotionStyles />
       <ConfettiRain />
       <Hero title={t("title")} body={kind === "event" ? t("bodyEvent", { name }) : t("bodyOther", { name, kind })} />
-      <p className="mt-6 text-[11px] font-bold uppercase tracking-[.1em] text-[#8a6a52]">{tt("heading")}</p>
+      <p className="mt-6 text-[12.5px] font-medium text-zinc-400">{tt("heading")}</p>
       <CreateTracker kind={kind} position={{ at: 1, listIt: "next" }} className="cw2-rise mt-2.5" />
-      <div className="cw2-rise cw2-tilt mt-[18px] rounded-[22px] border-2 border-b-4 p-3.5" style={{ background: "var(--cw2-wash)", borderColor: "#f1dccb" }}>
+      <div className="cw2-rise cw2-tilt mt-[18px] rounded-[14px] border p-3.5" style={{ background: "#fff", borderColor: "rgba(21,21,21,.08)" }}>
         <p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-zinc-600">
           <Lock size={13} />
           {t("privateNote")}
@@ -149,14 +149,14 @@ export function LiveStep({ kind, name, communityName, preview, link, onViewPage,
         title={t("title")}
         body={kind === "event" ? t("bodyEvent", { name, community: communityName }) : t("bodyOther", { name, community: communityName, kind })}
       />
-      <div className="cw2-rise cw2-tilt mt-[18px] rounded-[22px] border-2 border-b-4 p-3.5" style={{ background: "var(--cw2-wash)", borderColor: "#f1dccb" }}>
+      <div className="cw2-rise cw2-tilt mt-[18px] rounded-[14px] border p-3.5" style={{ background: "#fff", borderColor: "rgba(21,21,21,.08)" }}>
         {preview}
         <div className="mt-2.5 flex h-11 items-center gap-2.5 rounded-xl bg-zinc-900 py-0 pl-4 pr-2 text-white">
           <span className="min-w-0 flex-1 truncate text-sm">{link}</span>
           <button
             type="button"
             onClick={copy}
-            className="flex h-8 items-center gap-1.5 rounded-lg bg-white/15 px-3.5 text-xs font-semibold uppercase tracking-[.06em]"
+            className="flex h-8 items-center gap-1.5 rounded-lg bg-white/15 px-3.5 text-xs font-medium"
           >
             {copied ? <Check size={13} /> : <Copy size={13} />}
             {copied ? t("copied") : t("copy")}
@@ -198,7 +198,7 @@ export function WaitingStep({ kind, name, communityName, preview, onManage }: Wa
     <div className="cw2 relative">
       <WizardMotionStyles />
       <Hero title={t("title")} body={t("body", { name, community: communityName })} icon={<Clock size={34} strokeWidth={3} />} />
-      <div className="cw2-rise cw2-tilt mt-[18px] rounded-[22px] border-2 border-b-4 p-3.5" style={{ background: "var(--cw2-wash)", borderColor: "#f1dccb" }}>
+      <div className="cw2-rise cw2-tilt mt-[18px] rounded-[14px] border p-3.5" style={{ background: "#fff", borderColor: "rgba(21,21,21,.08)" }}>
         <p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-zinc-600">
           <Lock size={13} />
           {t("privateNote")}

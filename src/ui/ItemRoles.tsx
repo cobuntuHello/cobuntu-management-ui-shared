@@ -52,7 +52,7 @@ export function ItemRoleRadioList({
     const headingId = useId();
     return (
         <div className="flex flex-col gap-2">
-            <span id={headingId} className="text-[11px] font-semibold uppercase tracking-[0.06em]" style={{ color: MUTED }}>{label}</span>
+            <span id={headingId} className="text-[12.5px] font-medium" style={{ color: MUTED }}>{label}</span>
             <div role="radiogroup" aria-labelledby={headingId} className="overflow-hidden rounded-2xl border" style={{ borderColor: HAIRLINE }}>
                 {options.map((o, i) => {
                     const on = o.value === value;
@@ -110,7 +110,7 @@ export function ItemRoleCards({
     const headingId = useId();
     return (
         <div className="flex flex-col gap-2">
-            <span id={headingId} className="text-[11px] font-semibold uppercase tracking-[0.06em]" style={{ color: MUTED }}>{label}</span>
+            <span id={headingId} className="text-[12.5px] font-medium" style={{ color: MUTED }}>{label}</span>
             <div role="radiogroup" aria-labelledby={headingId} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {options.map((o) => {
                     const on = o.value === value;
@@ -163,7 +163,7 @@ export function ItemRoleCapabilityList({
 }) {
     return (
         <section aria-label={title} className="flex flex-col gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.06em]" style={{ color: MUTED }}>{title}</span>
+            <span className="text-[12.5px] font-medium" style={{ color: MUTED }}>{title}</span>
             <ul className="m-0 grid list-none grid-cols-2 gap-x-3 gap-y-2 p-0 text-[13px]">
                 {can.map((c) => (
                     <li key={`can-${c}`} className="flex items-center gap-2">

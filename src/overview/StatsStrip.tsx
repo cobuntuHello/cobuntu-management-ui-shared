@@ -60,31 +60,31 @@ const GLYPHS: Record<StatIcon, ReactNode> = {
 };
 
 /*
- * The event cards lead with the glyph, then the figure, then its name. The
- * quick actions above are raised tiles (4px bottom edge) with an icon in a
- * coloured square: raised reads as "press". These are white with a flat 2px
- * border and a bare glyph, so the figures never pass for buttons (design
- * canvas, option 1; white instead of the beige well, 7 Dec 2026). One ink for
- * every glyph, the design's terracotta rather than the community's brand
- * colour (a near-black brand turned them black, Surf Club): colour stays the
- * actions'. Literal colours, like the chart beside them, so a host theme's
- * `bg-white` or zinc remap cannot repaint them.
+ * The figures sit in ONE strip with hairline dividers (the 1px grid gap over a
+ * line-coloured background draws them at every breakpoint), each cell leading
+ * with a small grey glyph, then the figure, then its name. Info stays flat so
+ * a figure never passes for a button; the quick actions above are the light
+ * grey buttons. Ink at fixed alphas rather than the community's brand colour
+ * (a near-black brand turned the glyphs black, Surf Club). Literal colours,
+ * like the chart beside them, so a host theme's `bg-white` or zinc remap
+ * cannot repaint them.
  */
 const KPI_CSS = `
-.cw2-kpi{display:flex;flex-direction:column;min-width:0;box-sizing:border-box;border-radius:18px;background:#fff;border:2px solid #efe6dd;padding:14px 16px}
-.cw2-kpi-g{display:block;width:32px;height:32px;flex:none;color:#8a5a37}
-.cw2-kpi-g .t{fill:#ead9ca}
+.cw2-kpis{gap:1px;background:rgba(21,21,21,.08);border:1px solid rgba(21,21,21,.08);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04),0 1px 4px rgba(0,0,0,.03)}
+.cw2-kpi{display:flex;flex-direction:column;min-width:0;box-sizing:border-box;background:#fff;padding:14px 16px}
+.cw2-kpi-g{display:block;width:18px;height:18px;flex:none;color:rgba(21,21,21,.44)}
+.cw2-kpi-g .t{fill:rgba(21,21,21,.08)}
 .cw2-kpi-g .c{fill:currentColor;stroke:none}
-.cw2-kpi dd{order:1;margin:10px 0 0;font-size:24px;font-weight:700;line-height:1.1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:#18181b}
-.cw2-kpi dt{order:2;margin-top:3px;font-size:13px;color:#52525b}
-.cw2-kpi-s{order:3;margin-top:2px;font-size:12px;line-height:1.35;color:#52525b}
+.cw2-kpi dd{order:1;margin:10px 0 0;font-size:24px;font-weight:600;line-height:1.1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:#151515}
+.cw2-kpi dt{order:2;margin-top:3px;font-size:13px;color:rgba(21,21,21,.64)}
+.cw2-kpi-s{order:3;margin-top:2px;font-size:12px;line-height:1.35;color:rgba(21,21,21,.44)}
 /* Five cards (an event with attendance): two across on a phone and a tablet,
    all five in a row only where each still fits a money figure at 28px. */
 @media (min-width:1180px){.cw2-kpis-5{grid-template-columns:repeat(5,minmax(0,1fr))}.cw2-kpis-5>.cw2-kpi{grid-column:auto}}
 @media (min-width:640px){
   .cw2-kpi{padding:20px 22px}
-  .cw2-kpi-g{width:40px;height:40px}
-  .cw2-kpi dd{margin-top:14px;font-size:28px}
+  .cw2-kpi-g{width:20px;height:20px}
+  .cw2-kpi dd{margin-top:14px;font-size:26px}
   .cw2-kpi-s{font-size:12.5px}
 }
 `;
@@ -101,7 +101,7 @@ export function StatsStrip({ cells, look = "strip" }: { cells: Array<{ label: st
                 {/* Three cards (a host passing three cells)
                     sit three across, and on a phone the third takes the whole
                     second row rather than leaving half of it empty. */}
-                <dl className={`m-0 grid grid-cols-2 gap-2.5 sm:gap-3.5 ${cells.length === 3 ? "sm:grid-cols-3" : cells.length === 5 ? "cw2-kpis-5" : "sm:grid-cols-4"}`}>
+                <dl className={`cw2-kpis m-0 grid grid-cols-2 ${cells.length === 3 ? "sm:grid-cols-3" : cells.length === 5 ? "cw2-kpis-5" : "sm:grid-cols-4"}`}>
                     {cells.map((c, i) => (
                         <div
                             key={c.label}
@@ -130,8 +130,8 @@ export function StatsStrip({ cells, look = "strip" }: { cells: Array<{ label: st
                     key={c.label}
                     className={`flex flex-col gap-1.5 p-4 sm:p-5 ${i % 2 === 1 ? "border-l border-zinc-200/70" : ""} ${i >= 2 ? "border-t border-zinc-200/70 sm:border-t-0" : ""} ${i > 0 ? "sm:border-l sm:border-zinc-200/70" : ""}`}
                 >
-                    <dt className="text-[11px] font-bold uppercase tracking-[.1em] text-zinc-400">{c.label}</dt>
-                    <dd className="m-0 text-[26px] font-bold leading-none tracking-tight tabular-nums text-zinc-900">{c.value}</dd>
+                    <dt className="text-[12.5px] font-medium text-zinc-400">{c.label}</dt>
+                    <dd className="m-0 text-[26px] font-semibold leading-none tracking-tight tabular-nums text-zinc-900">{c.value}</dd>
                     {c.sub ? <div className="text-[12.5px] leading-snug text-zinc-500">{c.sub}</div> : null}
                 </div>
             ))}

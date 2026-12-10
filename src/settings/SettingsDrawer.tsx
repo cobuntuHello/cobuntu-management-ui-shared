@@ -11,10 +11,10 @@ import { ChevronIcon, InfoIcon, LockIcon, RowIcon } from "./icons";
 import { FAINT, FOCUS_RING, INK, MUTED, SURFACE } from "./tokens";
 
 /* The wizard v2 palette (create/v2): warm lines, a warm wash, brown labels. */
-const V2_LINE = "#efe6dd";
-const V2_DIVIDER = "#f4ede6";
-const V2_WASH = "#fffaf5";
-const V2_LABEL = "#8a6a52";
+const V2_LINE = "rgba(21,21,21,.08)";
+const V2_DIVIDER = "rgba(21,21,21,.08)";
+const V2_WASH = "#fafafa";
+const V2_LABEL = "rgba(21,21,21,.44)";
 const V2_BRAND_WASH = "color-mix(in srgb, var(--brand-color, #cc8450) 12%, #fff)";
 const V2_BRAND_INK = "color-mix(in srgb, var(--brand-color, #cc8450) 78%, #000)";
 
@@ -216,12 +216,12 @@ export function SettingsDrawer({ isOpen, onClose, groups, title, note, returnFoc
                 }}
             >
                 {/*
-                  * The wizard v2 window's head (feat/manage-page-redesign): the
-                  * tilted badge, a big title, and a round close on the right,
-                  * like every dialog the manage page opens.
+                  * The wizard v2 window's head: a grey icon circle, the title,
+                  * and a round close on the right, like every dialog the manage
+                  * page opens.
                   */}
-                <div className="flex shrink-0 items-center gap-4 px-5 pb-4 pt-6 sm:px-6" style={{ borderBottom: `2px solid ${V2_LINE}` }}>
-                    <span aria-hidden="true" className="flex h-12 w-12 shrink-0 -rotate-6 items-center justify-center rounded-[15px] text-white" style={{ background: "#4b5565", boxShadow: "0 4px 0 #323a47" }}>
+                <div className="flex shrink-0 items-center gap-4 px-5 pb-4 pt-6 sm:px-6" style={{ borderBottom: `1px solid ${V2_LINE}` }}>
+                    <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full" style={{ background: "rgba(21,21,21,.06)", color: "rgba(21,21,21,.64)" }}>
                         <SlidersIcon />
                     </span>
                     <h2
@@ -264,7 +264,7 @@ function Group({ group, idBase }: { group: SettingsGroup; idBase: string }) {
     return (
         <section aria-labelledby={headingId} data-testid={`settings-group-${group.id}`} className="flex flex-col gap-2">
             <div className="px-1">
-                <h3 id={headingId} className="text-[11px] font-bold uppercase tracking-[.1em]" style={{ color: V2_LABEL }}>{group.title}</h3>
+                <h3 id={headingId} className="text-[12.5px] font-medium" style={{ color: V2_LABEL }}>{group.title}</h3>
                 {group.helper ? (
                     <p className="mt-0.5 text-[12px] leading-[17px]" style={{ color: MUTED }}>{group.helper}</p>
                 ) : null}
@@ -277,7 +277,7 @@ function Group({ group, idBase }: { group: SettingsGroup; idBase: string }) {
             </div>
             <div
                 data-testid={`settings-card-${group.id}`}
-                className="overflow-hidden rounded-[var(--card-radius,18px)] border-2 border-b-4"
+                className="overflow-hidden rounded-[var(--card-radius,18px)] border"
                 style={{ background: "#fff", borderColor: V2_LINE }}
             >
                 {group.rows.map((row, i) => <Row key={row.id} row={row} first={i === 0} />)}
@@ -288,7 +288,7 @@ function Group({ group, idBase }: { group: SettingsGroup; idBase: string }) {
 
 function Row({ row, first }: { row: SettingsRow; first: boolean }) {
     const t = useSharedT(SETTINGS_DRAWER_NS);
-    const divider: React.CSSProperties = first ? {} : { borderTop: `2px solid ${V2_DIVIDER}` };
+    const divider: React.CSSProperties = first ? {} : { borderTop: `1px solid ${V2_DIVIDER}` };
     const layout = "flex w-full min-h-[64px] items-center gap-3 px-4 py-2.5 text-left";
     // The glyph sits in a square of the community's colour, as in the wizard.
     const icon = row.icon ? (

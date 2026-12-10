@@ -10,7 +10,7 @@
  * Now it opens ONE window that holds the whole counter:
  *
  *   - the packages they could move to, as the create wizard's pick cards
- *     (the same chunky card, a 4px bottom edge, nothing picked on open), each
+ *     (the same hairline card, nothing picked on open), each
  *     with what it does and what this side earns or keeps;
  *   - "Your own commission" (the community only): its stepper and quick picks
  *     open on the card once picked;
@@ -19,8 +19,8 @@
  *   - Cancel and Send, Send off until there is a pick.
  *
  * The look is the v2 window (ActionDialog in the events package, cw2-shell
- * here): warm sheet with the brand aura, the tilted badge, a 22px question as
- * the title, #8a6a52 labels, chunky buttons. ONE accent, the community's
+ * here): a white sheet with a soft lift, a grey icon circle, a 20px question
+ * as the title, grey sentence-case labels, flat buttons. ONE accent, the community's
  * colour (`accent`), with `accentOn` for anything drawn on it.
  *
  * A picked card's leading icon becomes the check (Diogo's rule: no corner
@@ -265,60 +265,58 @@ export function CounterModal({
  */
 export const COUNTER_CSS = `
 .cbtk-back{position:fixed;inset:0;z-index:130;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.4);backdrop-filter:blur(8px);--cbtk-edge:color-mix(in srgb,var(--cbtk-c) 78%,#000);--cbtk-wash:color-mix(in srgb,var(--cbtk-c) 9%,#fff);--cbtk-line:#efe6dd}
-.cbtk{position:relative;width:600px;max-width:100%;max-height:min(90vh,900px);display:flex;flex-direction:column;overflow:hidden;background:#fffaf5;border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.25);color:#18181b;outline:none;animation:cbtk-rise .3s cubic-bezier(.2,.9,.3,1.15) both;font-family:var(--cbtl-body,inherit)}
-.cbtk-aura{position:absolute;left:-90px;top:-130px;width:460px;height:320px;pointer-events:none;filter:blur(36px);background:radial-gradient(50% 50% at 50% 50%,color-mix(in srgb,var(--cbtk-c) 14%,#fff),transparent 72%)}
+.cbtk{position:relative;width:600px;max-width:100%;max-height:min(90vh,900px);display:flex;flex-direction:column;overflow:hidden;background:#fff;border-radius:16px;border:1px solid rgba(21,21,21,.08);box-shadow:0 1px 3px #00000005,0 2px 7px #00000008,0 3px 14px #0000000a,0 7px 29px #0000000d,0 20px 80px #0000000f;color:#151515;outline:none;animation:cbtk-rise .3s cubic-bezier(.2,.8,.2,1) both;font-family:var(--cbtl-body,inherit)}
+.cbtk-aura{position:absolute;left:-90px;top:-130px;width:460px;height:320px;pointer-events:none;filter:blur(36px);display:none}
 .cbtk-grab{display:none}
 .cbtk-body{position:relative;flex:1;min-height:0;overflow-y:auto;padding:28px 28px 22px;display:flex;flex-direction:column;gap:14px}
 .cbtk-head{display:flex;gap:12px;align-items:flex-start}
 .cbtk-head-t{flex:1;min-width:0;display:flex;flex-direction:column}
-.cbtk-badge{width:56px;height:56px;border-radius:18px;background:var(--cbtk-c);color:var(--cbtk-on);display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 var(--cbtk-edge);transform:rotate(-6deg);margin-bottom:16px;animation:cbtk-badge .7s cubic-bezier(.3,1.7,.5,1) .1s both}
-.cbtk h2{margin:0;font-size:22px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
-.cbtk-head p{margin:6px 0 0;font-size:14px;line-height:1.5;color:#52525b}
+.cbtk-badge{width:52px;height:52px;border-radius:999px;background:rgba(21,21,21,.06);color:#151515;display:flex;align-items:center;justify-content:center;margin-bottom:16px;animation:cbtk-fade .4s ease-out .05s both}
+.cbtk h2{margin:0;font-size:20px;font-weight:600;line-height:1.2;letter-spacing:-.01em}
+.cbtk-head p{margin:6px 0 0;font-size:14px;line-height:1.5;color:rgba(21,21,21,.64)}
 .cbtk-x{flex:none;margin:-8px -8px 0 0;width:44px;height:44px;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-.cbtk-x>span{width:30px;height:30px;border-radius:999px;background:#ececee;color:#52525b;display:inline-flex;align-items:center;justify-content:center}
+.cbtk-x>span{width:30px;height:30px;border-radius:999px;background:rgba(21,21,21,.06);color:rgba(21,21,21,.64);display:inline-flex;align-items:center;justify-content:center}
 .cbtk-lbl{display:flex;align-items:baseline;gap:8px}
-.cbtk-lbl b{flex:1;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8a6a52}
+.cbtk-lbl b{flex:1;font-size:12.5px;font-weight:500;color:rgba(21,21,21,.44)}
 .cbtk-lbl small{font-size:12px;color:#71717a}
 .cbtk-list{display:flex;flex-direction:column;gap:10px}
-.cbtk-pick{background:#fff;border:2px solid var(--cbtk-line);border-bottom-width:4px;border-radius:18px;transition:transform .2s cubic-bezier(.3,1.6,.5,1),border-color .15s,background .15s}
-.cbtk-pick:hover{transform:translateY(-2px)}
-.cbtk-pick[data-on]{border-color:var(--cbtk-c);background:var(--cbtk-wash)}
+.cbtk-pick{background:#fff;border:1px solid rgba(21,21,21,.08);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 1px 4px rgba(0,0,0,.03);transition:border-color .15s,background .15s}
+.cbtk-pick:hover{border-color:rgba(21,21,21,.16)}
+.cbtk-pick[data-on]{border-color:var(--cbtk-c);background:var(--cbtk-wash);box-shadow:0 0 0 1px var(--cbtk-c)}
 .cbtk-pick-b{width:100%;display:flex;gap:14px;align-items:flex-start;padding:14px 16px;min-height:64px;border:0;background:transparent;text-align:left;font:inherit;color:inherit;cursor:pointer}
-.cbtk-pick-b:focus-visible{outline:3px solid var(--cbtk-c);outline-offset:-3px;border-radius:16px}
-.cbtk-bub{flex:none;width:46px;height:46px;border-radius:15px;background:#f4f4f5;color:#3f3f46;display:flex;align-items:center;justify-content:center;transition:transform .3s cubic-bezier(.3,1.8,.5,1)}
-.cbtk-pick:hover .cbtk-bub{transform:rotate(-9deg) scale(1.08)}
-.cbtk-pick[data-on] .cbtk-bub{background:var(--cbtk-c);color:var(--cbtk-on);box-shadow:0 3px 0 var(--cbtk-edge);transform:rotate(-6deg);animation:cbtk-pop .5s cubic-bezier(.3,1.9,.5,1) both}
+.cbtk-pick-b:focus-visible{outline:3px solid var(--cbtk-c);outline-offset:-3px;border-radius:13px}
+.cbtk-bub{flex:none;width:44px;height:44px;border-radius:999px;background:rgba(21,21,21,.06);color:rgba(21,21,21,.64);display:flex;align-items:center;justify-content:center}
+.cbtk-pick[data-on] .cbtk-bub{background:color-mix(in srgb,var(--cbtk-c) 14%,#fff);color:var(--cbtk-edge);animation:cbtk-pop .3s cubic-bezier(.2,.8,.2,1) both}
 .cbtk-pick-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .cbtk-pick-n{display:flex;align-items:baseline;gap:10px}
 .cbtk-pick-n b:first-child{flex:1;font-size:15px;font-weight:600}
-.cbtk-pct{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
-.cbtk-does{font-size:13px;line-height:1.45;color:#52525b}
-.cbtk-earn{font-size:13px;font-weight:700;color:#166534}
+.cbtk-pct{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.cbtk-does{font-size:13px;line-height:1.45;color:rgba(21,21,21,.64)}
+.cbtk-earn{font-size:13px;font-weight:600;color:#166534}
 .cbtk-rate{display:flex;flex-direction:column;gap:10px;padding:0 16px 16px 76px}
 .cbtk-step{display:flex;gap:8px;align-items:center}
-.cbtk-step>button{flex:none;width:48px;height:48px;border-radius:14px;background:#fff;border:2px solid var(--cbtk-line);border-bottom-width:4px;color:#18181b;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.cbtk-step>button{flex:none;width:48px;height:48px;border-radius:10px;background:rgba(21,21,21,.04);border:0;color:#151515;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .cbtk-step>button:disabled{opacity:.4;cursor:not-allowed}
-.cbtk-field{flex:1;height:48px;box-sizing:border-box;border-radius:12px;border:2px solid var(--cbtk-c);background:#fff;display:flex;align-items:center;justify-content:center;gap:3px}
-.cbtk-field input{width:4ch;border:0;background:transparent;text-align:right;font:700 26px/1 inherit;font-family:inherit;color:#18181b;outline:none;padding:0}
+.cbtk-field{flex:1;height:48px;box-sizing:border-box;border-radius:10px;border:1px solid var(--cbtk-c);box-shadow:0 0 0 3px color-mix(in srgb,var(--cbtk-c) 14%,transparent);background:#fff;display:flex;align-items:center;justify-content:center;gap:3px}
+.cbtk-field input{width:4ch;border:0;background:transparent;text-align:right;font:600 26px/1 inherit;font-family:inherit;color:#18181b;outline:none;padding:0}
 .cbtk-field small{font-size:15px;color:#71717a}
 .cbtk-chips{display:flex;flex-wrap:wrap;gap:8px}
-.cbtk-chips button{height:44px;padding:0 14px;border-radius:14px;background:#fff;border:2px solid var(--cbtk-line);border-bottom-width:4px;font:500 14px inherit;font-family:inherit;color:#18181b;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.6,.5,1),border-color .15s}
-.cbtk-chips button:hover:not(:disabled){transform:translateY(-2px);border-color:var(--cbtk-c)}
+.cbtk-chips button{height:44px;padding:0 14px;border-radius:10px;background:#fff;border:1px solid rgba(21,21,21,.12);font:500 14px inherit;font-family:inherit;color:#151515;cursor:pointer;transition:border-color .15s,background .15s}
+.cbtk-chips button:hover:not(:disabled){border-color:rgba(21,21,21,.24)}
 .cbtk-chips button[aria-pressed=true]{border-color:var(--cbtk-c);background:var(--cbtk-wash)}
-.cbtk-money{display:flex;flex-direction:column;gap:10px;animation:cbtk-rise .4s cubic-bezier(.2,.9,.3,1.15) both}
-.cbtk-money .cbtl-panel,.cbtk-money>div:last-child{border-radius:18px}
+.cbtk-money{display:flex;flex-direction:column;gap:10px;animation:cbtk-rise .4s cubic-bezier(.2,.8,.2,1) both}
+.cbtk-money .cbtl-panel,.cbtk-money>div:last-child{border-radius:14px}
 .cbtk-hint{margin:0;font-size:13px;color:#71717a}
 .cbtk-err{font-size:13px;color:#b42318}
-.cbtk-foot{flex:none;display:flex;justify-content:flex-end;gap:10px;padding:16px 28px;background:#fff;border-top:1px solid #ececee}
-.cbtk-btn{font:inherit;font-size:14.5px;font-weight:600;line-height:1;height:46px;padding:0 20px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;white-space:nowrap;background:#fff;color:#18181b;border:2px solid var(--cbtk-line);border-bottom-width:4px;transition:transform .15s ease,box-shadow .15s ease}
-.cbtk-btn[data-kind=primary]{background:var(--cbtk-c);color:var(--cbtk-on);border:0;box-shadow:0 4px 0 var(--cbtk-edge)}
-.cbtk-btn[data-kind=primary]:hover:not(:disabled){transform:translateY(-1px)}
-.cbtk-btn[data-kind=primary]:active:not(:disabled){transform:translateY(3px);box-shadow:none}
+.cbtk-foot{flex:none;display:flex;justify-content:flex-end;gap:10px;padding:16px 28px;background:#fff;border-top:1px solid rgba(21,21,21,.08)}
+.cbtk-btn{font:inherit;font-size:14.5px;font-weight:600;line-height:1;height:44px;padding:0 20px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;white-space:nowrap;background:rgba(21,21,21,.04);color:#151515;border:0;transition:background-color .15s ease,opacity .15s ease}
+.cbtk-btn[data-kind=primary]{background:var(--cbtk-c);color:var(--cbtk-on);border:0}
+.cbtk-btn[data-kind=primary]:hover:not(:disabled){opacity:.92}
 .cbtk-btn:disabled{opacity:.4;cursor:not-allowed}
 .cbtk-btn:focus-visible{outline:3px solid var(--cbtk-c);outline-offset:2px}
-@keyframes cbtk-rise{from{opacity:0;transform:translateY(14px)}}
-@keyframes cbtk-badge{from{transform:scale(0) rotate(-45deg)}}
-@keyframes cbtk-pop{from{transform:scale(0)}}
+@keyframes cbtk-rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes cbtk-fade{from{opacity:0}}
+@keyframes cbtk-pop{from{opacity:0;transform:scale(.85)}}
 /* Phone: the window is the whole screen, the buttons stack, and the split stacks
    its ring over its rows. The page's own narrow rule (an @container on .cbtl)
    never reaches in here: the window renders in the portal layer, which has no

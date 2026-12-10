@@ -181,7 +181,7 @@ export function PolicyRow({
             type="button"
             onClick={onClick}
             disabled={disabled}
-            className="group flex w-full cursor-pointer items-center gap-3 rounded-2xl bg-zinc-50 px-4 py-3 text-left ring-1 ring-zinc-100/0 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_10px_22px_-16px_rgba(60,40,30,0.5)] hover:ring-zinc-200 active:translate-y-0 disabled:cursor-default disabled:opacity-50"
+            className="group flex w-full cursor-pointer items-center gap-3 rounded-2xl bg-zinc-50 px-4 py-3 text-left ring-1 ring-zinc-100/0 transition-all duration-150 hover:shadow-[0_10px_22px_-16px_rgba(60,40,30,0.5)] hover:ring-zinc-200 disabled:cursor-default disabled:opacity-50"
         >
             <PolicyIcon icon={icon} level={hideAudience ? 3 : level} />
             <span className="min-w-0 flex-1">
