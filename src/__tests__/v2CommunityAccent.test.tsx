@@ -55,10 +55,11 @@ describe("v2 wizard: the accent's foregrounds come from the host", () => {
     expect(container.querySelector('[role="progressbar"] > div')!.getAttribute("style")).toContain("var(--cw2-accent)");
   });
 
-  it("the second star is a tint of the accent, not a fixed copper", () => {
-    // Static markup: happy-dom drops color-mix() from a live element's style.
-    const html = renderToStaticMarkup(<StepTitleV2 icon={<i />} title="Your event" sub="sub" />);
-    expect(html).toContain("color:color-mix(in srgb, var(--cw2-accent) 55%, #fff)");
+  it("the step title is calm: a grey badge with its icon, no sparkle stars", () => {
+    const html = renderToStaticMarkup(<StepTitleV2 icon={<i data-testid="ico" />} title="Your event" sub="sub" />);
+    expect(html).not.toContain("cw2-twinkle");
+    expect(html).not.toContain("<svg");
+    expect(html).toContain('data-testid="ico"');
     expect(html).not.toContain("#e8b98f");
   });
 

@@ -37,7 +37,6 @@ const CSS = `
 .cw2 .cw2-rise{animation:cw2-rise .45s cubic-bezier(.2,.8,.2,1) both}
 .cw2 .cw2-pop{animation:cw2-pop .35s cubic-bezier(.2,.8,.2,1) both}
 .cw2 .cw2-badge{background:var(--cw2-fill2);color:#151515;border-radius:999px;animation:cw2-fade .4s ease-out .1s both}
-.cw2 .cw2-twinkle{animation:cw2-twinkle 2.4s ease-in-out infinite}
 .cw2 .cw2-burst{position:absolute;left:50%;top:50%;display:block;transform:translate(var(--x),var(--y)) rotate(var(--r,0deg));animation:cw2-burst .9s cubic-bezier(.15,.9,.3,1.2) .4s both,cw2-blink 2.6s ease-in-out 1.6s infinite}
 .cw2 .cw2-rain{position:absolute;inset:0 0 auto 0;height:340px;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 .cw2 .cw2-drop{position:absolute;top:0;display:block;opacity:0;animation:cw2-fall var(--d,2.4s) cubic-bezier(.35,.1,.6,1) var(--w,0s) 1 both}
@@ -50,7 +49,6 @@ const CSS = `
 @keyframes cw2-rise{from{opacity:0;transform:translateY(8px)}}
 @keyframes cw2-pop{from{opacity:0;transform:scale(.85)}}
 @keyframes cw2-fade{from{opacity:0}}
-@keyframes cw2-twinkle{0%,100%{transform:scale(.55);opacity:.35}50%{transform:scale(1.1);opacity:1}}
 @keyframes cw2-burst{from{transform:translate(-50%,-50%) scale(0) rotate(0);opacity:0}50%{opacity:1}}
 @keyframes cw2-blink{50%{opacity:.35}}
 @keyframes cw2-fall{0%{transform:translate3d(0,-30px,0) rotate(0);opacity:0}8%{opacity:1}90%{opacity:1}100%{transform:translate3d(var(--dx,0px),330px,0) rotate(var(--rot,360deg));opacity:0}}
