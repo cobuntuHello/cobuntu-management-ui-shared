@@ -549,3 +549,19 @@ export type {
   MemberViewChoice,
   MemberBuyChoice,
 } from "./settings/types";
+
+// The /manage header's You / You can / Listed on grid (events, products, courses).
+export {
+  ManageAccessGrid,
+  manageAccessFacts,
+  MANAGE_ACCESS_CSS,
+  MANAGE_ACCESS_NS,
+  type ManageAccessGridProps,
+  type ManageAccessInput,
+  type ManageAccessFacts,
+  type ManageAccessCell,
+  type ManageAccessKind,
+  type ManageAccessListing,
+  type ManageAccessRole,
+  type ManageAccessTile,
+} from "./manage/ManageAccessGrid";
