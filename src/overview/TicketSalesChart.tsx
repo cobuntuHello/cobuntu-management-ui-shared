@@ -69,12 +69,24 @@ export function salesBuckets(
 ): { buckets: Bucket[]; weekly: boolean } {
   const ownerId = stats.owner?.kind === "community" ? stats.owner.communityId ?? null : null;
   const own = ownerId ? (stats.listings ?? []).find((l) => l.communityId === ownerId) : undefined;
+  /*
+   * An event's count is its SIGN-UPS when the backend sends them: everyone
+   * who signed up through a page, free or paid. Paid sales alone left a free
+   * event's chart empty over 64 sign-ups (Finance Social Club, Dec 2026).
+   * Revenue stays the paid sales' gross.
+   */
+  const signupMode = measure === "tickets" && stats.signupsDaily !== undefined;
   const pick = (d: { sold: number; gross: number }) => (measure === "tickets" ? d.sold : d.gross);
-  const total = new Map((stats.daily ?? []).map((d) => [d.day, pick(d)]));
-  const mine = new Map((own?.daily ?? []).map((d) => [d.day, pick(d)]));
+  const total = signupMode
+    ? new Map((stats.signupsDaily ?? []).map((d) => [d.day, d.signups]))
+    : new Map((stats.daily ?? []).map((d) => [d.day, pick(d)]));
+  const mine = signupMode
+    ? new Map((own?.signupsDaily ?? []).map((d) => [d.day, d.signups]))
+    : new Map((own?.daily ?? []).map((d) => [d.day, pick(d)]));
 
   const today = utcDay(now);
-  const first = stats.daily?.length ? new Date(`${stats.daily[0].day}T00:00:00Z`) : today;
+  const firstDay = [stats.daily?.[0]?.day, stats.signupsDaily?.[0]?.day].filter((d): d is string => !!d).sort()[0];
+  const first = firstDay ? new Date(`${firstDay}T00:00:00Z`) : today;
   const span = period === "7" ? 7 : period === "30" ? 30 : Math.max(1, Math.round((today.getTime() - first.getTime()) / DAY) + 1);
   const start = new Date(today.getTime() - (span - 1) * DAY);
   const weekly = period === "all" && span > 91;
@@ -102,12 +114,16 @@ export function salesBuckets(
 const GHOST = [18, 26, 22, 34, 30, 40, 28, 46, 38, 52, 44, 36, 58, 48, 42, 62, 54, 46, 66, 58, 50, 70, 60, 52, 74, 64, 56, 68, 60, 50];
 
 export function TicketSalesChart({ stats, extras, t, locale, cash, onSeeCommunities, onShare, item, now }: TicketSalesChartProps) {
-  /* The words that name what is sold: tickets, sales or students. */
+  /* An event on a backend that sends sign-ups counts those (see salesBuckets). */
+  const signups = !item && stats.signupsDaily !== undefined ? stats.signups ?? 0 : null;
+  /* The words that name what is counted: sign-ups, tickets, sales or students. */
   const words = item === "course"
     ? { title: "overviewChartTitleItem", units: "overviewStudents", none: "overviewChartNoSalesTitleCourse", share: "overviewChartShareCourse", sold: "overviewStudents" }
     : item === "product"
       ? { title: "overviewChartTitleItem", units: "overviewSales", none: "overviewChartNoSalesTitleItem", share: "overviewChartShareProduct", sold: "overviewSales" }
-      : { title: "overviewChartTitle", units: "overviewChartTickets", none: "overviewChartNoSalesTitle", share: "overviewChartShare", sold: "overviewChartTicketsSold" };
+      : signups !== null
+        ? { title: "overviewChartTitleSignups", units: "overviewSignups", none: "overviewChartNoSignupsTitle", share: "overviewChartShare", sold: "overviewSignups" }
+        : { title: "overviewChartTitle", units: "overviewChartTickets", none: "overviewChartNoSalesTitle", share: "overviewChartShare", sold: "overviewChartTicketsSold" };
   const [period, setPeriod] = useState<Period>("30");
   const [measure, setMeasure] = useState<Measure>("tickets");
   const [active, setActive] = useState<number | null>(null);
@@ -120,6 +136,9 @@ export function TicketSalesChart({ stats, extras, t, locale, cash, onSeeCommunit
   const ownListing = ownerId ? (stats.listings ?? []).find((l) => l.communityId === ownerId) : undefined;
   const split = !!ownListing && (stats.listings ?? []).some((l) => l.communityId !== ownerId);
   const ownName = ownListing?.communityName ?? stats.owner?.name ?? "";
+  /* The legend's counts: sign-ups for an event that has them, else sales. */
+  const counted = signups ?? stats.sold;
+  const ownCounted = signups !== null ? ownListing?.signups ?? 0 : ownListing?.sold ?? 0;
 
   const going = extras?.going;
   const capacity = extras?.capacity ?? null;
@@ -146,7 +165,9 @@ export function TicketSalesChart({ stats, extras, t, locale, cash, onSeeCommunit
    * ever sold, or nothing sold in the period picked (then it points at a
    * longer one, and the legend below still counts every sale).
    */
-  const neverSold = (stats.sold ?? 0) === 0 && !(stats.daily ?? []).some((d) => d.sold > 0);
+  const neverSold = signups !== null
+    ? signups === 0 && (stats.sold ?? 0) === 0
+    : (stats.sold ?? 0) === 0 && !(stats.daily ?? []).some((d) => d.sold > 0);
   const periodEmpty = buckets.every((b) => b.own + b.other === 0);
   const showZero = neverSold || periodEmpty;
 
@@ -154,7 +175,7 @@ export function TicketSalesChart({ stats, extras, t, locale, cash, onSeeCommunit
     <section className="cw2-sales" aria-labelledby="cw2-sales-h">
       <style>{SALES_CSS}</style>
       <div className="flex flex-wrap items-center gap-3">
-        <h2 id="cw2-sales-h" className="m-0 text-[18px] font-semibold text-zinc-900">{t(words.title)}</h2>
+        <h2 id="cw2-sales-h" className="cw2-card-h">{t(words.title)}</h2>
         <span className="flex-1" />
         <div className="cw2-seg" role="group" aria-label={t("overviewChartMeasure")}>
           {(["tickets", "revenue"] as Measure[]).map((m) => (
@@ -182,9 +203,13 @@ export function TicketSalesChart({ stats, extras, t, locale, cash, onSeeCommunit
             </span>
             <span className="text-zinc-300" aria-hidden="true">·</span>
             <span className="font-semibold text-zinc-800">
-              {stats.given !== undefined
-                ? t("overviewChartSoldGiven", { sold: formatCount(stats.sold, locale), given: formatCount(given, locale) })
-                : t("overviewChartSold", { sold: formatCount(stats.sold, locale) })}
+              {signups !== null
+                ? stats.given !== undefined
+                  ? t("overviewChartSignedUpGiven", { signups: formatCount(signups, locale), given: formatCount(given, locale) })
+                  : t("overviewChartSignedUp", { signups: formatCount(signups, locale) })
+                : stats.given !== undefined
+                  ? t("overviewChartSoldGiven", { sold: formatCount(stats.sold, locale), given: formatCount(given, locale) })
+                  : t("overviewChartSold", { sold: formatCount(stats.sold, locale) })}
             </span>
             <span className="flex-1" />
             {left !== null && <span className="text-[12px] text-zinc-600">{t("overviewChartLeft", { count: formatCount(left, locale) })}</span>}
@@ -214,8 +239,10 @@ export function TicketSalesChart({ stats, extras, t, locale, cash, onSeeCommunit
               <span className="cw2-sales-zero-ico" aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><line x1="4" y1="20" x2="20" y2="20" /><rect x="6" y="11" width="3" height="6" rx="1" /><rect x="11" y="7" width="3" height="10" rx="1" /><rect x="16" y="13" width="3" height="4" rx="1" /></svg>
               </span>
-              <p className="cw2-sales-zero-t">{t(neverSold ? words.none : "overviewChartPeriodEmptyTitle")}</p>
-              <p className="cw2-sales-zero-s">{t(neverSold || period === "all" ? "overviewChartNoSalesBody" : "overviewChartPeriodEmptyBody")}</p>
+              <p className="cw2-sales-zero-t">{t(neverSold ? words.none : signups !== null && measure === "tickets" ? "overviewChartPeriodNoSignupsTitle" : "overviewChartPeriodEmptyTitle")}</p>
+              <p className="cw2-sales-zero-s">{t(signups !== null && measure === "tickets"
+                ? (neverSold || period === "all" ? "overviewChartNoSignupsBody" : "overviewChartPeriodNoSignupsBody")
+                : (neverSold || period === "all" ? "overviewChartNoSalesBody" : "overviewChartPeriodEmptyBody"))}</p>
               {onShare && (
                 <button type="button" className="cw2-sales-share" onClick={onShare}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /><polyline points="16 6 12 2 8 6" /><line x1="12" y1="2" x2="12" y2="15" /></svg>
@@ -276,11 +303,11 @@ export function TicketSalesChart({ stats, extras, t, locale, cash, onSeeCommunit
         <div className="cw2-sales-legend">
           {split ? (
             <>
-              <span><i className="cw2-sales-own" aria-hidden="true" />{ownName} <b>{formatCount(ownListing?.sold ?? 0, locale)}</b></span>
-              <span><i className="cw2-sales-other" aria-hidden="true" />{t("overviewChartOthers")} <b>{formatCount(Math.max(0, stats.sold - (ownListing?.sold ?? 0)), locale)}</b></span>
+              <span><i className="cw2-sales-own" aria-hidden="true" />{ownName} <b>{formatCount(ownCounted, locale)}</b></span>
+              <span><i className="cw2-sales-other" aria-hidden="true" />{t("overviewChartOthers")} <b>{formatCount(Math.max(0, counted - ownCounted), locale)}</b></span>
             </>
           ) : (
-            <span><i className="cw2-sales-own" aria-hidden="true" />{t(words.sold)} <b>{formatCount(stats.sold, locale)}</b></span>
+            <span><i className="cw2-sales-own" aria-hidden="true" />{t(words.sold)} <b>{formatCount(counted, locale)}</b></span>
           )}
           <span className="flex-1" />
           {onSeeCommunities && (
@@ -297,6 +324,10 @@ export function TicketSalesChart({ stats, extras, t, locale, cash, onSeeCommunit
 }
 
 const SALES_CSS = `
+/* Card titles in the BODY font (Dec 2026). An h2 takes the community's
+   heading font from the host (h1-h6 {font-family:var(--heading-font)}), and a
+   display face like Bebas shouted "TICKET SALES" in capitals at card size. */
+.cw2-card-h{margin:0;font-family:inherit;font-size:16px;font-weight:600;line-height:1.3;letter-spacing:normal;text-transform:none;color:#18181b}
 .cw2-sales{display:flex;flex-direction:column;min-width:0;box-sizing:border-box;background:#fff;border:1px solid rgba(21,21,21,.08);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 1px 4px rgba(0,0,0,.03);padding:24px 24px 20px}
 .cw2-seg{display:inline-flex;padding:3px;border-radius:10px;background:rgba(21,21,21,.04)}
 .cw2-seg button{border:0;background:transparent;min-height:36px;padding:0 13px;border-radius:8px;font:inherit;font-size:13px;font-weight:500;color:rgba(21,21,21,.64);cursor:pointer}

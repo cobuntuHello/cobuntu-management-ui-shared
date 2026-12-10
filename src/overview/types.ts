@@ -68,6 +68,17 @@ export interface OverviewListing {
     communityGrossShare?: number;
     /** Paid, live sales day by day (UTC), oldest first. Newer backends. */
     daily?: OverviewDay[];
+    /** Events: `signups` day by day (UTC), oldest first. Newer backends. */
+    signupsDaily?: OverviewSignupDay[];
+}
+
+/**
+ * One calendar day (UTC) of an event's sign-ups through the page, free and
+ * paid. The event chart's bars: a free event has sign-ups and no sales.
+ */
+export interface OverviewSignupDay {
+    day: string;
+    signups: number;
 }
 
 /** One calendar day (UTC) of paid, live sales. */
@@ -224,6 +235,14 @@ export interface OverviewStats {
     daily?: OverviewDay[];
     /** Events: places given away, nobody paid. Newer backends. */
     given?: number;
+    /**
+     * Events: sign-ups through the communities' pages, free and paid (see
+     * OverviewListing.signups), summed over the listings the reader sees.
+     * Newer backends; absent, the page counts paid tickets only.
+     */
+    signups?: number;
+    /** Events: `signups` day by day (UTC), oldest first. Newer backends. */
+    signupsDaily?: OverviewSignupDay[];
     listings: OverviewListing[];
     /**
      * EVENTS ONLY. Has this event ever been published?

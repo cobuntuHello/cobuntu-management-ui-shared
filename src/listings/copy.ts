@@ -402,6 +402,17 @@ export const LISTING_DETAIL_COPY: Record<string, string> = {
     overviewChartOthers: "Other communities",
     overviewChartTicketsSold: "Tickets sold",
     overviewChartSeeCommunities: "See each community",
+    // An event's chart and card count sign-ups, free and paid (Dec 2026):
+    // a free event read "0 tickets sold" over the people who signed up.
+    overviewSignups: "Sign-ups",
+    overviewSignupsPaid: "{count} paid",
+    overviewChartTitleSignups: "Sign-ups",
+    overviewChartNoSignupsTitle: "No sign-ups yet",
+    overviewChartNoSignupsBody: "Each day’s sign-ups show up here as they come in.",
+    overviewChartPeriodNoSignupsTitle: "No sign-ups in this period",
+    overviewChartPeriodNoSignupsBody: "Earlier sign-ups show under a longer period.",
+    overviewChartSignedUpGiven: "{signups} signed up, {given} given",
+    overviewChartSignedUp: "{signups} signed up",
     // The same chart on a product or a course (8 Dec 2026).
     overviewChartTitleItem: "Sales",
     overviewChartNoSalesTitleItem: "Nothing sold yet",
