@@ -342,7 +342,7 @@ function CommissionCard({
     <div className="overflow-hidden rounded-[14px] border border-zinc-200 bg-white">
       {keepsPct && (
         <div className="border-b border-zinc-100 px-4 pb-4 pt-4">
-          <span className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
+          <span className="block text-[12.5px] font-medium text-zinc-400">
             {t("youKeepLabel")}
           </span>
           <span className="mt-0.5 block text-[32px] font-bold leading-none tabular-nums tracking-tight text-emerald-700">
@@ -391,7 +391,7 @@ function CommissionCard({
              * unreadable.
              */
             <>
-              <p className="m-0 text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
+              <p className="m-0 text-[12.5px] font-medium text-zinc-400">
                 {t("onTopHeading")}
               </p>
               <dl className="m-0 mt-1.5 flex flex-col gap-1">

@@ -189,7 +189,7 @@ export function ListingsTable({
             {!narrow && <div className="overflow-x-auto rounded-2xl border border-zinc-200/70 bg-white">
                 <table className="w-full border-collapse text-[14px]">
                     <thead>
-                        <tr className="text-left text-[10.5px] font-bold uppercase tracking-[.08em] text-zinc-400">
+                        <tr className="text-left text-[12.5px] font-medium text-zinc-400">
                             <th scope="col" className="px-5 py-3">&nbsp;</th>
                             <th scope="col" className="px-3 py-3 text-right">{t("overviewViews")}</th>
                             <th scope="col" className="px-3 py-3 text-right">{t("overviewSold")}</th>

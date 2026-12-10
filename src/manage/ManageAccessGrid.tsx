@@ -216,23 +216,20 @@ function TileIcon({ tile }: { tile: ManageAccessTile }) {
 }
 
 export const MANAGE_ACCESS_CSS = `
-.cbtm-ag{display:grid;grid-template-columns:1fr;background:#fff;border:2px solid #ececec;border-bottom-width:4px;border-radius:18px;font-family:inherit}
+.cbtm-ag{display:grid;grid-template-columns:1fr;background:#fff;border:1px solid rgba(21,21,21,.08);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 1px 4px rgba(0,0,0,.03);font-family:inherit}
 .cbtm-ag-cell{display:flex;gap:16px;align-items:center;padding:16px 18px;min-width:0}
-.cbtm-ag-cell+.cbtm-ag-cell{border-top:1px solid #e4e4e7}
-.cbtm-ag-tile{width:48px;height:48px;flex:none;border-radius:15px;background:#27272a;color:#fff;box-shadow:0 4px 0 #09090b;display:flex;align-items:center;justify-content:center}
-.cbtm-ag-cell:nth-child(1) .cbtm-ag-tile{transform:rotate(-6deg)}
-.cbtm-ag-cell:nth-child(2) .cbtm-ag-tile{transform:rotate(5deg)}
-.cbtm-ag-cell:nth-child(3) .cbtm-ag-tile{transform:rotate(-4deg)}
-.cbtm-ag-lbl{margin:0;font-size:12px;line-height:1.3;color:#71717a;font-weight:500}
-.cbtm-ag-word{margin:4px 0 0;font-family:var(--font-bebas,'Bebas Neue'),'Bebas Neue',Oswald,ui-sans-serif,sans-serif;font-weight:400;font-size:28px;line-height:1;color:#18181b;letter-spacing:.01em;text-transform:uppercase}
-.cbtm-ag-sub{margin:4px 0 0;font-size:13px;line-height:1.45;color:#71717a}
+.cbtm-ag-cell+.cbtm-ag-cell{border-top:1px solid rgba(21,21,21,.08)}
+.cbtm-ag-tile{width:44px;height:44px;flex:none;border-radius:999px;background:rgba(21,21,21,.06);color:rgba(21,21,21,.64);display:flex;align-items:center;justify-content:center}
+.cbtm-ag-lbl{margin:0;font-size:12.5px;line-height:1.3;color:rgba(21,21,21,.44);font-weight:500}
+.cbtm-ag-word{margin:4px 0 0;font-family:inherit;font-weight:600;font-size:20px;line-height:1.2;color:#151515;letter-spacing:-.01em}
+.cbtm-ag-sub{margin:4px 0 0;font-size:13px;line-height:1.45;color:rgba(21,21,21,.64)}
 .cbtm-ag-link{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;margin:-8px 0;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:#d4d4d8;border-radius:6px}
 .cbtm-ag-link:hover{text-decoration-color:#18181b}
 .cbtm-ag-link:focus-visible{outline:2px solid #18181b;outline-offset:2px}
 @media (min-width:768px){
 .cbtm-ag{grid-template-columns:repeat(3,minmax(0,1fr))}
 .cbtm-ag-cell{padding:18px 20px}
-.cbtm-ag-cell+.cbtm-ag-cell{border-top:0;border-left:1px solid #e4e4e7}
+.cbtm-ag-cell+.cbtm-ag-cell{border-top:0;border-left:1px solid rgba(21,21,21,.08)}
 .cbtm-ag-word{font-size:30px}
 }
 `;

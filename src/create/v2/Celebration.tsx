@@ -4,8 +4,8 @@ import type { CSSProperties, ReactNode } from "react";
 import { CONFETTI } from "./motion";
 
 /**
- * The celebrations of the v2 create wizard: a tilted badge in the accent with
- * a burst of shapes around it, and a short confetti fall over the top of the
+ * The celebrations of the v2 create wizard: the icon circle with a burst of
+ * shapes around it, and a short confetti fall over the top of the
  * step. Decoration only (aria-hidden); the heading next to it says what
  * happened. Plays once on mount; reduced motion shows the badge, still.
  */
@@ -59,7 +59,7 @@ export function CelebrationBadge({ children, size = 76, seed = 3 }: { children: 
   return (
     <span aria-hidden className="relative flex-none" style={{ width: size, height: size }}>
       <Burst seed={seed} radius={[size * 0.62, size * 0.86]} />
-      <span className="cw2-badge absolute inset-0 flex items-center justify-center overflow-hidden" style={{ borderRadius: size * 0.32 }}>
+      <span className="cw2-badge absolute inset-0 flex items-center justify-center overflow-hidden" style={{ borderRadius: "50%" }}>
         {children}
       </span>
     </span>

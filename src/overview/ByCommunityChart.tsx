@@ -44,7 +44,7 @@ export function ByCommunityChart({
     return (
         <figure className="m-0 rounded-xl border border-zinc-200/70 bg-white p-4">
             <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                <span className="text-[11px] font-bold uppercase tracking-[.1em] text-zinc-400">{t("overviewByCommunityTitle")}</span>
+                <span className="text-[12.5px] font-medium text-zinc-400">{t("overviewByCommunityTitle")}</span>
                 <span className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-zinc-600">
                     {top.map((l, i) => (
                         <span key={l.listingId} className="flex items-center gap-1.5">

@@ -190,37 +190,36 @@ export function EventPayoutsCard({ money, destination: dest, payee, connectStrip
  * tighter. Connect Stripe spans the card at every width.
  */
 const PAY_CSS = `
-.cw2-pay{display:flex;flex-direction:column;min-width:0;box-sizing:border-box;background:#fff;border:2px solid #efe6dd;border-bottom-width:4px;border-radius:18px;padding:24px 24px 20px;color:#18181b}
+.cw2-pay{display:flex;flex-direction:column;min-width:0;box-sizing:border-box;background:#fff;border:1px solid rgba(21,21,21,.08);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 1px 4px rgba(0,0,0,.03);padding:24px 24px 20px;color:#151515}
 .cw2-pay p{margin:0}
 .cw2-pay-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .cw2-pay-mark{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:8px;background:#635BFF;color:#fff}
 .cw2-pay-mark svg{width:17px;height:17px}
 .cw2-pay-h{margin:0;font-size:18px;font-weight:600;color:#18181b}
 .cw2-pay-grow{flex:1}
-.cw2-pay-chip{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:600}
+.cw2-pay-chip{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:0;font-size:12.5px;font-weight:500}
 .cw2-pay-chip i{width:7px;height:7px;border-radius:99px;display:inline-block}
-.cw2-pay-chip-ok{background:#e6f4ec;color:#14653a}
+.cw2-pay-chip-ok{color:#14653a}
 .cw2-pay-chip-ok i{background:#1a7f45}
-.cw2-pay-chip-none{background:#f4f4f5;color:#3f3f46}
+.cw2-pay-chip-none{color:rgba(21,21,21,.64)}
 .cw2-pay-chip-none i{background:#a1a1aa}
 .cw2-pay-account{margin-top:6px!important;font-size:13px;line-height:1.45;color:#52525b}
-.cw2-pay-box{margin-top:22px;padding:18px 20px;border-radius:14px;background:#f6f6f7}
+.cw2-pay-box{margin-top:22px;padding:18px 20px;border-radius:12px;background:rgba(21,21,21,.04)}
 .cw2-pay-box-label{font-size:13px;font-weight:600;color:#52525b}
-.cw2-pay-box-amount{margin-top:6px!important;font-size:32px;font-weight:700;line-height:1.1;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.cw2-pay-box-amount{margin-top:6px!important;font-size:32px;font-weight:600;line-height:1.1;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .cw2-pay-small{margin-top:4px!important;font-size:13px;line-height:1.4;color:#52525b}
 .cw2-pay-cta{margin-top:auto;padding-top:20px;display:flex}
-.cw2-pay-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 20px;box-sizing:border-box;border-radius:14px;background:#635BFF;color:#fff;border:2px solid #635BFF;border-bottom:4px solid #4b44c9;font-size:16px;font-weight:600;line-height:1;text-decoration:none;white-space:nowrap;transition:transform .15s ease}
-.cw2-pay-btn:hover{color:#fff;background:#5851ea;border-color:#5851ea;border-bottom-color:#4b44c9;transform:translateY(-1px)}
-.cw2-pay-btn:active{transform:translateY(2px);border-bottom-width:2px}
+.cw2-pay-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 20px;box-sizing:border-box;border-radius:10px;background:#635BFF;color:#fff;border:0;font-size:15px;font-weight:600;line-height:1;text-decoration:none;white-space:nowrap;transition:background-color .15s ease}
+.cw2-pay-btn:hover{color:#fff;background:#5851ea}
 .cw2-pay-btn:focus-visible{outline:3px solid #635BFF;outline-offset:2px}
 .cw2-pay-lines{margin:14px 0 0}
 .cw2-pay-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 0;font-size:14px}
-.cw2-pay-row+.cw2-pay-row{border-top:1px solid #f4ede6}
+.cw2-pay-row+.cw2-pay-row{border-top:1px solid rgba(21,21,21,.08)}
 .cw2-pay-row dt{color:#52525b}
 .cw2-pay-row dd{margin:0;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
-.cw2-pay-row.cw2-pay-total{border-top:2px solid #efe6dd;font-weight:600}
+.cw2-pay-row.cw2-pay-total{border-top:1px solid rgba(21,21,21,.14);font-weight:600}
 .cw2-pay-total dt{color:#18181b}
-.cw2-pay-total dd{font-weight:700}
+.cw2-pay-total dd{font-weight:600}
 .cw2-pay-vat{font-size:12px;color:#71717a}
 .cw2-prem{--cob-display:var(--premium-font-anton),Anton,'Arial Narrow',sans-serif;--cob-label:var(--premium-font-oswald),Oswald,'Arial Narrow',sans-serif;--cob-body:var(--premium-font-archivo),Archivo,system-ui,-apple-system,'Segoe UI',sans-serif;margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:#F7F0E3;border:1.5px solid #E7D8BE;color:#1C2431;font-family:var(--cob-body);color-scheme:light}
 .cw2-prem-mark{width:36px;height:36px;flex:none;border-radius:10px;background:#fff;box-shadow:0 0 0 1px #E7D8BE;display:flex;align-items:center;justify-content:center}

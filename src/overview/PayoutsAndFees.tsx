@@ -484,7 +484,7 @@ export function PayoutsAndFees({
             </div>
 
             <div className="flex min-w-0 flex-col">
-                <p className="m-0 mb-1.5 text-[11px] font-bold uppercase tracking-[.08em] text-zinc-500">
+                <p className="m-0 mb-1.5 text-[12.5px] font-medium text-zinc-500">
                     {one
                         ? t(isEvent ? "feesOnEveryTicket" : "feesOnEverySale", { amount: cash(one.gross) })
                         : hasSales ? `${t("feesSoFar")} · ${count}` : t("feesWhoTakesWhat")}

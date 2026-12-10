@@ -53,7 +53,7 @@ export function NextStep({
                         </svg>
                     </span>
                     <div className="min-w-0">
-                        <p className="text-[11px] font-semibold uppercase tracking-[.08em] text-amber-700">{t("overviewNextStep")}</p>
+                        <p className="text-[12.5px] font-medium text-amber-700">{t("overviewNextStep")}</p>
                         <p className="mt-0.5 text-[16px] font-semibold leading-snug text-zinc-900">
                             {isEvent ? t("overviewNotSellableEvent") : t("overviewNotSellableProduct")}
                         </p>

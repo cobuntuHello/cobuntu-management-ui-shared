@@ -880,7 +880,7 @@ export function ManagedListingDetail({
         )}
         <div className="flex-1 min-w-0">
           {heroDate && (
-            <p className="text-[11px] font-semibold uppercase tracking-[.08em] text-zinc-400">{heroDate}</p>
+            <p className="text-[12.5px] font-medium text-zinc-400">{heroDate}</p>
           )}
           <h1 className="text-[26px] sm:text-[30px] font-semibold text-[var(--ink)] leading-[1.05] tracking-[-0.015em] break-words" style={{ fontFamily: "var(--display)" }}>
             {listedItemName || community?.name || t("community")}
@@ -1560,7 +1560,7 @@ function formatMoney(amount: number, currency?: string | null): string {
 function Meta({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline gap-1.5">
-      <dt className="text-[11px] font-semibold uppercase tracking-[.1em] text-[var(--ink-3)]">{label}</dt>
+      <dt className="text-[12.5px] font-medium text-[var(--ink-3)]">{label}</dt>
       <dd className="m-0 text-[13px] text-[var(--ink-2)]">{value}</dd>
     </div>
   );

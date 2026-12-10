@@ -39,7 +39,7 @@ export function EmptyTrend({
             data-testid="overview-empty-trend"
             className="m-0 flex h-full min-h-[200px] flex-col rounded-xl border border-zinc-200/70 bg-white p-4"
         >
-            <figcaption className="text-[11px] font-bold uppercase tracking-[.1em] text-zinc-400">
+            <figcaption className="text-[12.5px] font-medium text-zinc-400">
                 {t("overviewTrendTitle")}
             </figcaption>
 

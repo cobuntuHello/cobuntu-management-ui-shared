@@ -290,7 +290,7 @@ export function ManageOverview({
                 {payouts}
             </div>
             {requestOn && listings.length === 0 ? (
-                <div className="rounded-[18px] border-2 border-b-4 border-[#efe6dd] bg-white p-4">
+                <div className="rounded-[14px] border border-black/[.08] bg-white p-4">
                     <p className="text-[14px] font-semibold text-zinc-900">{t("overviewNotCarriedTitle")}</p>
                     <p className="mt-0.5 text-[13px] text-zinc-600">{t("overviewNotCarriedBody", { community: requestOn.name })}</p>
                     <button

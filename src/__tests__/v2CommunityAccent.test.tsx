@@ -34,11 +34,16 @@ describe("v2 wizard: the accent's foregrounds come from the host", () => {
   it("no accent fill paints its glyph a fixed white", () => {
     render(<StepTitleV2 icon={<i />} title="Your event" sub="Name, picture, when and where." />);
     const css = wizardCss();
-    expect(ruleBody(css, ".cw2 .cw2-badge")).toContain("color:var(--cw2-on)");
+    // The pick mark is the one accent fill left: its glyph is the on-accent ink.
     expect(ruleBody(css, ".cw2 .cw2-pick .cw2-pickmark")).toContain("color:var(--cw2-on)");
-    expect(ruleBody(css, ".cw2-wbadge")).toContain("color:var(--brand-on,#fff)");
-    expect(ruleBody(css, ".cw2-sq")).toContain("color:var(--brand-on,#fff)");
-    expect(ruleBody(css, ".cw2-tile .cw2-ico")).toContain("var(--brand-text,");
+    // Icon wells are neutral grey circles with an ink glyph (refined look), so
+    // no host colour can leave a white glyph on a light well.
+    for (const sel of [".cw2 .cw2-badge", ".cw2-wbadge", ".cw2-sq"]) {
+      const body = ruleBody(css, sel);
+      expect(body, sel).toMatch(/background:(var\(--cw2-fill2\)|rgba\(21,21,21,\.06\))/);
+      expect(body, sel).not.toMatch(/color:(#fff|var\(--brand-on)/);
+    }
+    expect(ruleBody(css, ".cw2-tile .cw2-ico")).toContain("color:rgba(21,21,21,.64)");
   });
 
   it("the step counter is accent text and the progress knob's glyph is the on-accent ink", () => {

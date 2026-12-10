@@ -5,9 +5,9 @@ import { useSharedT } from "../../i18n";
 import { WizardMotionStyles } from "./motion";
 
 /**
- * The frame every v2 step shares: "Step n of total · Title · Next: X", a thick
+ * The frame every v2 step shares: "Step n of total · Title · Next: X", a slim
  * progress bar with the step's icon riding the fill, and the step's title next
- * to a tilted badge. Same accent everywhere; only the icon changes per step.
+ * to its icon circle. Same accent everywhere; only the icon changes per step.
  */
 export function StepProgressV2({ n, total, title, next, icon }: {
   n: number;
@@ -34,32 +34,29 @@ export function StepProgressV2({ n, total, title, next, icon }: {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}
-        className="relative mb-1 mt-3.5 h-4 rounded-full bg-[#efe8e1]"
-        style={{ boxShadow: "inset 0 2px 0 rgba(0,0,0,.05)" }}
+        className="relative mb-1 mt-3.5 h-2 rounded-full bg-black/[.06]"
       >
         <div
-          className="cw2-grow cw2-shine relative h-full overflow-hidden rounded-full"
-          style={{ width: `${pct}%`, background: "var(--cw2-accent)", transition: "width .6s cubic-bezier(.3,1.25,.5,1)" }}
+          className="cw2-grow relative h-full overflow-hidden rounded-full"
+          style={{ width: `${pct}%`, background: "var(--cw2-accent)", transition: "width .5s cubic-bezier(.2,.8,.2,1)" }}
         >
-          <span aria-hidden className="absolute left-2 right-2 top-[3px] h-1 rounded-full bg-white/40" />
         </div>
         {/*
           * The step's icon rides the fill. Inverted: a solid accent knob with a
-          * white glyph and a white ring, the same language as the tilted badge
-          * beside the title. The first cut was a white disc on the accent bar,
+          * white glyph and a white ring, lifted by a soft shadow. The first cut was a white disc on the accent bar,
           * which read as a muddy half-transparent circle where the two met.
           * It slides to the next step instead of jumping. The glyph is
           * --cw2-on, so a light community colour gets a dark one.
           */}
         <span
           aria-hidden
-          className="absolute top-1/2 -ml-[18px] -mt-[18px] flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-white"
+          className="absolute top-1/2 -ml-[16px] -mt-[16px] flex h-8 w-8 items-center justify-center rounded-full border-2 border-white"
           style={{
             left: `${pct}%`,
             color: "var(--cw2-on)",
             background: "var(--cw2-accent)",
-            boxShadow: "0 3px 0 var(--cw2-edge)",
-            transition: "left .6s cubic-bezier(.3,1.25,.5,1)",
+            boxShadow: "0 1px 3px rgba(0,0,0,.12)",
+            transition: "left .5s cubic-bezier(.2,.8,.2,1)",
           }}
         >
           {icon}
@@ -103,7 +100,7 @@ export function StepTitleV2({ icon, title, sub }: { icon: ReactNode; title: stri
   return (
     <div className="cw2 mt-[30px] flex items-center gap-[18px]">
       <WizardMotionStyles />
-      <span aria-hidden className="cw2-badge relative flex h-[60px] w-[60px] flex-none items-center justify-center rounded-[19px]">
+      <span aria-hidden className="cw2-badge relative flex h-[52px] w-[52px] flex-none items-center justify-center rounded-full">
         <svg className="cw2-twinkle absolute -left-3 -top-2.5" width={14} height={14} viewBox="0 0 24 24" style={{ color: "var(--cw2-accent)" }}>
           <path fill="currentColor" d={STAR} />
         </svg>

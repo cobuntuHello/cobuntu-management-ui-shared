@@ -418,7 +418,7 @@ export function ManageLedger({
                 <div className="overflow-x-auto rounded-xl border border-zinc-200/70 bg-white">
                     <table className="w-full min-w-[560px] border-collapse text-left">
                         <thead>
-                            <tr className="border-b border-zinc-200/70 text-[10.5px] uppercase tracking-[.08em] text-zinc-400">
+                            <tr className="border-b border-zinc-200/70 text-[12.5px] text-zinc-400">
                                 <th className="px-4 py-2.5 font-bold">{t("ledgerColMovement")}</th>
                                 <th className="px-4 py-2.5 text-right font-bold">{t("ledgerColGross")}</th>
                                 {showCommunity && (
@@ -433,7 +433,7 @@ export function ManageLedger({
                                     <tr>
                                         <td
                                             colSpan={showCommunity ? 4 : 3}
-                                            className="bg-zinc-50/70 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400"
+                                            className="bg-zinc-50/70 px-4 py-2 text-[12.5px] font-medium text-zinc-400"
                                         >
                                             {g.label}
                                         </td>
@@ -760,7 +760,7 @@ function BreakdownPanel({
 
                 <div className="px-6 pb-8">
                     <div className="mt-6">
-                        <h4 className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider mb-3">{t("ledgerBreakdownTitle")}</h4>
+                        <h4 className="text-[12.5px] font-medium text-zinc-400 mb-3">{t("ledgerBreakdownTitle")}</h4>
                         <div className="rounded-lg border border-zinc-100 bg-zinc-50/50 overflow-hidden">
                             <table className="w-full text-sm">
                                 <tbody>
@@ -834,7 +834,7 @@ function BreakdownPanel({
                         tab -- the url is Stripe-hosted, not ours to render. */}
                     {(m.invoiceUrl || m.creditNoteUrl) && (
                         <div className="mt-6">
-                            <h4 className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider mb-3">
+                            <h4 className="text-[12.5px] font-medium text-zinc-400 mb-3">
                                 {t("ledgerDocumentsTitle")}
                             </h4>
                             <div className="flex flex-col gap-2">
@@ -948,7 +948,7 @@ function RefundAction({
 
     return (
         <div className="mt-6 rounded-lg border border-red-200 bg-red-50/40 p-4">
-            <h4 className="text-[11px] font-medium text-red-600 uppercase tracking-wider mb-3">
+            <h4 className="text-[12.5px] font-medium text-red-600 mb-3">
                 {t("ledgerRefundAction")}
             </h4>
             <label className="block text-[12.5px] font-medium text-zinc-700 mb-1.5">
@@ -1051,7 +1051,7 @@ function PayoutTimeline({
 
     return (
         <div className="mt-6">
-            <h4 className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider mb-3">{t("ledgerPayoutTimeline")}</h4>
+            <h4 className="text-[12.5px] font-medium text-zinc-400 mb-3">{t("ledgerPayoutTimeline")}</h4>
             <ol className="relative pl-6">
                 <TimelineRow state="done" title={t("ledgerSaleCompleted")} subtitle={at(completedAt)} />
                 <TimelineRow

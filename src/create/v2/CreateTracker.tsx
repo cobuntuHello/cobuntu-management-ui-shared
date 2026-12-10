@@ -32,7 +32,7 @@ export function CreateTracker({ kind, position, className }: {
 
   return (
     <div className={cn("cw2-card relative px-2 pb-4 pt-[18px]", className)}>
-      <span aria-hidden className="absolute left-[12.5%] right-[12.5%] top-[38px] h-1.5 rounded-full bg-[#efe6dd]" />
+      <span aria-hidden className="absolute left-[12.5%] right-[12.5%] top-[38px] h-px bg-black/[.08]" />
       <span
         aria-hidden
         className="cw2-grow absolute left-[12.5%] top-[38px] h-1.5 rounded-full"
@@ -50,17 +50,16 @@ export function CreateTracker({ kind, position, className }: {
             >
               <span
                 className={cn(
-                  "relative z-[1] flex h-[46px] w-[46px] flex-none items-center justify-center rounded-2xl",
+                  "relative z-[1] flex h-[40px] w-[40px] flex-none items-center justify-center rounded-full",
                   now ? "cw2-node-now" : "cw2-pop",
                 )}
                 style={{
-                  transform: "rotate(-4deg)",
                   animationDelay: now ? undefined : `${0.5 + i * 0.2}s`,
                   ...(done
-                    ? { background: "var(--cw2-accent)", color: "var(--cw2-on)", boxShadow: "0 4px 0 var(--cw2-edge)" }
+                    ? { background: "var(--cw2-accent)", color: "var(--cw2-on)" }
                     : now
-                      ? { background: "#fff", color: "var(--cw2-ink)", border: "3px solid var(--cw2-accent)", boxShadow: "0 4px 0 var(--cw2-edge)" }
-                      : { background: "#f6f2ee", color: "#b7aca1", border: "2px solid #ebe3db", boxShadow: "0 4px 0 #e3d9ce" }),
+                      ? { background: "#fff", color: "var(--cw2-ink)", border: "1.5px solid var(--cw2-accent)" }
+                      : { background: "rgba(21,21,21,.04)", color: "rgba(21,21,21,.36)", border: "1px solid rgba(21,21,21,.08)" }),
                 }}
               >
                 {done ? <Check size={18} strokeWidth={3} /> : <Icon size={18} />}

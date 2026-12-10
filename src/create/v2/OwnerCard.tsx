@@ -4,9 +4,9 @@ import type { ReactNode } from "react";
 import { Check, CircleAlert, Clock, CreditCard, Eye, Percent, Tag, Wallet } from "lucide-react";
 
 /**
- * The two "who owns this" cards of the creation wizards (Playful "Own step"
- * boards): a chunky card with the owner's face, then the facts that follow
- * from choosing them, each as a row with a small copper icon tile. A fact that
+ * The two "who owns this" cards of the creation wizards ("Own step"
+ * boards): a hairline card with the owner's face, then the facts that follow
+ * from choosing them, each as a row with a small grey icon well. A fact that
  * is a warning (e.g. the community has no Stripe yet) reads as a soft amber
  * chip instead of a plain row.
  *
@@ -17,14 +17,14 @@ const FACT_ICONS = [Wallet, Percent, Tag, CreditCard, Eye];
 
 export function OwnerAvatarV2({ shape, src, name }: { shape: "square" | "round"; src: string | null; name: string }) {
   const initial = (name || "?").trim().slice(0, 1).toUpperCase();
-  const frame = `flex h-[52px] w-[52px] shrink-0 items-center justify-center overflow-hidden border-2 border-[#efe6dd] bg-[#fff] shadow-[0_3px_0_#efe6dd] ${shape === "square" ? "rounded-[16px]" : "rounded-full"}`;
+  const frame = `flex h-[52px] w-[52px] shrink-0 items-center justify-center overflow-hidden border border-black/[.08] bg-[#fff] ${shape === "square" ? "rounded-[14px]" : "rounded-full"}`;
   return (
     <span aria-hidden className={frame}>
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt="" className={shape === "square" ? "h-[30px] w-[30px] object-contain" : "h-full w-full object-cover"} />
       ) : (
-        <span className="text-[18px] font-semibold text-[#8a6a52]">{initial}</span>
+        <span className="text-[18px] font-semibold text-zinc-500">{initial}</span>
       )}
     </span>
   );

@@ -104,7 +104,7 @@ export function AccessAxisControl({
 
   return (
     <div className="rounded-2xl border border-zinc-100 p-1.5">
-      <div className="px-2.5 pb-1 pt-2.5 text-[12.5px] font-bold uppercase tracking-wide text-zinc-400">
+      <div className="px-2.5 pb-1 pt-2.5 text-[12.5px] font-medium text-zinc-400">
         {label}
       </div>
 

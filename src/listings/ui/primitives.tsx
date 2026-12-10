@@ -43,7 +43,7 @@ export function Card({
 
 export function Eyebrow({ children }: { children: ReactNode }) {
     return (
-        <p className="text-[11px] font-bold uppercase tracking-[.13em] text-[var(--ink-3)]">
+        <p className="text-[12.5px] font-medium text-[var(--ink-3)]">
             {children}
         </p>
     );
@@ -195,7 +195,7 @@ export function Segmented<T extends string>({
 export function ColumnHeader({ children, right }: { children: ReactNode; right?: ReactNode }) {
     return (
         <div className="mb-3 flex h-9 items-center justify-between gap-3 px-1">
-            <p className="text-[11px] font-bold uppercase tracking-[.13em] text-[var(--ink-3)]">{children}</p>
+            <p className="text-[12.5px] font-medium text-[var(--ink-3)]">{children}</p>
             {right}
         </div>
     );

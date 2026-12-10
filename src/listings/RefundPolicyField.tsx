@@ -289,7 +289,7 @@ function ScheduleEditor({
         action attached, not a form field with a text button bolted on.
       */}
       <div className="overflow-hidden rounded-lg border border-zinc-200">
-        <div className="flex items-center gap-2 border-b border-zinc-200 bg-zinc-50/80 px-3 py-1.5 text-[11px] font-medium uppercase tracking-wide text-zinc-400">
+        <div className="flex items-center gap-2 border-b border-zinc-200 bg-zinc-50/80 px-3 py-1.5 text-[12.5px] font-medium text-zinc-400">
           <span className="w-16">
             {anchor === "EVENT_START" ? tr("colDaysEvent") : tr("colDaysPurchase")}
           </span>

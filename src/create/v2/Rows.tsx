@@ -5,10 +5,9 @@ import type { ReactNode } from "react";
 import { WizardMotionStyles } from "./motion";
 
 /**
- * The rows of a v2 form step, as drawn on the approved playful boards
- * ("Tickets & sign-up", "Variants & sign-up"): chunky white cards with a warm
- * edge that lift under the pointer, a tinted icon bubble, a title with its one
- * line of what it holds, and a value, chevron or toggle on the right.
+ * The rows of a v2 form step ("Tickets & sign-up", "Variants & sign-up"):
+ * white cards with a hairline border, a grey circle icon well, a title with
+ * its one line of what it holds, and a value, chevron or toggle on the right.
  *
  * One set of pieces for events, products and courses, so the three steps cannot
  * drift apart again. Buttons keep their normal design: nothing here is a button
@@ -19,27 +18,28 @@ import { WizardMotionStyles } from "./motion";
  */
 
 /**
- * The tile tone of each "For the whole event / product / course" row.
+ * The icon well of each "For the whole event / product / course" row.
  *
- * Every row there gets its own tone so they stop reading as one undifferentiated
- * stack: capacity and the registration form were both indigo, and require
- * approval had no tile at all, so the three most different settings on the step
- * looked like the same kind of thing. One table, shared by the event, product
- * and course steps, so the three cannot drift.
+ * One neutral well for every row: a grey circle with an ink icon. The rows
+ * used to wear a pastel each (sky, violet, amber...) to tell them apart; in
+ * the refined look the icon and the title do that, and colour is kept for
+ * meaning (the accent marks what is picked or on). Kept as a table, shared by
+ * the event, product and course steps, so the three cannot drift.
  */
+const WELL = { bg: "rgba(21,21,21,.06)", fg: "rgba(21,21,21,.64)" } as const;
 export const WHOLE_ROW_TONES = {
   /** Event capacity / product stock. */
-  capacity: { bg: "#e0f2fe", fg: "#0369a1" },
+  capacity: WELL,
   /** Registration form / product form. */
-  form: { bg: "#f3e8ff", fg: "#7e22ce" },
+  form: WELL,
   /** Member prices. */
-  memberPrices: { bg: "#fef3c7", fg: "#b45309" },
+  memberPrices: WELL,
   /** Require approval. */
-  approval: { bg: "#ccfbf1", fg: "#0f766e" },
+  approval: WELL,
   /** What buyers get. */
-  included: { bg: "#dcfce7", fg: "#15803d" },
+  included: WELL,
   /** Donations. */
-  donations: { bg: "#ffe4e6", fg: "#be123c" },
+  donations: WELL,
 } as const;
 export type WholeRowTone = keyof typeof WHOLE_ROW_TONES;
 
@@ -57,12 +57,12 @@ export const ROW_TINT = {
   /** A ticket / variant: the accent's own light tint. */
   accent: { background: "color-mix(in srgb, var(--cw2-accent) 14%, #fff)", color: "var(--cw2-ink)" },
   /** Older names, kept so callers that have not moved over still compile. */
-  indigo: { background: "#e0e7ff", color: "#3730a3" },
+  indigo: tone("capacity"),
   amber: tone("memberPrices"),
   green: tone("included"),
   rose: tone("donations"),
   /** No tint (the approval row now takes "approval" instead). */
-  plain: { background: "transparent", color: "#52525b" },
+  plain: { background: "transparent", color: "rgba(21,21,21,.64)" },
 } as const;
 export type RowTint = keyof typeof ROW_TINT;
 

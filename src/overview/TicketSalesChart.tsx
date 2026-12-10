@@ -297,21 +297,21 @@ export function TicketSalesChart({ stats, extras, t, locale, cash, onSeeCommunit
 }
 
 const SALES_CSS = `
-.cw2-sales{display:flex;flex-direction:column;min-width:0;box-sizing:border-box;background:#fff;border:2px solid #efe6dd;border-bottom-width:4px;border-radius:18px;padding:24px 24px 20px}
-.cw2-seg{display:inline-flex;padding:3px;border-radius:12px;background:#f4ede6}
-.cw2-seg button{border:0;background:transparent;min-height:36px;padding:0 13px;border-radius:9px;font:inherit;font-size:13px;font-weight:600;color:#52525b;cursor:pointer}
-.cw2-seg button[aria-pressed=true]{background:#fff;color:#18181b;box-shadow:0 2px 0 #e6d9cc}
+.cw2-sales{display:flex;flex-direction:column;min-width:0;box-sizing:border-box;background:#fff;border:1px solid rgba(21,21,21,.08);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 1px 4px rgba(0,0,0,.03);padding:24px 24px 20px}
+.cw2-seg{display:inline-flex;padding:3px;border-radius:10px;background:rgba(21,21,21,.04)}
+.cw2-seg button{border:0;background:transparent;min-height:36px;padding:0 13px;border-radius:8px;font:inherit;font-size:13px;font-weight:500;color:rgba(21,21,21,.64);cursor:pointer}
+.cw2-seg button[aria-pressed=true]{background:#fff;color:#151515;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .cw2-seg button:focus-visible{outline:3px solid var(--brand-color,#cc8450);outline-offset:1px}
-.cw2-sales-strong{font-weight:700;color:color-mix(in srgb,var(--brand-color,#cc8450) 78%,#000)}
-.cw2-sales-track{position:relative;margin-top:10px;height:16px;border-radius:999px;background:#efe8e1;box-shadow:inset 0 2px 0 rgba(0,0,0,.05)}
+.cw2-sales-strong{font-weight:600;color:color-mix(in srgb,var(--brand-color,#cc8450) 78%,#000)}
+.cw2-sales-track{position:relative;margin-top:10px;height:8px;border-radius:999px;background:rgba(21,21,21,.06)}
 .cw2-sales-fill{position:relative;height:100%;border-radius:999px;background:var(--brand-color,#cc8450);overflow:hidden}
-.cw2-sales-fill span{position:absolute;left:8px;right:8px;top:3px;height:4px;border-radius:99px;background:rgba(255,255,255,.4)}
+.cw2-sales-fill span{display:none}
 .cw2-sales-plot{position:relative;display:flex;gap:10px;margin:24px 0 0;flex:1 1 auto;min-height:220px}
 .cw2-sales-axis{position:relative;width:26px;flex:none;font-size:11px;color:#71717a;text-align:right}
 .cw2-sales-axis span{position:absolute;right:0;transform:translateY(50%)}
 .cw2-sales-area{position:relative;flex:1;min-width:0}
-.cw2-sales-grid{position:absolute;left:0;right:0;border-top:1px dashed #efe6dd}
-.cw2-sales-base{position:absolute;left:0;right:0;bottom:28px;height:1px;background:#e7ddd3}
+.cw2-sales-grid{position:absolute;left:0;right:0;border-top:1px dashed rgba(21,21,21,.08)}
+.cw2-sales-base{position:absolute;left:0;right:0;bottom:28px;height:1px;background:rgba(21,21,21,.12)}
 .cw2-sales-bars{position:absolute;inset:0;display:flex;gap:4px;align-items:stretch}
 .cw2-sales-bar{position:relative;flex:1;min-width:0;border:0;background:transparent;padding:12px 0 28px;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;border-radius:8px}
 .cw2-sales-bar[data-active]{background:color-mix(in srgb,var(--brand-color,#cc8450) 7%,#fff)}
@@ -322,18 +322,17 @@ const SALES_CSS = `
 .cw2-sales-x{position:absolute;bottom:6px;left:0;font-size:11px;color:#71717a;white-space:nowrap}
 .cw2-sales-tip{position:absolute;top:0;transform:translate(-50%,-100%);max-width:240px;padding:9px 12px;border-radius:12px;background:#18181b;color:#fff;font-size:12px;line-height:1.45;pointer-events:none;z-index:2;white-space:normal}
 .cw2-sales-zero{position:relative;margin-top:24px;flex:1 1 auto;min-height:230px}
-.cw2-sales-ghost{position:absolute;inset:0;display:flex;gap:3px;align-items:flex-end;border-bottom:1px solid #e7ddd3}
-.cw2-sales-ghost i{flex:1;min-width:0;border-radius:4px 4px 0 0;background:#f6f0ea}
+.cw2-sales-ghost{position:absolute;inset:0;display:flex;gap:3px;align-items:flex-end;border-bottom:1px solid rgba(21,21,21,.12)}
+.cw2-sales-ghost i{flex:1;min-width:0;border-radius:4px 4px 0 0;background:rgba(21,21,21,.04)}
 .cw2-sales-zero-wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 24px}
-.cw2-sales-zero-box{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:320px;padding:20px 24px;border-radius:16px;background:#fff;border:2px solid #efe6dd;box-shadow:0 10px 24px -18px rgba(24,24,27,.35)}
-.cw2-sales-zero-ico{width:44px;height:44px;border-radius:13px;background:#faf4ef;color:#9f673e;display:flex;align-items:center;justify-content:center}
+.cw2-sales-zero-box{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:320px;padding:20px 24px;border-radius:14px;background:#fff;border:1px solid rgba(21,21,21,.08);box-shadow:0 1px 3px #00000005,0 2px 7px #00000008,0 7px 29px #0000000d}
+.cw2-sales-zero-ico{width:44px;height:44px;border-radius:999px;background:rgba(21,21,21,.06);color:rgba(21,21,21,.64);display:flex;align-items:center;justify-content:center}
 .cw2-sales-zero-t{margin:12px 0 0;font-size:16px;font-weight:600;color:#18181b}
 .cw2-sales-zero-s{margin:4px 0 0;font-size:13px;line-height:1.45;color:#52525b}
-.cw2-sales-share{margin-top:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;background:#fff;color:#18181b;border:2px solid #efe6dd;border-bottom-width:4px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:transform .15s ease,border-color .15s ease}
-.cw2-sales-share:hover{border-color:var(--brand-color,#cc8450);transform:translateY(-1px)}
-.cw2-sales-share:active{transform:translateY(2px);border-bottom-width:2px}
+.cw2-sales-share{margin-top:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;background:rgba(21,21,21,.04);color:#151515;border:0;font:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:background-color .15s ease}
+.cw2-sales-share:hover{background:rgba(21,21,21,.07)}
 .cw2-sales-share:focus-visible{outline:3px solid var(--brand-color,#cc8450);outline-offset:2px}
-.cw2-sales-legend{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:16px;padding-top:12px;border-top:2px solid #f4ede6;font-size:13px;color:#18181b}
+.cw2-sales-legend{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:16px;padding-top:12px;border-top:1px solid rgba(21,21,21,.08);font-size:13px;color:#18181b}
 .cw2-sales-legend>span{display:inline-flex;align-items:center;gap:8px}
 .cw2-sales-legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
 .cw2-sales-link{border:0;background:transparent;padding:0;min-height:44px;font:inherit;font-size:13px;font-weight:600;color:color-mix(in srgb,var(--brand-color,#cc8450) 78%,#000);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
