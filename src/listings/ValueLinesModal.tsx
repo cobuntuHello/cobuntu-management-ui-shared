@@ -17,7 +17,7 @@
 
 import { useState } from "react";
 import { Plus, Trash2, ListChecks } from "lucide-react";
-import { ModalShell } from "../ui/ModalShell";
+import { ModalShell, MODAL_BUTTON_PRIMARY, MODAL_BUTTON_PRIMARY_STYLE, MODAL_BUTTON_SECONDARY, MODAL_BUTTON_SECONDARY_STYLE } from "../ui/ModalShell";
 import {
     type ValueLine, MAX_VALUE_LINES, MAX_VALUE_LINE_LABEL,
     amountToCents, centsToAmount, sumValueLines,
@@ -77,15 +77,15 @@ export function ValueLinesModal({ initial, currency, onSave, onClose }: ValueLin
             subtitle="List what's included and what each part is worth. Buyers see the total value, then the member discount if your listing has a member price."
             footer={
                 <div className="flex justify-end gap-2">
-                    <button type="button" onClick={onClose} className="px-4 py-2 text-[13px] text-zinc-500 rounded-lg hover:bg-zinc-100 cursor-pointer">
+                    <button type="button" onClick={onClose} className={MODAL_BUTTON_SECONDARY} style={MODAL_BUTTON_SECONDARY_STYLE}>
                         Cancel
                     </button>
                     <button
                         type="button"
                         onClick={() => { void save(); }}
                         disabled={saving}
-                        className="px-4 py-2 text-[13px] font-medium rounded-lg text-white disabled:opacity-50 cursor-pointer"
-                        style={{ background: "var(--brand-color, #18181b)" }}
+                        className={MODAL_BUTTON_PRIMARY}
+                        style={MODAL_BUTTON_PRIMARY_STYLE}
                     >
                         {saving ? "Saving..." : "Save"}
                     </button>

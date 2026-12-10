@@ -76,6 +76,49 @@ export function ModalIconWell({ children, className }: { children: React.ReactNo
   );
 }
 
+/**
+ * The two footer buttons every window uses, so no window invents its own.
+ *
+ * Right-aligned, side by side, never stretched across the window. The
+ * secondary (Cancel / Close) is a MUTED FILL, not a ghost: a bare word next to
+ * a solid button reads as a link, and in a footer it is the one control that
+ * must look pressable. The primary is the brand colour. Both mix from the
+ * theme's text colour, so they sit right on a dark community theme too.
+ */
+export const MODAL_BUTTON_SECONDARY =
+  "inline-flex h-10 items-center justify-center gap-1.5 rounded-[var(--radius-button,10px)] px-4 text-[13px] font-medium cursor-pointer transition-[filter,opacity] hover:brightness-95 disabled:opacity-40 disabled:cursor-not-allowed";
+export const MODAL_BUTTON_SECONDARY_STYLE: React.CSSProperties = {
+  background: "color-mix(in srgb, var(--text-color, #18181b) 7%, transparent)",
+  color: "var(--text-color, #18181b)",
+};
+export const MODAL_BUTTON_PRIMARY =
+  "inline-flex h-10 items-center justify-center gap-1.5 rounded-[var(--radius-button,10px)] px-5 text-[13px] font-semibold text-white cursor-pointer transition-opacity hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed";
+export const MODAL_BUTTON_PRIMARY_STYLE: React.CSSProperties = {
+  background: "var(--brand-color, #18181b)",
+};
+
+/**
+ * The X every window has at its top right: a 32px circle on a muted fill,
+ * the same chip ModalShell draws itself. Exported for windows that draw their
+ * own header (bespoke layouts, the events and products packages' headings).
+ */
+export function ModalCloseButton({ onClose, label, className }: { onClose: () => void; label: string; className?: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClose}
+      aria-label={label}
+      className={cn("shrink-0 -mr-1 -mt-1 flex h-8 w-8 items-center justify-center rounded-full cursor-pointer transition-colors", className)}
+      style={{
+        color: "color-mix(in srgb, var(--text-color, #18181b) 55%, transparent)",
+        background: "color-mix(in srgb, var(--text-color, #18181b) 6%, transparent)",
+      }}
+    >
+      <X className="size-4" />
+    </button>
+  );
+}
+
 export function ModalShell({
   open = true,
   onClose,

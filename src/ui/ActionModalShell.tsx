@@ -5,7 +5,7 @@ import { useSharedT } from "../i18n";
 import { createPortal } from "react-dom";
 import { usePortalTarget } from "./portalContainer";
 import { useScrollLock } from "./useScrollLock";
-import { ModalIconWell } from "./ModalShell";
+import { ModalIconWell, ModalCloseButton } from "./ModalShell";
 
 /**
  * The full-bleed-on-mobile action modal used by every "do something to people"
@@ -177,7 +177,7 @@ export function ActionModalShell({
                 onTouchEnd={onTouchEnd}
                 style={dragOffsetY > 0 ? { transform: `translateY(${dragOffsetY}px)` } : undefined}
                 className={[
-                    "relative w-full h-full sm:h-auto sm:w-[720px] sm:max-h-[min(80vh,720px)]",
+                    "relative w-full h-full sm:h-auto sm:w-[560px] sm:max-h-[min(80vh,720px)]",
                     "bg-white shadow-2xl flex flex-col overflow-hidden",
                     "sm:rounded-2xl",
                     "transition-all",
@@ -193,32 +193,19 @@ export function ActionModalShell({
                     <div className="h-1 w-12 rounded-full bg-zinc-300" aria-hidden />
                 </div>
 
-                {/* Header */}
-                <div className="flex items-start justify-between gap-3 px-5 sm:px-6 pt-2 sm:pt-5 pb-4 border-b border-zinc-100 shrink-0">
+                {/* Header: the same as every other window -- the icon in its
+                    grey well, the title and the line under it, the X chip at
+                    the top right. No rule under it: the search field below is
+                    framed on its own, so a full-bleed line only added a seam. */}
+                <div className="flex items-start gap-3 px-5 sm:px-6 pt-2 sm:pt-6 pb-4 shrink-0">
                     {icon && <ModalIconWell>{icon}</ModalIconWell>}
-                    <div className={icon ? "min-w-0 flex-1 self-center" : "min-w-0"}>
-                        <h2 className="text-base font-semibold text-zinc-900 truncate">{title}</h2>
+                    <div className={icon ? "min-w-0 flex-1 self-center" : "min-w-0 flex-1"}>
+                        <h2 className="text-[15px] font-semibold leading-tight text-zinc-900 truncate">{title}</h2>
                         {subtitle && (
-                            <p className="text-[12px] text-zinc-500 mt-0.5 line-clamp-2">{subtitle}</p>
+                            <p className="text-[13px] text-zinc-500 mt-0.5 line-clamp-2">{subtitle}</p>
                         )}
                     </div>
-                    <button
-                        onClick={requestClose}
-                        aria-label={tChrome("close")}
-                        /*
-                         * A CIRCULAR muted button, matching the close on the
-                         * account and notifications drawers. It was a square
-                         * with a hover-only background, so at rest there was
-                         * nothing there to aim at -- the only affordance was
-                         * the glyph itself.
-                         */
-                        className="w-9 h-9 shrink-0 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center cursor-pointer -mr-1 transition-colors"
-                    >
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-zinc-500">
-                            <line x1="18" y1="6" x2="6" y2="18" />
-                            <line x1="6" y1="6" x2="18" y2="18" />
-                        </svg>
-                    </button>
+                    <ModalCloseButton onClose={requestClose} label={tChrome("close")} />
                 </div>
 
                 {/* Body */}
@@ -226,8 +213,8 @@ export function ActionModalShell({
 
                 {/* Footer (sticky CTA) */}
                 <div
-                    className="border-t border-zinc-100 px-5 sm:px-6 py-3 shrink-0 bg-white"
-                    style={{ paddingBottom: "max(env(safe-area-inset-bottom), 12px)" }}
+                    className="px-5 sm:px-6 pt-3 shrink-0 bg-white"
+                    style={{ paddingBottom: "max(env(safe-area-inset-bottom), 20px)" }}
                 >
                     {footer}
                 </div>

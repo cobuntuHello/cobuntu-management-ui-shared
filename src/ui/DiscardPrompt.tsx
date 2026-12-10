@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useSharedT } from "../i18n";
-import { ModalShell } from "./ModalShell";
+import { ModalShell, MODAL_BUTTON_PRIMARY, MODAL_BUTTON_PRIMARY_STYLE, MODAL_BUTTON_SECONDARY, MODAL_BUTTON_SECONDARY_STYLE } from "./ModalShell";
 import { Trash2 } from "lucide-react";
 
 export interface DiscardPromptProps {
@@ -50,14 +50,16 @@ export function DiscardPrompt({
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 text-[13px] font-medium text-zinc-700 bg-zinc-100 rounded-lg hover:bg-zinc-200 cursor-pointer"
+            className={MODAL_BUTTON_SECONDARY}
+            style={MODAL_BUTTON_SECONDARY_STYLE}
           >
             {cancelLabel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="px-4 py-2 text-[13px] font-medium bg-red-500 text-white rounded-lg hover:bg-red-600 cursor-pointer"
+            className={MODAL_BUTTON_PRIMARY}
+            style={{ background: "#dc2626" }}
           >
             {confirmLabel}
           </button>

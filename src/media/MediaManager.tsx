@@ -8,7 +8,7 @@ import {
 import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Crop, Image as ImageIcon, Loader2, RefreshCw, Star, Upload, X } from "lucide-react";
-import { ModalShell } from "../ui/ModalShell";
+import { ModalShell, MODAL_BUTTON_PRIMARY, MODAL_BUTTON_PRIMARY_STYLE, MODAL_BUTTON_SECONDARY, MODAL_BUTTON_SECONDARY_STYLE } from "../ui/ModalShell";
 import { useSharedT } from "../i18n";
 import {
   dataUrlToFile, edgeColour, fileHasAiGeneratedLabel, fitZoom, frameToDataUrl, framedSize, readAsDataUrl, type FrameArea,
@@ -387,7 +387,7 @@ function UploadModal({
   const title = mode.kind === "replace" ? t("replaceTitle") : stage === "frame" ? t("frameTitle") : t("modalTitle");
 
   return (
-    <ModalShell icon={<ImageIcon />} open onClose={onClose} width="md" hideCloseButton title={title}
+    <ModalShell icon={<ImageIcon />} open onClose={onClose} width="md" title={title}
       subtitle={stage === "pick" && !single ? t("modalSubtitle", { max: maxItems }) : undefined}>
       {stage === "pick" ? (
         <div className="space-y-4">
@@ -435,15 +435,15 @@ function UploadModal({
           {queue.length > 0 && <p className="text-[13px] text-zinc-500">{t("picked", { count: queue.length })}</p>}
           {problems.map((p) => <p key={p} role="alert" className="text-[13px] text-red-600">{p}</p>)}
           {!tickOk && queue.length > 0 && <p className="text-[13px] text-zinc-500">{t("tickFirst")}</p>}
-          <div className="flex flex-col gap-2 pt-1">
-            <button type="button" disabled={!queue.length || !tickOk} onClick={() => { setAt(0); setStage("frame"); }}
-              className="w-full rounded-[var(--button-radius,10px)] px-4 py-3 text-[15px] font-semibold text-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-              style={{ background: "var(--brand-color, #18181b)" }}>
-              {t("continue")}
-            </button>
-            <button type="button" onClick={onClose}
-              className="w-full rounded-[var(--button-radius,10px)] bg-zinc-100 px-4 py-3 text-[15px] font-medium text-zinc-700 cursor-pointer hover:bg-zinc-200">
+          {/* The window footer every other window has: Cancel on a muted
+              fill, then the primary, right-aligned. */}
+          <div className="flex justify-end gap-2 pt-1">
+            <button type="button" onClick={onClose} className={MODAL_BUTTON_SECONDARY} style={MODAL_BUTTON_SECONDARY_STYLE}>
               {t("cancel")}
+            </button>
+            <button type="button" disabled={!queue.length || !tickOk} onClick={() => { setAt(0); setStage("frame"); }}
+              className={MODAL_BUTTON_PRIMARY} style={MODAL_BUTTON_PRIMARY_STYLE}>
+              {t("continue")}
             </button>
           </div>
         </div>

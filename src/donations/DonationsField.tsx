@@ -4,7 +4,7 @@ import { type SharedT, useSharedT } from "../i18n";
 import * as React from "react";
 import { useState } from "react";
 import { HandCoins, ChevronRight } from "lucide-react";
-import { ModalIconWell } from "../ui/ModalShell";
+import { ModalIconWell, ModalCloseButton, MODAL_BUTTON_SECONDARY, MODAL_BUTTON_SECONDARY_STYLE } from "../ui/ModalShell";
 import { resolveMoments, type DonationDraft, type DonationReceive, type SymbolFor } from "./types";
 import { DonationsSection } from "./DonationsSection";
 import { Switch } from "./primitives";
@@ -193,14 +193,15 @@ export function DonationsField({
           {/* The modal owns its own heading, so the section's header is
               suppressed — otherwise the dialog opens with a copy of the row
               that opened it. */}
-          <div className="flex items-center gap-3 px-1">
+          <div className="flex items-start gap-3 px-1">
             <ModalIconWell><HandCoins /></ModalIconWell>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1 self-center">
               <p className="text-[15px] font-semibold text-zinc-900">{t("title")}</p>
               <p className="text-[12.5px] text-zinc-500 mt-0.5 leading-snug">
                 {showMoments ? t("eventIntro") : t("modalIntro", { tierNoun })}
               </p>
             </div>
+            <ModalCloseButton onClose={() => setOpen(false)} label={t("close")} />
           </div>
 
           <div className="mt-4 px-1">
@@ -216,21 +217,16 @@ export function DonationsField({
           </div>
 
           {/*
-           * ONE dismissal, full-width and muted at the bottom.
-           *
-           * House rule: a top-right ✕ belongs to a modal that owns a primary
-           * action and needs a secondary escape. This form auto-saves through
-           * `onUpdate`, so dismissal is the whole story and the bottom bar is
-           * the correct shape. Previously it had both, which left the reader
-           * choosing between two controls that did the same thing.
+           * The same header and footer as every other window: the X chip at
+           * the top right and a muted Close at the bottom right (not a
+           * full-bleed bar, which no other window has). The form saves as it
+           * goes, so Close is the only action.
            */}
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            className="mt-6 -mx-5 -mb-5 w-[calc(100%+2.5rem)] border-t border-zinc-200/70 bg-zinc-50 py-3 text-[13px] font-semibold text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer rounded-b-2xl"
-          >
-            {t("close")}
-          </button>
+          <div className="mt-6 flex justify-end px-1">
+            <button type="button" onClick={() => setOpen(false)} className={MODAL_BUTTON_SECONDARY} style={MODAL_BUTTON_SECONDARY_STYLE}>
+              {t("close")}
+            </button>
+          </div>
         </ModalShell>
       )}
     </>
