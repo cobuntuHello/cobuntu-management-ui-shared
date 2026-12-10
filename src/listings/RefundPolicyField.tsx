@@ -1,7 +1,7 @@
 import { useSharedT } from "../i18n";
 import { getSharedT } from "../i18n/core";
 import * as React from "react";
-import { ModalShell } from "../ui/ModalShell";
+import { ModalShell, MODAL_BUTTON_PRIMARY, MODAL_BUTTON_PRIMARY_STYLE, MODAL_BUTTON_SECONDARY, MODAL_BUTTON_SECONDARY_STYLE } from "../ui/ModalShell";
 import { RotateCcw } from "lucide-react";
 
 /**
@@ -229,7 +229,8 @@ export function RefundPolicyField({
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="cursor-pointer rounded-lg px-3 py-1.5 text-[13px] font-medium text-zinc-600 hover:bg-zinc-100"
+                className={MODAL_BUTTON_SECONDARY}
+                style={MODAL_BUTTON_SECONDARY_STYLE}
               >
                 {tr("cancel")}
               </button>
@@ -237,7 +238,8 @@ export function RefundPolicyField({
                 type="button"
                 onClick={saveSchedule}
                 disabled={!!problem}
-                className="cursor-pointer rounded-lg bg-zinc-900 px-3.5 py-1.5 text-[13px] font-semibold text-white hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50"
+                className={MODAL_BUTTON_PRIMARY}
+                style={MODAL_BUTTON_PRIMARY_STYLE}
               >
                 {tr("save")}
               </button>

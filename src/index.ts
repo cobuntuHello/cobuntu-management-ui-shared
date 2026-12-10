@@ -1,4 +1,4 @@
-export { ModalShell, ModalIconWell } from "./ui/ModalShell";
+export { ModalShell, ModalIconWell, ModalCloseButton, MODAL_BUTTON_PRIMARY, MODAL_BUTTON_PRIMARY_STYLE, MODAL_BUTTON_SECONDARY, MODAL_BUTTON_SECONDARY_STYLE } from "./ui/ModalShell";
 export { PricingSectionHeading } from "./ui/PricingSectionHeading";
 export { ManageSectionHeader } from "./ui/ManageSectionHeader";
 export type { ModalShellProps, ModalShellWidth } from "./ui/ModalShell";

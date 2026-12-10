@@ -34,12 +34,12 @@ function clickBackdrop() {
 }
 
 describe("DescriptionDialog", () => {
-  it("renders the title, subtitle and saved text, and no top close X", () => {
+  it("renders the title, subtitle and saved text, and the X every window has", () => {
     setup();
     expect(screen.getByRole("dialog", { name: "Description" })).toBeTruthy();
     expect(screen.getByText("What will customers get?")).toBeTruthy();
     expect(textarea().value).toBe("Saved text");
-    expect(screen.queryByRole("button", { name: /close/i })).toBeNull();
+    expect(screen.getByRole("button", { name: "Close" })).toBeTruthy();
   });
 
   it("puts Add image, the counter and both buttons in one row under the text", () => {

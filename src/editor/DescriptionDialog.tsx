@@ -7,7 +7,8 @@ import { useScrollLock } from "../ui/useScrollLock";
 import { LAYERS } from "../ui/layers";
 import { MarkdownEditor } from "./MarkdownEditor";
 import { AlignLeft } from "lucide-react";
-import { ModalIconWell } from "../ui/ModalShell";
+import { useSharedT } from "../i18n";
+import { ModalIconWell, ModalCloseButton, MODAL_BUTTON_PRIMARY, MODAL_BUTTON_PRIMARY_STYLE, MODAL_BUTTON_SECONDARY, MODAL_BUTTON_SECONDARY_STYLE } from "../ui/ModalShell";
 
 /**
  * The one "write a description" dialog for events, products and courses.
@@ -85,6 +86,7 @@ export function DescriptionDialog({
   busyLabel,
   maxLength,
 }: DescriptionDialogProps) {
+  const tChrome = useSharedT("shared.managementUi.modalChrome");
   const portalTarget = usePortalTarget();
   useScrollLock(open);
   const [draft, setDraft] = React.useState(value);
@@ -159,16 +161,19 @@ export function DescriptionDialog({
           color: "var(--text-color, #18181b)",
         }}
       >
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex shrink-0 items-start gap-3">
           <ModalIconWell><AlignLeft /></ModalIconWell>
-          <div className="min-w-0">
-          <h2 id={titleId} className="text-[17px] font-semibold leading-tight tracking-[-0.01em]">
+          <div className="min-w-0 flex-1 self-center">
+          <h2 id={titleId} className="text-[15px] font-semibold leading-tight">
             {title}
           </h2>
           {subtitle && (
-            <p className="mt-1 text-[13px] leading-snug" style={{ color: muted }}>{subtitle}</p>
+            <p className="mt-0.5 text-[13px] leading-snug" style={{ color: muted }}>{subtitle}</p>
           )}
           </div>
+          {/* The X every window has. Like Cancel it is a deliberate way out,
+              so it drops the draft even when something has been typed. */}
+          <ModalCloseButton onClose={onCancel} label={tChrome("close")} />
         </div>
 
         <div className="min-h-0 flex-1">
@@ -183,8 +188,8 @@ export function DescriptionDialog({
                 <button
                   type="button"
                   onClick={onCancel}
-                  className="cursor-pointer rounded-full px-4 py-2 text-[13.5px] font-medium transition-colors"
-                  style={{ background: "color-mix(in srgb, var(--text-color, #18181b) 7%, transparent)" }}
+                  className={MODAL_BUTTON_SECONDARY}
+                  style={MODAL_BUTTON_SECONDARY_STYLE}
                 >
                   {cancelLabel}
                 </button>
@@ -192,8 +197,8 @@ export function DescriptionDialog({
                   type="button"
                   onClick={() => onDone(draft)}
                   disabled={busy}
-                  className="cursor-pointer rounded-full px-5 py-2 text-[13.5px] font-semibold transition-opacity hover:opacity-90 disabled:opacity-50"
-                  style={{ background: "var(--brand-color, #18181b)", color: "var(--brand-contrast, #fff)" }}
+                  className={MODAL_BUTTON_PRIMARY}
+                  style={{ ...MODAL_BUTTON_PRIMARY_STYLE, color: "var(--brand-contrast, #fff)" }}
                 >
                   {busy && busyLabel ? busyLabel : doneLabel}
                 </button>

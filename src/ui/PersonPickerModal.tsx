@@ -3,6 +3,7 @@
 import { useSharedT } from "../i18n";
 import * as React from "react";
 import { ActionModalShell } from "./ActionModalShell";
+import { MODAL_BUTTON_PRIMARY, MODAL_BUTTON_PRIMARY_STYLE, MODAL_BUTTON_SECONDARY, MODAL_BUTTON_SECONDARY_STYLE } from "./ModalShell";
 import { Select } from "./Select";
 import { ItemRoleCards, type ItemRoleOption } from "./ItemRoles";
 import { searchPeople, minQueryLength, type PersonSearchResult, lookupUsertag, looksLikeUsertag } from "../lib/searchPeople";
@@ -690,14 +691,14 @@ export function PersonPickerModal({
                                 treatment as the shell's circular dismiss. */}
                             <button
                                 onClick={closeOrSend}
-                                className="px-4 py-2.5 text-[13px] rounded-lg cursor-pointer bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
+                                className={MODAL_BUTTON_SECONDARY} style={MODAL_BUTTON_SECONDARY_STYLE}
                             >
                                 {copy.cancel}
                             </button>
                             <button
                                 onClick={() => goTo(1)}
                                 disabled={picked.length === 0}
-                                className="px-5 py-2.5 text-[13px] font-medium bg-zinc-900 text-white rounded-lg hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                                className={MODAL_BUTTON_PRIMARY} style={MODAL_BUTTON_PRIMARY_STYLE}
                             >
                                 {nextLabel}
                             </button>
@@ -708,7 +709,7 @@ export function PersonPickerModal({
                             /* No tier chosen means nobody has a seat to take.
                                The summary above already says what is wrong. */
                             disabled={!defaultTierId && picked.some((r) => !r.tierId)}
-                            className="px-5 py-2.5 text-[13px] font-medium bg-zinc-900 text-white rounded-lg hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                            className={MODAL_BUTTON_PRIMARY} style={MODAL_BUTTON_PRIMARY_STYLE}
                         >
                             {copy.stepTwo}
                         </button>
@@ -722,7 +723,7 @@ export function PersonPickerModal({
                                 </span>
                                 <button
                                     onClick={() => hold.current?.(false)}
-                                    className="px-4 py-2.5 text-[13px] font-medium rounded-lg cursor-pointer bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
+                                    className={MODAL_BUTTON_SECONDARY} style={MODAL_BUTTON_SECONDARY_STYLE}
                                 >
                                     {undo.undo}
                                 </button>
@@ -731,7 +732,7 @@ export function PersonPickerModal({
                             <button
                                 onClick={confirm}
                                 disabled={submitting}
-                                className="px-5 py-2.5 text-[13px] font-medium bg-zinc-900 text-white rounded-lg hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                                className={MODAL_BUTTON_PRIMARY} style={MODAL_BUTTON_PRIMARY_STYLE}
                             >
                                 {submitting
                                     ? copy.confirming
@@ -743,7 +744,7 @@ export function PersonPickerModal({
             }
         >
             {stepIdx > 0 && (
-                <div className="flex items-center gap-2 px-5 sm:px-6 py-2.5 border-b border-zinc-100">
+                <div className="flex items-center gap-2 px-5 sm:px-6 pb-2">
                     <button
                         onClick={() => goTo(stepIdx - 1)}
                         aria-label={copy.back}
@@ -765,24 +766,43 @@ export function PersonPickerModal({
             <div className={`transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${motion}`}>
                 {step === 'people' ? (
                     <div>
-                        <div className="flex items-center gap-2.5 px-5 sm:px-6 py-2.5 border-b border-zinc-100">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-zinc-400 shrink-0" aria-hidden="true">
-                                <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-                            </svg>
-                            <input
-                                value={query}
-                                onChange={(e) => setQuery(e.target.value)}
-                                placeholder={copy.searchPlaceholder}
-                                autoFocus
-                                /* 16px so iOS Safari does not zoom the sheet on focus. */
-                                className="flex-1 min-w-0 text-[16px] sm:text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none bg-transparent"
-                            />
+                        {/* The search is a FIELD in the window's padding, with
+                            Import CSV as a button beside it -- not a full-bleed
+                            strip, and not a whole row of its own for one link. */}
+                        <div className="flex items-center gap-2 px-5 sm:px-6 pb-3">
+                            <div className="flex h-10 min-w-0 flex-1 items-center gap-2.5 rounded-[10px] bg-zinc-100 px-3 focus-within:ring-2 focus-within:ring-zinc-900/10">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-zinc-400 shrink-0" aria-hidden="true">
+                                    <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+                                </svg>
+                                <input
+                                    value={query}
+                                    onChange={(e) => setQuery(e.target.value)}
+                                    placeholder={copy.searchPlaceholder}
+                                    autoFocus
+                                    /* 16px so iOS Safari does not zoom the sheet on focus. */
+                                    className="flex-1 min-w-0 text-[16px] sm:text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none bg-transparent"
+                                />
+                            </div>
+                            {emails && (
+                                <button
+                                    type="button"
+                                    onClick={() => csvInput.current?.click()}
+                                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[10px] bg-zinc-100 px-3 text-[13px] font-medium text-zinc-700 hover:bg-zinc-200 cursor-pointer transition-colors"
+                                >
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                        <polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
+                                    </svg>
+                                    {emails.importCsv}
+                                </button>
+                            )}
                         </div>
 
                         {/* Shortcuts. Only while nothing is typed: once you are
                             searching, a row of unrelated names is in the way. */}
                         {shortcuts.length > 0 && !typed && (
-                            <div className="px-5 sm:px-6 py-3 border-b border-zinc-100 space-y-2.5">
+                            <div className="px-5 sm:px-6 pb-3 space-y-2.5">
                                 {shortcuts.map((row) => (
                                     <div key={row.label}>
                                         <p className="m-0 mb-1.5 text-[12.5px] font-medium text-zinc-400">
@@ -808,36 +828,18 @@ export function PersonPickerModal({
                             </div>
                         )}
 
-                        {(roles.length > 0 || emails) && (
-                            <div className="flex items-center gap-2 px-5 sm:px-6 py-2 border-b border-zinc-100 text-[12px] text-zinc-500">
-                                {roles.length > 0 && (
-                                    <>
-                                        <span className="hidden sm:inline">{copy.showingLabel}</span>
-                                        <Select
-                                            ariaLabel={copy.showingLabel}
-                                            value={role}
-                                            onChange={setRole}
-                                            options={[{ value: "", label: copy.allMembersLabel }, ...roles.map((r) => ({ value: r, label: r }))]}
-                                            // Sits inside this modal, so above it (the default layer is).
-                                            style={{ borderRadius: 6, borderColor: "#e4e4e7", background: "#fff", color: "#18181b", fontSize: 12, fontWeight: 500 }}
-                                        />
-                                        <span className="tabular-nums">{rosterHitCount || found.length}</span>
-                                    </>
-                                )}
-                                {emails && (
-                                    <button
-                                        type="button"
-                                        onClick={() => csvInput.current?.click()}
-                                        className="ml-auto inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[12px] text-zinc-600 hover:bg-zinc-100 cursor-pointer transition-colors"
-                                    >
-                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                                            <polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
-                                        </svg>
-                                        {emails.importCsv}
-                                    </button>
-                                )}
+                        {roles.length > 0 && (
+                            <div className="flex items-center gap-2 px-5 sm:px-6 pb-2 text-[12px] text-zinc-500">
+                                <span className="hidden sm:inline">{copy.showingLabel}</span>
+                                <Select
+                                    ariaLabel={copy.showingLabel}
+                                    value={role}
+                                    onChange={setRole}
+                                    options={[{ value: "", label: copy.allMembersLabel }, ...roles.map((r) => ({ value: r, label: r }))]}
+                                    // Sits inside this modal, so above it (the default layer is).
+                                    style={{ borderRadius: 6, borderColor: "#e4e4e7", background: "#fff", color: "#18181b", fontSize: 12, fontWeight: 500 }}
+                                />
+                                <span className="tabular-nums">{rosterHitCount || found.length}</span>
                             </div>
                         )}
 
@@ -858,7 +860,7 @@ export function PersonPickerModal({
                         )}
 
                         {notice && (
-                            <p className="px-5 sm:px-6 py-2 m-0 text-[12px] text-zinc-500 border-b border-zinc-100">
+                            <p className="px-5 sm:px-6 pb-2 m-0 text-[12px] text-zinc-500">
                                 {notice}
                             </p>
                         )}
@@ -872,7 +874,7 @@ export function PersonPickerModal({
                           * them to do something else and forget this.
                           */}
                         {plan && tierStep && (
-                            <div className="px-5 sm:px-6 py-4 border-b border-zinc-100 space-y-3">
+                            <div className="px-5 sm:px-6 py-3 space-y-3">
                                 <p className="m-0 text-[13px] font-medium text-zinc-900">
                                     {tierStep.copy.importPreviewTitle}
                                 </p>
@@ -945,7 +947,7 @@ export function PersonPickerModal({
                                 <button
                                     type="button"
                                     onClick={() => { stage([{ email: typed }]); setQuery(""); }}
-                                    className="w-full flex items-center gap-3 px-5 sm:px-6 py-2.5 min-h-[44px] text-left cursor-pointer transition-colors hover:bg-zinc-50 border-b border-zinc-100"
+                                    className="w-full flex items-center gap-3 px-5 sm:px-6 py-2.5 min-h-[44px] text-left cursor-pointer transition-colors hover:bg-zinc-50"
                                 >
                                     <span className="w-[17px] h-[17px] rounded-[5px] shrink-0 grid place-items-center border-[1.5px] border-zinc-200 text-zinc-400">
                                         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
@@ -1027,7 +1029,7 @@ export function PersonPickerModal({
                           * is impossible.
                           */}
                         {multiple && picked.length > 0 && (
-                            <div className="px-5 sm:px-6 py-3 border-t border-zinc-100 bg-zinc-50/60">
+                            <div className="mx-5 sm:mx-6 mt-2 rounded-xl bg-zinc-50 px-3 py-3">
                                 <div className="flex items-baseline justify-between mb-2">
                                     <p className="m-0 text-[12.5px] font-medium text-zinc-400">
                                         {copy.selectedTitle}

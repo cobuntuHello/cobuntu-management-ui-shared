@@ -4,7 +4,7 @@ import * as React from "react";
 import { Check, ChevronDown, Copy, Link2, TriangleAlert, BadgePercent } from "lucide-react";
 import { useSharedT } from "../i18n";
 import { cn } from "../lib/cn";
-import { ModalShell } from "../ui/ModalShell";
+import { ModalShell, MODAL_BUTTON_PRIMARY, MODAL_BUTTON_PRIMARY_STYLE, MODAL_BUTTON_SECONDARY, MODAL_BUTTON_SECONDARY_STYLE } from "../ui/ModalShell";
 import { PricingSectionHeading } from "../ui/PricingSectionHeading";
 import { discountCodesApi, DiscountCodeApiError, type DiscountCodesEndpoint } from "./api";
 import { CODE_PATTERN, dateInputToIso, discountLabel, lastValidDay, minorUnits, money, optionsSummary, shortDate, suggestCode, toLocalDateInput, usesLabel } from "./format";
@@ -303,7 +303,6 @@ export function DiscountCodeEditor({
       onClose={onClose}
       title={<span style={{ fontFamily: "var(--heading-font, inherit)" }}>{existing ? t("editTitle") : t("newTitle")}</span>}
       subtitle={subtitle}
-      hideCloseButton
       width="sm"
       footer={
         <div className="flex w-full flex-col gap-2">
@@ -312,37 +311,41 @@ export function DiscountCodeEditor({
           {existing && confirmArchive && (
             <div className="rounded-xl px-3 py-2.5 text-[12.5px]" style={{ background: soft }} role="alert">
               <p>{t("archiveConfirm")}</p>
-              <div className="mt-2 flex gap-2">
+              <div className="mt-2 flex justify-end gap-2">
                 <button type="button" onClick={() => setConfirmArchive(false)}
-                  className="h-9 flex-1 rounded-[var(--radius-button,10px)] text-[13px] font-semibold" style={{ background: "rgba(128,128,128,.14)" }}>
+                  className={MODAL_BUTTON_SECONDARY} style={MODAL_BUTTON_SECONDARY_STYLE}>
                   {t("keepCode")}
                 </button>
                 <button type="button" disabled={saving} onClick={archive}
-                  className="h-9 flex-1 rounded-[var(--radius-button,10px)] text-[13px] font-semibold text-white" style={{ background: "#b42318" }}>
+                  className={MODAL_BUTTON_PRIMARY} style={{ background: "#b42318" }}>
                   {t("archive")}
                 </button>
               </div>
             </div>
           )}
-          {existing && !confirmArchive && (
-            <div className="flex gap-2">
-              <button type="button" disabled={saving} onClick={() => setActive(!existing.isActive)}
-                className="h-9 flex-1 rounded-[var(--radius-button,10px)] text-[13px] font-semibold" style={{ background: "rgba(128,128,128,.12)" }}>
-                {existing.isActive ? t("pause") : t("resume")}
-              </button>
-              <button type="button" disabled={saving} onClick={() => setConfirmArchive(true)}
-                className="h-9 flex-1 rounded-[var(--radius-button,10px)] text-[13px] font-semibold" style={{ background: "rgba(128,128,128,.12)" }}>
-                {t("archive")}
-              </button>
-            </div>
-          )}
-          <div className="flex gap-2">
-            <button type="button" onClick={onClose} className="h-10 flex-1 rounded-[var(--radius-button,12px)] text-[13.5px] font-semibold" style={{ background: "rgba(128,128,128,.12)" }}>
+          {/* One row, the same as every other window: the code's own actions
+              on the left, then Close and the primary on the right. The
+              buttons used to stretch across the window, Close a third and
+              Create two thirds, which no other window does. */}
+          <div className="flex flex-wrap items-center gap-2">
+            {existing && !confirmArchive && (
+              <>
+                <button type="button" disabled={saving} onClick={() => setActive(!existing.isActive)}
+                  className={MODAL_BUTTON_SECONDARY} style={MODAL_BUTTON_SECONDARY_STYLE}>
+                  {existing.isActive ? t("pause") : t("resume")}
+                </button>
+                <button type="button" disabled={saving} onClick={() => setConfirmArchive(true)}
+                  className={MODAL_BUTTON_SECONDARY} style={MODAL_BUTTON_SECONDARY_STYLE}>
+                  {t("archive")}
+                </button>
+              </>
+            )}
+            <span className="flex-1" />
+            <button type="button" onClick={onClose} className={MODAL_BUTTON_SECONDARY} style={MODAL_BUTTON_SECONDARY_STYLE}>
               {t("close")}
             </button>
             <button type="button" disabled={!saveReady} onClick={save}
-              className="h-10 flex-[2] rounded-[var(--radius-button,12px)] text-[13.5px] font-semibold text-white disabled:opacity-40"
-              style={{ background: "var(--brand-color, #18181b)" }}>
+              className={MODAL_BUTTON_PRIMARY} style={MODAL_BUTTON_PRIMARY_STYLE}>
               {existing ? t("save") : t("createCode")}
             </button>
           </div>
