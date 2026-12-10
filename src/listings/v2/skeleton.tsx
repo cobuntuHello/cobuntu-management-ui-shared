@@ -30,6 +30,11 @@ export const SKELETON_CSS = `
 .cbtm-sk-foot{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px;margin:24px -20px 0;padding:12px 20px;background:var(--cbtl-card);border:1px solid var(--cbtl-line);border-radius:18px}
 .cbtm-sk[data-size="drawer"] .cbtm-sk-ban{min-height:0;padding:16px 18px;gap:14px;border-radius:14px}
 @media (max-width:640px){
+  /* The trail is shorter on a phone, and the host's buttons get their own row, as on the page. */
+  .cbtm-sk-trail{flex-wrap:wrap;row-gap:12px}
+  .cbtm-sk-trail>.cbtm-sk-b:nth-child(4){display:none}
+  .cbtm-sk-trail>.cbtm-sk-b:nth-child(3){width:auto!important;flex:1 1 0;min-width:0}
+  .cbtm-sk-trail>.cbtm-sk-gap{flex:1 0 100%!important;height:0}
   .cbtm-sk-ban{padding:22px 20px}
   .cbtm-sk-ban>.cbtm-sk-b:last-child{width:96px!important;height:96px!important;align-self:flex-start}
   .cbtm-sk-strip{grid-template-columns:1fr}
@@ -68,12 +73,12 @@ export function ListingSkeleton({ size, label, footer }: { size: "page" | "drawe
         <div className="cbtm-sk" data-size={size} role="status" aria-busy="true" aria-label={label} data-testid="listing-skeleton">
             {page ? (
                 // The trail and the host's buttons.
-                <span className="cbtm-sk-row" style={{ marginBottom: 4 }}>
+                <span className="cbtm-sk-row cbtm-sk-trail" style={{ marginBottom: 4 }}>
                     <B w={36} h={36} r={18} />
                     <B w={70} h={14} />
                     <B w={180} h={14} />
                     <B w={200} h={14} />
-                    <span style={{ flex: 1 }} />
+                    <span className="cbtm-sk-gap" style={{ flex: 1 }} />
                     <B w={110} h={44} r={12} />
                     <B w={90} h={44} r={12} />
                 </span>
