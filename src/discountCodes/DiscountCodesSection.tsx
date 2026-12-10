@@ -327,7 +327,8 @@ export function DiscountCodeEditor({
               on the left, then Close and the primary on the right. The
               buttons used to stretch across the window, Close a third and
               Create two thirds, which no other window does. */}
-          <div className="flex flex-wrap items-center gap-2">
+          {/* Every footer button on the right, nothing pinned left. */}
+          <div className="flex flex-wrap items-center justify-end gap-2">
             {existing && !confirmArchive && (
               <>
                 <button type="button" disabled={saving} onClick={() => setActive(!existing.isActive)}
@@ -340,7 +341,6 @@ export function DiscountCodeEditor({
                 </button>
               </>
             )}
-            <span className="flex-1" />
             <button type="button" onClick={onClose} className={MODAL_BUTTON_SECONDARY} style={MODAL_BUTTON_SECONDARY_STYLE}>
               {t("close")}
             </button>

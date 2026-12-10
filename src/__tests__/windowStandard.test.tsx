@@ -71,6 +71,12 @@ describe("the windows use the shared buttons", () => {
   it("the new-code window's buttons no longer stretch a third and two thirds", () => {
     expect(src("discountCodes/DiscountCodesSection.tsx")).not.toContain("flex-[2]");
   });
+
+  it("the code window keeps every button on the right: Pause and Archive beside Close", () => {
+    const s = src("discountCodes/DiscountCodesSection.tsx");
+    expect(s).toContain('<div className="flex flex-wrap items-center justify-end gap-2">');
+    expect(s).not.toContain('<span className="flex-1" />');
+  });
 });
 
 describe("Add people", () => {
