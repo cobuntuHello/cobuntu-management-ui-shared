@@ -512,6 +512,13 @@ export function ListingPageV2(props: ListingPageV2Props) {
     // The money lines need the owner too: "you" is the owning community, and it pays itself no commission.
     parties.owner = ownerCommunity;
     parties.listedOnOwner = ownedByCommunity && !!comm?.id && ownerCommunityId === comm.id;
+    /*
+     * With no rate on the listing, the terms tile, headline and commission
+     * line said "Not agreed yet" even where there is nothing to agree: a
+     * community's own listing pays itself no commission, and a free event
+     * has no sales to take one from. Those two say so instead.
+     */
+    const noTermsKey = parties.listedOnOwner ? "msOwnNoCommission" : !paid ? "msFreeNoCommission" : "msNotAgreed";
     const owner = ownerCommunity
         ? { community: true, name: ownerCommunity.name, image: ownerCommunity.icon }
         : {
@@ -1009,7 +1016,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
         const { accent, accentOn } = counterAccent(theme);
         return layer(
             <CounterModal say={say} kind={kind} seat={seat} transport={transport} parties={parties} who={c.who} unit={unitWord}
-                nowLabel={termsLabel(say, rate, packageName, kind) || say("msNotAgreed")} nowRate={rate}
+                nowLabel={termsLabel(say, rate, packageName, kind) || say(noTermsKey)} nowRate={rate}
                 packages={packages} allowRate={c.allowRate} initial={initial} accent={accent} accentOn={accentOn}
                 onClose={() => setCounterAt(null)} onDone={(msg) => { setCounterAt(null); setStaged(null); void after(msg); }} />,
         );
@@ -1088,7 +1095,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
             offered: say("msOffered", { count: summary.count }), none: say("msNone"),
         }[summary.key];
         const strip = [
-            { key: "pkg", icon: MICON.tag, label: packageName ? say("msPackage") : say("msTerms"), value: packageName && rateText ? `${packageName} · ${rateText}` : rateText ?? say("msNotAgreed") },
+            { key: "pkg", icon: MICON.tag, label: packageName ? say("msPackage") : say("msTerms"), value: packageName && rateText ? `${packageName} · ${rateText}` : rateText ?? say(noTermsKey) },
             {
                 key: "sales", icon: kind === "event" ? MICON.ticket : isCourse ? MICON.cap : MICON.box, tone: "green" as const,
                 label: kind === "event" ? say("msTickets") : isCourse ? say("msSeats") : say("msSales"),
@@ -1171,7 +1178,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
             ? { label: say("barCounter"), onOpen: () => setCounterAt({ pick: null }) } : null;
         const pkgToken = packageName || rateText || stagedPkg
             ? {
-                name: packageName ?? (rateText ? say("mfYourRate") : say("msNotAgreed")),
+                name: packageName ?? (rateText ? say("mfYourRate") : say(noTermsKey)),
                 rate: rateText ?? "",
                 asked: stagedPkg ? { name: stagedPkg.name, rate: percent(Number(stagedPkg.rate)) } : null,
             }
@@ -1320,7 +1327,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
                     <section className="cbtm-sec">
                         <SectionHead icon={MICON.hand} title={say("mtTitle", { community })} sub={say("mtSub")} />
                         <TermsDeal say={say} title={status === "PENDING" ? say("mtAskedFor") : say("mtAgreed")}
-                            headline={packageName && rateText ? say("mtHeadline", { name: packageName, rate: rateText, unit: unitWord }) : rateText ? say("mtHeadlineRate", { rate: rateText, unit: unitWord }) : say("msNotAgreed")}
+                            headline={packageName && rateText ? say("mtHeadline", { name: packageName, rate: rateText, unit: unitWord }) : rateText ? say("mtHeadlineRate", { rate: rateText, unit: unitWord }) : say(noTermsKey)}
                             since={agreedAt && status !== "PENDING" ? say("mtSince", { community, date: shortDate(agreedAt) }) : status === "PENDING" ? say("mtWaiting", { who: community }) : ""}
                             community={parties.community} facts={facts} moments={moments} />
                     </section>
@@ -1335,11 +1342,14 @@ export function ListingPageV2(props: ListingPageV2Props) {
                      * the screen, so it never scrolls away mid-page. Once the
                      * seller stages a package or picks add-ons, footer C takes
                      * the bottom for Submit and the answer goes back up the
-                     * page, so no move is ever hidden.
+                     * page, so no move is ever hidden. With nothing to show
+                     * (no terms, nothing picked, nothing due), there is no
+                     * footer at all: an empty bar with a dead Submit only
+                     * says something is missing when nothing is.
                      */}
                     {answerInFooter ? (
                         <DecisionBar decision={{ ...decision, moves: rest }} onMove={onMove} counter={counter} footer />
-                    ) : !closed && (
+                    ) : !closed && (!!pkgToken || picks.length > 0 || paymentsDue(cards).length > 0) && (
                         <ListingFooter say={say} community={parties.community} pkg={pkgToken}
                             addons={footerAddons(cards)} cur={addonSource.currency} total={total} hasPayment={picks.length > 0} newTerms={!!stagedPkg}
                             onPackage={pkgs.length ? () => document.getElementById("cbtm-packages")?.scrollIntoView({ behavior: "smooth", block: "start" }) : undefined}
@@ -1473,7 +1483,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
         // ── the strip ──
         const summary = addonsSummary(cards);
         const strip = [
-            { key: "pkg", icon: MICON.tag, label: packageName ? say("msPackage") : say("msTerms"), value: packageName && rateText ? `${packageName} · ${rateText}` : rateText ?? say("msNotAgreed") },
+            { key: "pkg", icon: MICON.tag, label: packageName ? say("msPackage") : say("msTerms"), value: packageName && rateText ? `${packageName} · ${rateText}` : rateText ?? say(noTermsKey) },
             {
                 key: "sales", icon: kind === "event" ? MICON.ticket : isCourse ? MICON.cap : MICON.box, tone: "green" as const,
                 label: kind === "event" ? say("msTickets") : isCourse ? say("msSeats") : say("msSales"),
@@ -1500,7 +1510,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
             ...(pointsNow.length ? [{ icon: MICON.tag, label: say("mtDoes", { community }), value: pointsNow.slice(0, 2).join(", ") }] : []),
             { icon: MICON.ticket, label: kind === "event" ? say("mtWhoSellsTickets") : say("mtWhoSells"), value: say("mrWhoSellsValue", { who: seller }) },
             { icon: MICON.coin, label: kind === "event" ? say("mtTicketMoney") : say("mtSaleMoney"), value: say("mrMoneyValue", { who: seller }) },
-            { icon: MICON.coin, label: say("mrCommission"), value: rateText ?? say("msNotAgreed") },
+            { icon: MICON.coin, label: say("mrCommission"), value: rateText ?? say(noTermsKey) },
         ];
         const fromSeller = (p: Proposal) => (p.proposedByUserId ?? p.proposedByUser?.id ?? p.proposedBy?.id ?? null) === sellerId;
         const at = (iso: string | null | undefined) => iso ? `${shortDate(iso, tz)}, ${clockOf(iso, tz)}` : "";
@@ -1635,7 +1645,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
                     <section className="cbtm-sec">
                         <SectionHead icon={MICON.hand} title={say("mrTermsTitle", { who: seller })} sub={say("mtSub")} />
                         <TermsDeal say={say} title={status === "PENDING" ? say("mtAskedFor") : say("mtAgreed")}
-                            headline={packageName && rateText ? say("mtHeadline", { name: packageName, rate: rateText, unit: unitWord }) : rateText ? say("mtHeadlineRate", { rate: rateText, unit: unitWord }) : say("msNotAgreed")}
+                            headline={packageName && rateText ? say("mtHeadline", { name: packageName, rate: rateText, unit: unitWord }) : rateText ? say("mtHeadlineRate", { rate: rateText, unit: unitWord }) : say(noTermsKey)}
                             since={agreedAt && status !== "PENDING" ? say("mtSince", { community: seller, date: shortDate(agreedAt) }) : ""}
                             community={{ name: seller, icon: owner.image ?? null }} facts={facts} moments={moments} />
                     </section>
