@@ -12,6 +12,7 @@ import {
     planImport, recipientsFromPlan, recipientKey, tierPlanFor, applyDefaultTier,
     visibleSuggestions, type Recipient, type ImportPlan,
 } from "../lib/recipients";
+import { UserPlus } from "lucide-react";
 
 /**
  * Choose people, then confirm what happens to them.
@@ -663,6 +664,7 @@ export function PersonPickerModal({
 
     return (
         <ActionModalShell
+          icon={<UserPlus />}
             isOpen={open}
             onClose={closeOrSend}
             title={copy.title}

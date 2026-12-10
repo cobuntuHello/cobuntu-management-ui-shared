@@ -16,7 +16,7 @@
  */
 
 import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, ListChecks } from "lucide-react";
 import { ModalShell } from "../ui/ModalShell";
 import {
     type ValueLine, MAX_VALUE_LINES, MAX_VALUE_LINE_LABEL,
@@ -70,6 +70,7 @@ export function ValueLinesModal({ initial, currency, onSave, onClose }: ValueLin
 
     return (
         <ModalShell
+          icon={<ListChecks />}
             onClose={onClose}
             width="md"
             title="What buyers get"

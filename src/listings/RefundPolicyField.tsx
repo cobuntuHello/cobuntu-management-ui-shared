@@ -2,6 +2,7 @@ import { useSharedT } from "../i18n";
 import { getSharedT } from "../i18n/core";
 import * as React from "react";
 import { ModalShell } from "../ui/ModalShell";
+import { RotateCcw } from "lucide-react";
 
 /**
  * The seller's refund choice: what comes back, and who may ask for it.
@@ -218,6 +219,7 @@ export function RefundPolicyField({
 
       {modalOpen && (
         <ModalShell
+          icon={<RotateCcw />}
           title={tr("scheduleTitle")}
           subtitle={anchor === "EVENT_START" ? tr("readRowsEvent") : tr("readRowsPurchase")}
           onClose={() => setModalOpen(false)}

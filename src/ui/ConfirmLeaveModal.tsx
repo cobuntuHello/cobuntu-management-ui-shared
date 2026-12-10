@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useSharedT } from "../i18n";
 import { ModalShell } from "./ModalShell";
+import { LogOut } from "lucide-react";
 
 export interface ConfirmLeaveModalProps {
   open: boolean;
@@ -44,6 +45,7 @@ export function ConfirmLeaveModal({
   if (!open) return null;
   return (
     <ModalShell
+      icon={<LogOut />}
       open
       onClose={onCancel}
       width="sm"

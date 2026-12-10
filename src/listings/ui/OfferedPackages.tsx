@@ -4,6 +4,7 @@ import { listingTokenStyle } from "./tokens";
 import { Card } from "./primitives";
 import { saleSplit, euroSplit, money, allocateCents, minorUnitsPerMajor } from "./DealSpine";
 import { CobuntuMark, StripeMark, SaleMark } from "./marks";
+import { Handshake } from "lucide-react";
 
 /**
  * The packages a leader can offer, laid out on the review page itself.
@@ -201,6 +202,7 @@ export function OfferedPackages({
             </Card>
 
             <ActionModalShell
+              icon={<Handshake />}
                 isOpen={open}
                 onClose={() => setOpen(false)}
                 title={label("offerTitle", "Set the commission")}

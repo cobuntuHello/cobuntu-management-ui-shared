@@ -8,6 +8,7 @@ import { cn } from "../lib/cn";
 import { usePortalTarget } from "./portalContainer";
 import { useScrollLock } from "./useScrollLock";
 import { LAYERS } from "./layers";
+import { ModalIconWell } from "./ModalShell";
 
 /**
  * A detail panel that slides in from the side on md+ and up from the bottom
@@ -47,6 +48,8 @@ export interface ResponsiveDrawerProps {
   onClose: () => void;
   title?: React.ReactNode;
   subtitle?: React.ReactNode;
+  /** The header icon, shown in a grey well left of the title (refined look). */
+  icon?: React.ReactNode;
   /** Element rendered beside the avatar/title, e.g. a status pill. */
   headerExtra?: React.ReactNode;
   footer?: React.ReactNode;
@@ -62,6 +65,7 @@ export function ResponsiveDrawer({
   onClose,
   title,
   subtitle,
+  icon,
   headerExtra,
   footer,
   children,
@@ -120,7 +124,8 @@ export function ResponsiveDrawer({
 
   const header = (title || headerExtra || true) && (
     <header className="flex items-start gap-3 px-5 pt-5 pb-4 border-b shrink-0" style={{ borderColor }}>
-      <div className="flex-1 min-w-0">
+      {icon && <ModalIconWell>{icon}</ModalIconWell>}
+      <div className={icon ? "flex-1 min-w-0 self-center" : "flex-1 min-w-0"}>
         {title && <h2 className="text-[15px] font-semibold leading-tight truncate">{title}</h2>}
         {subtitle && (
           <p className="text-[12.5px] mt-0.5" style={{ color: "color-mix(in srgb, var(--text-color, #18181b) 55%, transparent)" }}>

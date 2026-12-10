@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useScrollLock } from "./useScrollLock";
+import { Users } from "lucide-react";
+import { ModalIconWell } from "./ModalShell";
 
 /**
  * PeopleListModal — one list of people, one design, both apps.
@@ -175,11 +177,12 @@ export function PeopleListModal({
                 <div
                     style={{
                         display: "flex", alignItems: "center", gap: 8,
-                        padding: "14px 12px 14px 16px", flexShrink: 0,
+                        padding: "12px 12px 12px 16px", flexShrink: 0,
                         borderBottom: "1px solid rgba(128,128,128,0.1)",
                     }}
                 >
-                    <p style={{ flex: 1, minWidth: 0, margin: 0, fontSize: 15, fontWeight: 600, textAlign: "center", paddingLeft: 32 }}>
+                    <ModalIconWell><Users /></ModalIconWell>
+                    <p style={{ flex: 1, minWidth: 0, margin: 0, marginLeft: 4, fontSize: 15, fontWeight: 600 }}>
                         <span style={{ fontWeight: 700 }}>{total}</span> {copy.title}
                     </p>
                     <button

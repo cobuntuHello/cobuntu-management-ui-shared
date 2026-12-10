@@ -7,6 +7,7 @@ import { SETTINGS_DRAWER_NS } from "./copy";
 import { ModalActions, RadioCard } from "./RadioCard";
 import { ERROR, MUTED } from "./tokens";
 import type { SettingsUnit } from "./types";
+import { ShieldCheck } from "lucide-react";
 
 /**
  * Approval, as a row that opens this modal, on events, products and courses
@@ -75,6 +76,7 @@ export function ApprovalModal({ isOpen, onClose, unit, requiresApproval, onSave,
 
     return (
         <ActionModalShell
+          icon={<ShieldCheck />}
             title={t("approvalModal.title")}
             subtitle={t("approvalModal.subtitle", { unit })}
             isOpen={isOpen}

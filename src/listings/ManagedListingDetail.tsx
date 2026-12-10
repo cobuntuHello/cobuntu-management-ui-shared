@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { createPortal } from "react-dom";
 import { useScrollLock } from "../ui/useScrollLock";
-import { Clock } from "lucide-react";
+import { CircleHelp, Clock, TriangleAlert } from "lucide-react";
+import { ModalIconWell } from "../ui/ModalShell";
 import { defaultTranslate } from "./copy";
 import { DealSpine } from "./ui/DealSpine";
 import { OfferedPackages } from "./ui/OfferedPackages";
@@ -1603,8 +1604,11 @@ function ConfirmAction({
         aria-modal="true"
       >
         <div className="px-5 pb-4 pt-5 sm:px-6 sm:pt-6">
-          <h3 className="text-[15px] font-semibold text-zinc-900">{title}</h3>
-          <p className="mt-2 text-[13px] leading-relaxed text-zinc-600">{body}</p>
+          <div className="flex items-center gap-3">
+            <ModalIconWell>{danger ? <TriangleAlert /> : <CircleHelp />}</ModalIconWell>
+            <h3 className="min-w-0 text-[15px] font-semibold text-zinc-900">{title}</h3>
+          </div>
+          <p className="mt-3 text-[13px] leading-relaxed text-zinc-600">{body}</p>
         </div>
         <div className="space-y-2 border-t border-zinc-100 px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-4">
           <button

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronDown, Copy, Link2, TriangleAlert } from "lucide-react";
+import { Check, ChevronDown, Copy, Link2, TriangleAlert, BadgePercent } from "lucide-react";
 import { useSharedT } from "../i18n";
 import { cn } from "../lib/cn";
 import { ModalShell } from "../ui/ModalShell";
@@ -297,6 +297,7 @@ export function DiscountCodeEditor({
 
   return (
     <ModalShell
+      icon={<BadgePercent />}
       open
       plain
       onClose={onClose}
