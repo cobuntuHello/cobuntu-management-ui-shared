@@ -568,3 +568,4 @@ export {
   type ManageAccessRole,
   type ManageAccessTile,
 } from "./manage/ManageAccessGrid";
+export { ManagePageSkeleton, type ManagePageSkeletonProps } from "./manage/ManagePageSkeleton";
