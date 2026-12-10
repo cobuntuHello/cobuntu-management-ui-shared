@@ -198,7 +198,7 @@ export function manageAccessFacts(input: ManageAccessInput): ManageAccessFacts {
   return { you, can, listed };
 }
 
-const P = { fill: "none", stroke: "currentColor", strokeWidth: 2.3, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+const P = { fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 function TileIcon({ tile }: { tile: ManageAccessTile }) {
   const paths: Record<ManageAccessTile, React.ReactNode> = {
     owner: <><circle cx="8" cy="15" r="4" /><path d="M10.85 12.15 19 4M18 5l2 2M15 8l2 2" /></>,
@@ -215,22 +215,44 @@ function TileIcon({ tile }: { tile: ManageAccessTile }) {
   return <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden {...P}>{paths[tile]}</svg>;
 }
 
+/*
+ * Option B of the overview mock (Dec 2026): each answer is its own card and
+ * leads with a 52px icon in a soft tint of a colour that means something, so
+ * the row reads by picture before by word. Roles that come with the community
+ * (owner, leader, reviewer) take the community's colour; a co-host is the
+ * people green; "can edit" green, read-only and locked grey; "Listed on" the
+ * views blue. The same colours as the figures below (StatsStrip).
+ */
+const TILE_HUE: Record<ManageAccessTile, string> = {
+  owner: "var(--brand-color,#cc8450)",
+  leader: "var(--brand-color,#cc8450)",
+  reviewer: "var(--brand-color,#cc8450)",
+  host: "#16a34a",
+  support: "#71717a",
+  viewer: "#71717a",
+  edit: "#16a34a",
+  read: "#71717a",
+  locked: "#71717a",
+  listed: "#2563eb",
+};
+
 export const MANAGE_ACCESS_CSS = `
-.cbtm-ag{display:grid;grid-template-columns:1fr;background:#fff;border:1px solid rgba(21,21,21,.08);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 1px 4px rgba(0,0,0,.03);font-family:inherit}
-.cbtm-ag-cell{display:flex;gap:16px;align-items:center;padding:16px 18px;min-width:0}
-.cbtm-ag-cell+.cbtm-ag-cell{border-top:1px solid rgba(21,21,21,.08)}
-.cbtm-ag-tile{width:44px;height:44px;flex:none;border-radius:999px;background:rgba(21,21,21,.06);color:rgba(21,21,21,.64);display:flex;align-items:center;justify-content:center}
-.cbtm-ag-lbl{margin:0;font-size:12.5px;line-height:1.3;color:rgba(21,21,21,.44);font-weight:500}
-.cbtm-ag-word{margin:4px 0 0;font-family:inherit;font-weight:600;font-size:20px;line-height:1.2;color:#151515;letter-spacing:-.01em}
-.cbtm-ag-sub{margin:4px 0 0;font-size:13px;line-height:1.45;color:rgba(21,21,21,.64)}
+.cbtm-ag{display:grid;grid-template-columns:1fr;gap:12px;font-family:inherit}
+.cbtm-ag-cell{display:flex;gap:16px;align-items:center;padding:16px 18px;min-width:0;background:#fff;border:1px solid rgba(21,21,21,.08);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.cbtm-ag-tile{width:48px;height:48px;flex:none;border-radius:13px;background:color-mix(in srgb,var(--ag-hue) 11%,transparent);color:var(--ag-hue);display:flex;align-items:center;justify-content:center}
+.cbtm-ag-tile svg{width:24px;height:24px}
+.cbtm-ag-lbl{margin:0;font-size:12.5px;line-height:1.3;color:rgba(21,21,21,.5);font-weight:500}
+.cbtm-ag-word{margin:2px 0 0;font-family:inherit;font-weight:600;font-size:20px;line-height:1.2;color:#151515;letter-spacing:-.01em}
+.cbtm-ag-sub{margin:4px 0 0;font-size:13px;line-height:1.45;color:rgba(21,21,21,.6)}
 .cbtm-ag-link{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;margin:-8px 0;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:#d4d4d8;border-radius:6px}
 .cbtm-ag-link:hover{text-decoration-color:#18181b}
 .cbtm-ag-link:focus-visible{outline:2px solid #18181b;outline-offset:2px}
 @media (min-width:768px){
-.cbtm-ag{grid-template-columns:repeat(3,minmax(0,1fr))}
-.cbtm-ag-cell{padding:18px 20px}
-.cbtm-ag-cell+.cbtm-ag-cell{border-top:0;border-left:1px solid rgba(21,21,21,.08)}
-.cbtm-ag-word{font-size:30px}
+.cbtm-ag{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cbtm-ag-cell{padding:22px}
+.cbtm-ag-tile{width:52px;height:52px;border-radius:14px}
+.cbtm-ag-tile svg{width:26px;height:26px}
+.cbtm-ag-word{font-size:22px}
 }
 `;
 
@@ -244,12 +266,12 @@ export interface ManageAccessGridProps extends ManageAccessInput {
   className?: string;
 }
 
-/** Grid D: You / You can / Listed on, each answer on a small tilted tile. */
+/** You / You can / Listed on: three cards, each led by its coloured icon. */
 export function ManageAccessGrid({ onOpenListings, className, ...input }: ManageAccessGridProps) {
   const t = useSharedT(MANAGE_ACCESS_NS);
   const facts = manageAccessFacts(input);
   const cell = (id: string, label: string, c: ManageAccessCell, word: React.ReactNode) => (
-    <div className="cbtm-ag-cell" data-testid={`manage-access-${id}`} data-tile={c.tile}>
+    <div className="cbtm-ag-cell" data-testid={`manage-access-${id}`} data-tile={c.tile} style={{ "--ag-hue": TILE_HUE[c.tile] } as React.CSSProperties}>
       <span className="cbtm-ag-tile" aria-hidden><TileIcon tile={c.tile} /></span>
       <div style={{ minWidth: 0 }}>
         <p className="cbtm-ag-lbl">{label}</p>

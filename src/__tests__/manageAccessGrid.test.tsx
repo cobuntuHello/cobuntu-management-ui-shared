@@ -193,7 +193,16 @@ describe("ManageAccessGrid", () => {
 
   it("stacks on a phone and puts the three side by side from 768px", () => {
     expect(MANAGE_ACCESS_CSS).toMatch(/\.cbtm-ag\{display:grid;grid-template-columns:1fr;/);
-    expect(MANAGE_ACCESS_CSS).toMatch(/@media \(min-width:768px\)\{\s*\.cbtm-ag\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)\}/);
+    expect(MANAGE_ACCESS_CSS).toMatch(/@media \(min-width:768px\)\{\s*\.cbtm-ag\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\);/);
+  });
+
+  it("leads each card with its icon in a well tinted by the tile's own colour (option B)", () => {
+    expect(MANAGE_ACCESS_CSS).toMatch(/\.cbtm-ag-tile\{[^}]*background:color-mix\(in srgb,var\(--ag-hue\) 11%,transparent\)/);
+    expect(MANAGE_ACCESS_CSS).toMatch(/\.cbtm-ag-tile\{width:52px;height:52px/);
+    render(<ManageAccessGrid {...base({ role: "cohost" })} />);
+    const hue = (id: string) => (screen.getByTestId(`manage-access-${id}`) as HTMLElement).style.getPropertyValue("--ag-hue");
+    expect(hue("you")).toBe("#16a34a");
+    expect(hue("listed")).toBe("#2563eb");
   });
 
   it("the count link is a 44px tap target", () => {

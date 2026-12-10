@@ -233,7 +233,22 @@ export function ManageOverview({
                         sub: extras.capacity ? t("overviewOfCapacity", { capacity: formatCount(extras.capacity, locale) }) : t("overviewAttendingSub"),
                     }]
                     : []),
-                { icon: "tickets" as const, label: t("overviewTicketsSold"), value: formatCount(stats.sold, locale), sub: soldSub },
+                /*
+                 * SIGN-UPS when the backend sends them (Dec 2026): everyone who
+                 * signed up through a page, free or paid, with the paid ones
+                 * beside it. "Tickets sold: 0" over a free event's 64 sign-ups
+                 * read as nobody coming. An older backend keeps paid tickets.
+                 */
+                stats.signups !== undefined
+                    ? {
+                        icon: "tickets" as const,
+                        label: t("overviewSignups"),
+                        value: formatCount(stats.signups, locale),
+                        sub: stats.sold > 0
+                            ? t("overviewSignupsPaid", { count: formatCount(stats.sold, locale) })
+                            : given ? t("overviewPlusGiven", { count: formatCount(given, locale) }) : undefined,
+                    }
+                    : { icon: "tickets" as const, label: t("overviewTicketsSold"), value: formatCount(stats.sold, locale), sub: soldSub },
             ]
             : [{
                 icon: item === "course" ? "attending" as const : "sold" as const,

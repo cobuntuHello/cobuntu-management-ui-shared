@@ -1,3 +1,4 @@
+import type * as React from "react";
 import type { ReactNode } from "react";
 
 /**
@@ -9,7 +10,8 @@ import type { ReactNode } from "react";
 export type StatIcon = "views" | "attending" | "tickets" | "sold" | "conversion" | "earnings";
 
 /*
- * Two-tone glyphs for the event cards: a tinted body and a brand-ink outline.
+ * Two-tone glyphs for the cards: a tinted body and an outline in the card's
+ * own colour (HUE below).
  * `.t` takes the tint, `.c` a solid dot of the ink.
  */
 const GLYPHS: Record<StatIcon, ReactNode> = {
@@ -60,32 +62,48 @@ const GLYPHS: Record<StatIcon, ReactNode> = {
 };
 
 /*
- * The figures sit in ONE strip with hairline dividers (the 1px grid gap over a
- * line-coloured background draws them at every breakpoint), each cell leading
- * with a small grey glyph, then the figure, then its name. Info stays flat so
- * a figure never passes for a button; the quick actions above are the light
- * grey buttons. Ink at fixed alphas rather than the community's brand colour
- * (a near-black brand turned the glyphs black, Surf Club). Literal colours,
- * like the chart beside them, so a host theme's `bg-white` or zinc remap
- * cannot repaint them.
+ * READ BY PICTURE FIRST (Dec 2026, option B of the overview mock). Each card
+ * is its own well and leads with a 48px icon in a soft tint of ONE colour per
+ * kind of number, the same on every manage page: views blue, people green,
+ * tickets and sales amber, conversion violet, money green. A host scans the
+ * row by colour before reading a word ("the green one is the money").
+ *
+ * The colours are per measure, not the community's brand: a brand colour
+ * on all five said nothing about which card is which, and a near-black brand
+ * turned them black (Surf Club). Literal colours, like the chart beside
+ * them, so a host theme's `bg-white` or zinc remap cannot repaint them.
+ * Info stays flat (no hover, no pointer) so a figure never passes for a
+ * button.
  */
+const HUE: Record<StatIcon, string> = {
+    views: "#2563eb",
+    attending: "#16a34a",
+    tickets: "#d97706",
+    sold: "#d97706",
+    conversion: "#7c3aed",
+    earnings: "#059669",
+};
+
 const KPI_CSS = `
-.cw2-kpis{gap:1px;background:rgba(21,21,21,.08);border:1px solid rgba(21,21,21,.08);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04),0 1px 4px rgba(0,0,0,.03)}
-.cw2-kpi{display:flex;flex-direction:column;min-width:0;box-sizing:border-box;background:#fff;padding:14px 16px}
-.cw2-kpi-g{display:block;width:18px;height:18px;flex:none;color:rgba(21,21,21,.44)}
-.cw2-kpi-g .t{fill:rgba(21,21,21,.08)}
+.cw2-kpis{gap:12px}
+.cw2-kpi{display:flex;flex-direction:column;min-width:0;box-sizing:border-box;background:#fff;padding:16px;border:1px solid rgba(21,21,21,.08);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.cw2-kpi-w{display:flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;border-radius:11px;background:color-mix(in srgb,var(--kpi-hue) 11%,transparent);color:var(--kpi-hue)}
+.cw2-kpi-g{display:block;width:20px;height:20px}
+.cw2-kpi-g .t{fill:color-mix(in srgb,var(--kpi-hue) 22%,transparent)}
 .cw2-kpi-g .c{fill:currentColor;stroke:none}
-.cw2-kpi dd{order:1;margin:10px 0 0;font-size:24px;font-weight:600;line-height:1.1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:#151515}
-.cw2-kpi dt{order:2;margin-top:3px;font-size:13px;color:rgba(21,21,21,.64)}
-.cw2-kpi-s{order:3;margin-top:2px;font-size:12px;line-height:1.35;color:rgba(21,21,21,.44)}
+.cw2-kpi dd{order:1;margin:14px 0 0;font-size:24px;font-weight:700;line-height:1.1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:#151515}
+.cw2-kpi dt{order:2;margin-top:3px;font-size:13px;font-weight:500;color:#3f3f46}
+.cw2-kpi-s{order:3;margin-top:3px;font-size:12px;line-height:1.35;color:rgba(21,21,21,.44)}
 /* Five cards (an event with attendance): two across on a phone and a tablet,
-   all five in a row only where each still fits a money figure at 28px. */
+   all five in a row only where each still fits a money figure. */
 @media (min-width:1180px){.cw2-kpis-5{grid-template-columns:repeat(5,minmax(0,1fr))}.cw2-kpis-5>.cw2-kpi{grid-column:auto}}
 @media (min-width:640px){
-  .cw2-kpi{padding:20px 22px}
-  .cw2-kpi-g{width:20px;height:20px}
-  .cw2-kpi dd{margin-top:14px;font-size:26px}
-  .cw2-kpi-s{font-size:12.5px}
+  .cw2-kpis{gap:14px}
+  .cw2-kpi{padding:20px}
+  .cw2-kpi-w{width:48px;height:48px;border-radius:13px}
+  .cw2-kpi-g{width:24px;height:24px}
+  .cw2-kpi dd{margin-top:16px;font-size:30px}
+  .cw2-kpi dt{font-size:13.5px}
 }
 `;
 
@@ -106,12 +124,15 @@ export function StatsStrip({ cells, look = "strip" }: { cells: Array<{ label: st
                         <div
                             key={c.label}
                             className={`cw2-kpi${cells.length % 2 === 1 && i === cells.length - 1 ? (cells.length === 5 ? " col-span-2" : " col-span-2 sm:col-span-1") : ""}`}
+                            style={c.icon ? ({ "--kpi-hue": HUE[c.icon] } as React.CSSProperties) : undefined}
                             data-testid="overview-kpi"
                         >
                             {c.icon ? (
-                                <svg className="cw2-kpi-g" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-icon={c.icon}>
-                                    {GLYPHS[c.icon]}
-                                </svg>
+                                <span className="cw2-kpi-w" data-hue={HUE[c.icon]}>
+                                    <svg className="cw2-kpi-g" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-icon={c.icon}>
+                                        {GLYPHS[c.icon]}
+                                    </svg>
+                                </span>
                             ) : null}
                             {/* The name stays before the figure for a screen reader; `order` shows the figure first. */}
                             <dt>{c.label}</dt>

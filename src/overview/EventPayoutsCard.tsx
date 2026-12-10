@@ -195,7 +195,7 @@ const PAY_CSS = `
 .cw2-pay-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .cw2-pay-mark{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:8px;background:#635BFF;color:#fff}
 .cw2-pay-mark svg{width:17px;height:17px}
-.cw2-pay-h{margin:0;font-size:18px;font-weight:600;color:#18181b}
+.cw2-pay-h{margin:0;font-family:inherit;font-size:16px;font-weight:600;line-height:1.3;letter-spacing:normal;text-transform:none;color:#18181b}
 .cw2-pay-grow{flex:1}
 .cw2-pay-chip{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:0;font-size:12.5px;font-weight:500}
 .cw2-pay-chip i{width:7px;height:7px;border-radius:99px;display:inline-block}
