@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { EventExtras, OverviewListing, OverviewStats } from "./types";
-import { delta, formatCount, formatMoney, formatPercent, isSellable, recentWindows } from "./format";
+import { conversion, converted, delta, formatCount, formatMoney, formatPercent, isSellable, recentWindows } from "./format";
 import { EventPayoutsCard } from "./EventPayoutsCard";
 import { NextStep } from "./NextStep";
 import { StatsStrip } from "./StatsStrip";
@@ -196,6 +196,23 @@ export function ManageOverview({
      */
     const given = stats.given;
     const communities = listings.filter((l) => l.status === "ACTIVE" || l.status === "PAUSED").length;
+    /*
+     * CONVERSION: of the people who opened a community's page for it, how many
+     * signed up (an event, free or paid) or bought (a product, a course).
+     *
+     * Read from the listings, not from `views.total`, because only a listing
+     * knows both halves. Unattributed views (a product's purchasers coming
+     * back, event views from before the community column) have no sign-ups
+     * to set against them, so dividing by the total would understate it; and a
+     * hand-added guest never saw the page, so `going` would overstate it. The
+     * same rate the Communities tab shows per row, summed.
+     *
+     * Null while nobody has looked: "0%" would claim people looked and left.
+     */
+    const rate = conversion(
+        listings.reduce((n, l) => n + converted(l), 0),
+        listings.reduce((n, l) => n + (l.views ?? 0), 0),
+    );
     const soldSub = given
         ? t("overviewPlusGiven", { count: formatCount(given, locale) })
         : t("overviewInLastWeeks", { count: soldWindow.current });
@@ -224,6 +241,14 @@ export function ManageOverview({
                 value: formatCount(stats.sold, locale),
                 sub: extras?.capacity ? t("overviewOfStock", { capacity: formatCount(extras.capacity, locale) }) : soldSub,
             }]),
+        {
+            icon: "conversion" as const,
+            label: t("overviewConversionRate"),
+            value: rate == null ? "\u2013" : formatPercent(rate, locale, rate < 10 ? 1 : 0),
+            sub: rate == null
+                ? t("overviewNoViewsYet")
+                : t(isEvent ? "overviewConvertedSignedUp" : item === "course" ? "overviewConvertedEnrolled" : "overviewConvertedBought"),
+        },
         { icon: "earnings" as const, label: t("overviewGrossEarnings"), value: cash(money.gross), sub: t("overviewGrossSub") },
     ];
     /*

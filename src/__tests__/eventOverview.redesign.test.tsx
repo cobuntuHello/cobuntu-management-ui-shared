@@ -71,9 +71,9 @@ describe("the event Overview", () => {
   it("draws each figure as a well that leads with its icon, not as a raised tile", () => {
     renderIt(event());
     const wells = screen.getAllByTestId("overview-kpi");
-    expect(wells.map((w) => w.querySelector("svg")?.getAttribute("data-icon"))).toEqual(["views", "attending", "tickets", "earnings"]);
+    expect(wells.map((w) => w.querySelector("svg")?.getAttribute("data-icon"))).toEqual(["views", "attending", "tickets", "conversion", "earnings"]);
     for (const w of wells) {
-      expect(w.className).toBe("cw2-kpi");
+      expect(w.className).toMatch(/^cw2-kpi( col-span-2)?$/);
       expect(w.firstElementChild?.tagName.toLowerCase()).toBe("svg");
       expect(w.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
     }

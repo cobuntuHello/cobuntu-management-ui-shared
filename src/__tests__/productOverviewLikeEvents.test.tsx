@@ -45,19 +45,18 @@ const renderIt = (s: OverviewStats, over: Record<string, unknown> = {}) =>
 afterEach(() => cleanup());
 
 describe("a product's Overview is the event Overview", () => {
-    it("shows three cards: page views, sales and gross earnings", () => {
+    it("shows four cards: page views, sales, conversion and gross earnings", () => {
         renderIt(stats());
         const cards = screen.getAllByTestId("overview-kpi");
-        expect(cards.map((c) => c.querySelector("dt")?.textContent)).toEqual(["Page views", "Sales", "Gross earnings"]);
-        expect(cards.map((c) => c.querySelector("svg")?.getAttribute("data-icon"))).toEqual(["views", "sold", "earnings"]);
+        expect(cards.map((c) => c.querySelector("dt")?.textContent)).toEqual(["Page views", "Sales", "Conversion", "Gross earnings"]);
+        expect(cards.map((c) => c.querySelector("svg")?.getAttribute("data-icon"))).toEqual(["views", "sold", "conversion", "earnings"]);
     });
 
-    it("sits the three cards three across, the third spanning a phone's second row", () => {
+    it("sits the four cards four across, two by two on a phone", () => {
         renderIt(stats());
         const cards = screen.getAllByTestId("overview-kpi");
-        expect(cards[0].parentElement?.className).toContain("sm:grid-cols-3");
-        expect(cards[2].className).toContain("col-span-2");
-        expect(cards[0].className).not.toContain("col-span-2");
+        expect(cards[0].parentElement?.className).toContain("sm:grid-cols-4");
+        for (const c of cards) expect(c.className).not.toContain("col-span-2");
     });
 
     it("has no earnings hero, no community list and no money ring", () => {
@@ -128,7 +127,7 @@ describe("an event keeps its own words", () => {
         renderIt(stats({ kind: "event" }));
         expect(screen.getByRole("heading", { name: "Ticket sales" })).toBeInTheDocument();
         expect(screen.getAllByTestId("overview-kpi").map((c) => c.querySelector("dt")?.textContent))
-            .toEqual(["Page views", "Tickets sold", "Gross earnings"]);
+            .toEqual(["Page views", "Tickets sold", "Conversion", "Gross earnings"]);
         expect(screen.getByText("Ticket money goes out the day after the event, to the account you connect.")).toBeInTheDocument();
     });
 });
