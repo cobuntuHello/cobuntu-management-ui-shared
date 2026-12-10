@@ -43,6 +43,7 @@ import {
     answerLabel, answerReady, type DangerMove, type PickPrice, type ReviewAnswer, type SellsOnRow,
 } from "./seats";
 import { MERGED_CSS } from "./mergedStyles";
+import { ListingSkeleton, SKELETON_CSS } from "./skeleton";
 import { CounterModal, counterAccent, type CounterPackage, type CounterPick } from "./counterModal";
 import { derive } from "./derive";
 import { decisionOf, offerTermsPct, termsLabel, type MoveId } from "./decision";
@@ -154,6 +155,9 @@ interface Loaded {
 }
 
 
+/** How long the skeleton waits for the first screen's side reads once the listing is in (THE FIRST SCREEN). */
+export const FIRST_SCREEN_WAIT_MS = 8000;
+
 export function ListingPageV2(props: ListingPageV2Props) {
     const { transport, seat, kind, theme, copy, t } = props;
     const say = useMemo(() => makeSay(copy, t), [copy, t]);
@@ -257,12 +261,14 @@ export function ListingPageV2(props: ListingPageV2Props) {
         return data.proposals.find((p) => p.status === "PENDING" && !p.package?.id
             && (p.proposedByUserId ?? p.proposedByUser?.id ?? p.proposedBy?.id ?? null) !== sid) ?? null;
     }, [seat, data]);
+    /** The ask `askMoney` was read for: the skeleton waits for the current one (see THE FIRST SCREEN). */
+    const [askFor, setAskFor] = useState<Proposal | null>(null);
     useEffect(() => {
         if (!pendingAsk) { setAskMoney(null); return; }
         let live = true;
         transport.money({ rate: Number(pendingAsk.commissionRate ?? 0) })
-            .then((mm) => { if (live) setAskMoney(mm ?? null); })
-            .catch(() => { if (live) setAskMoney(null); });
+            .then((mm) => { if (live) { setAskMoney(mm ?? null); setAskFor(pendingAsk); } })
+            .catch(() => { if (live) { setAskMoney(null); setAskFor(pendingAsk); } });
         return () => { live = false; };
     }, [pendingAsk, transport]);
 
@@ -284,12 +290,14 @@ export function ListingPageV2(props: ListingPageV2Props) {
         ? (merged || !!(onPackageId && transport.switchPackage) || agreedState === "ACTIVE" || agreedState === "PAUSED")
         // The reviewer's merged seat: its packages for the table and for "Offer another package" (board 17a).
         : merged);
+    /** The packages read has answered (with packages, none, or an error). */
+    const [packagesSettled, setPackagesSettled] = useState(false);
     useEffect(() => {
         if (!wantPackages) { setMyPackages(null); return; }
         let live = true;
         transport.packages()
-            .then((ps) => { if (live) setMyPackages(ps); })
-            .catch(() => { if (live) setMyPackages(null); });
+            .then((ps) => { if (live) { setMyPackages(ps); setPackagesSettled(true); } })
+            .catch(() => { if (live) { setMyPackages(null); setPackagesSettled(true); } });
         return () => { live = false; };
     }, [wantPackages, transport]);
 
@@ -297,14 +305,17 @@ export function ListingPageV2(props: ListingPageV2Props) {
      * MERGED PAGE: what each package leaves the seller, read once the packages
      * are in (one money read per package, as the package sheet does).
      */
+    // The reviewer's side panel draws no table: no money read per package there.
+    const wantPkgMoney = merged && !(seat !== "seller" && props.layout === "drawer") && !!myPackages?.length;
+    /** The packages `pkgMoney` was read for: the skeleton waits for the current list (see THE FIRST SCREEN). */
+    const [pkgMoneyFor, setPkgMoneyFor] = useState<Package[] | null>(null);
     useEffect(() => {
-        // The reviewer's side panel draws no table: no money read per package there.
-        if (!merged || (seat !== "seller" && props.layout === "drawer") || !myPackages?.length) { setPkgMoney({}); return; }
+        if (!wantPkgMoney || !myPackages) { setPkgMoney({}); return; }
         let live = true;
         void Promise.all(myPackages.map((p) => transport.money({ packageId: p.id }).then((mm) => [p.id, mm ?? null] as const).catch(() => [p.id, null] as const)))
-            .then((pairs) => { if (live) setPkgMoney(Object.fromEntries(pairs)); });
+            .then((pairs) => { if (live) { setPkgMoney(Object.fromEntries(pairs)); setPkgMoneyFor(myPackages); } });
         return () => { live = false; };
-    }, [merged, seat, myPackages, transport, props.layout]);
+    }, [wantPkgMoney, myPackages, transport]);
 
     /*
      * THE REVIEWER'S SEAT (boards 17a, 17e, 15c): the requester's open ask, in
@@ -318,13 +329,15 @@ export function ListingPageV2(props: ListingPageV2Props) {
             .filter((p) => (p.status ?? "PENDING") === "PENDING" && (p.proposedByUserId ?? p.proposedByUser?.id ?? p.proposedBy?.id ?? null) === sid)
             .sort((a, b) => Date.parse(b.createdAt ?? "") - Date.parse(a.createdAt ?? ""))[0] ?? null;
     }, [merged, seat, data]);
+    /** The offer `reviewMoney` was read for: the skeleton waits for the current one (see THE FIRST SCREEN). */
+    const [reviewFor, setReviewFor] = useState<Proposal | null>(null);
     useEffect(() => {
         if (!reviewOffer) { setReviewMoney(null); return; }
         let live = true;
         const ask = reviewOffer.package?.id ? { packageId: reviewOffer.package.id } : { rate: Number(reviewOffer.commissionRate ?? 0) };
         transport.money(ask)
-            .then((mm) => { if (live) setReviewMoney(mm ?? null); })
-            .catch(() => { if (live) setReviewMoney(null); });
+            .then((mm) => { if (live) { setReviewMoney(mm ?? null); setReviewFor(reviewOffer); } })
+            .catch(() => { if (live) { setReviewMoney(null); setReviewFor(reviewOffer); } });
         return () => { live = false; };
     }, [reviewOffer, transport]);
     const typedRate = termsAnswer?.kind === "rate" ? termsAnswer.rate : null;
@@ -392,12 +405,49 @@ export function ListingPageV2(props: ListingPageV2Props) {
             .catch(() => setToast(say("failed")));
     }, [data, seat, transport, after, say]);
 
+    /*
+     * THE FIRST SCREEN (merged design). The listing read alone is not the page:
+     * the packages, each package's split and the split at an open ask arrive a
+     * beat later, and until they do the footer is empty, Submit is greyed out
+     * and the tiles say "Not agreed yet". So the skeleton (skeleton.tsx) stays
+     * up until every read the first screen draws from has answered, each one
+     * matched to the input it was read for, so a stale answer never counts.
+     * Once the page has shown it stays shown: a reload after an action never
+     * brings the skeleton back. And a read that hangs can't hold the page
+     * hostage: after FIRST_SCREEN_WAIT_MS with the listing in, it shows anyway.
+     */
+    const firstScreenReady = !!data
+        && (!wantPackages || packagesSettled)
+        && (!wantPkgMoney || pkgMoneyFor === myPackages)
+        && (!pendingAsk || askFor === pendingAsk)
+        && (!reviewOffer || reviewFor === reviewOffer);
+    const [shown, setShown] = useState(false);
+    useEffect(() => { if (firstScreenReady) setShown(true); }, [firstScreenReady]);
+    const hasData = !!data;
+    useEffect(() => {
+        if (!hasData || shown) return;
+        const id = setTimeout(() => setShown(true), FIRST_SCREEN_WAIT_MS);
+        return () => clearTimeout(id);
+    }, [hasData, shown]);
+
     const rootStyle = { ...themeVars(theme) } as CSSProperties;
     const css = merged ? LISTING_PAGE_CSS + MERGED_CSS + bannerFontCss(theme) : LISTING_PAGE_CSS;
     if (failed && !data) {
         return (
             <div className={props.layout === "drawer" ? "cbtl cbtl-drw" : "cbtl"} style={rootStyle}><style>{LISTING_PAGE_CSS}</style>
                 <div className="cbtl-inner"><p className="cbtl-empty">{say("notFound")} <a href={props.backHref}>{say("back")}</a></p></div>
+            </div>
+        );
+    }
+    if (merged && !(shown || firstScreenReady)) {
+        // The page's own shape until the first screen is whole (see THE FIRST SCREEN).
+        const drawer = props.layout === "drawer";
+        return (
+            <div className={drawer ? "cbtl cbtl-drw" : "cbtl"} style={rootStyle} data-seat={seat} data-design="merged">
+                <style>{LISTING_PAGE_CSS + MERGED_CSS + SKELETON_CSS}</style>
+                <div className={drawer ? "cbtl-db" : "cbtl-inner"}>
+                    <ListingSkeleton size={drawer ? "drawer" : "page"} label={say("loading")} footer={seat === "seller"} />
+                </div>
             </div>
         );
     }
