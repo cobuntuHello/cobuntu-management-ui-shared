@@ -5,6 +5,7 @@ import { useSharedT } from "../i18n";
 import { createPortal } from "react-dom";
 import { usePortalTarget } from "./portalContainer";
 import { useScrollLock } from "./useScrollLock";
+import { ModalIconWell } from "./ModalShell";
 
 /**
  * The full-bleed-on-mobile action modal used by every "do something to people"
@@ -46,6 +47,8 @@ import { useScrollLock } from "./useScrollLock";
 export interface ActionModalShellProps {
     title: string;
     subtitle?: string;
+    /** The header icon, shown in a grey well left of the title (refined look). */
+    icon?: React.ReactNode;
     isOpen: boolean;
     /**
      * Number of unsaved items staged. When > 0, dismiss paths confirm before
@@ -74,6 +77,7 @@ function defaultUnsavedMessage(count: number, tChrome: (k: string, v?: Record<st
 export function ActionModalShell({
     title,
     subtitle,
+    icon,
     isOpen,
     unsavedCount = 0,
     unsavedMessage: unsavedMessageProp,
@@ -191,7 +195,8 @@ export function ActionModalShell({
 
                 {/* Header */}
                 <div className="flex items-start justify-between gap-3 px-5 sm:px-6 pt-2 sm:pt-5 pb-4 border-b border-zinc-100 shrink-0">
-                    <div className="min-w-0">
+                    {icon && <ModalIconWell>{icon}</ModalIconWell>}
+                    <div className={icon ? "min-w-0 flex-1 self-center" : "min-w-0"}>
                         <h2 className="text-base font-semibold text-zinc-900 truncate">{title}</h2>
                         {subtitle && (
                             <p className="text-[12px] text-zinc-500 mt-0.5 line-clamp-2">{subtitle}</p>

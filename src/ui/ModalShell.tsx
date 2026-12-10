@@ -51,8 +51,29 @@ export interface ModalShellProps {
    * default so the 49 existing dialogs look exactly as before.
    */
   plain?: boolean;
-  /** v2 wizard windows only: the glyph in the round chip above the title. */
+  /** The header icon. In a v2 wizard window it sits in the round chip above the
+   *  title; everywhere else it sits in a grey well to the left of the title, so
+   *  every window says at a glance what it is about. */
   icon?: React.ReactNode;
+}
+
+/**
+ * The grey icon well every window header leads with (refined look): a 40px
+ * circle in a soft grey with the glyph in the secondary ink. Calm, not a badge:
+ * no brand tint, no tilt. Mixed from currentColor, so it reads the same on a
+ * white window (about rgba(21,21,21,.06) behind .64 ink) and on a dark
+ * community theme. Exported so bespoke headers use the very same well.
+ */
+export function ModalIconWell({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-full [&_svg]:h-5 [&_svg]:w-5", className)}
+      style={{ color: "color-mix(in srgb, currentColor 64%, transparent)", background: "color-mix(in srgb, currentColor 10%, transparent)" }}
+    >
+      {children}
+    </span>
+  );
 }
 
 export function ModalShell({
@@ -150,7 +171,8 @@ export function ModalShell({
             className={v2 ? "flex items-start gap-3 px-7 pt-7 pb-1" : `flex items-start gap-3 px-6 pt-5 ${plain ? "pb-1" : "pb-4 border-b"}`}
             style={v2 ? undefined : { borderColor: "color-mix(in srgb, var(--text-color, #18181b) 10%, transparent)" }}
           >
-            <div className="flex-1 min-w-0">
+            {!v2 && icon && <ModalIconWell>{icon}</ModalIconWell>}
+            <div className={!v2 && icon ? "flex-1 min-w-0 self-center" : "flex-1 min-w-0"}>
               {v2 && icon && (
                 <span aria-hidden className="cw2-wbadge mb-4">{icon}</span>
               )}

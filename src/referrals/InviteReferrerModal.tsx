@@ -4,6 +4,7 @@ import { searchPeople, minQueryLength } from "../lib/searchPeople";
 import type { PersonSearchResult } from "../lib/searchPeople";
 import { useMoney } from "./money";
 import { useSharedT } from "../i18n";
+import { Megaphone } from "lucide-react";
 
 /**
  * Invite one person to promote this artifact.
@@ -172,6 +173,7 @@ export function InviteReferrerModal({
 
     return (
         <ActionModalShell
+          icon={<Megaphone />}
             title={t("inviteTitle")}
             subtitle={t("inviteSubtitle")}
             isOpen={isOpen}

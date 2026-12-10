@@ -387,7 +387,7 @@ function UploadModal({
   const title = mode.kind === "replace" ? t("replaceTitle") : stage === "frame" ? t("frameTitle") : t("modalTitle");
 
   return (
-    <ModalShell open onClose={onClose} width="md" hideCloseButton title={title}
+    <ModalShell icon={<ImageIcon />} open onClose={onClose} width="md" hideCloseButton title={title}
       subtitle={stage === "pick" && !single ? t("modalSubtitle", { max: maxItems }) : undefined}>
       {stage === "pick" ? (
         <div className="space-y-4">

@@ -94,19 +94,13 @@ export function StepStage({ step, children, className }: { step: string; childre
   );
 }
 
-const STAR = "M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6z";
-
+/* Refined look: the step badge is a calm grey well with the step icon, no sparkle
+ * stars around it (celebrations keep their confetti; step chrome stays quiet). */
 export function StepTitleV2({ icon, title, sub }: { icon: ReactNode; title: string; sub: string }) {
   return (
     <div className="cw2 mt-[30px] flex items-center gap-[18px]">
       <WizardMotionStyles />
       <span aria-hidden className="cw2-badge relative flex h-[52px] w-[52px] flex-none items-center justify-center rounded-full">
-        <svg className="cw2-twinkle absolute -left-3 -top-2.5" width={14} height={14} viewBox="0 0 24 24" style={{ color: "var(--cw2-accent)" }}>
-          <path fill="currentColor" d={STAR} />
-        </svg>
-        <svg className="cw2-twinkle absolute -bottom-1.5 -right-2.5" width={11} height={11} viewBox="0 0 24 24" style={{ color: "color-mix(in srgb, var(--cw2-accent) 55%, #fff)", animationDelay: ".8s" }}>
-          <path fill="currentColor" d={STAR} />
-        </svg>
         {icon}
       </span>
       <div>

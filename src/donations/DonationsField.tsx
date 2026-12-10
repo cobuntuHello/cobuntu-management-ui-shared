@@ -4,6 +4,7 @@ import { type SharedT, useSharedT } from "../i18n";
 import * as React from "react";
 import { useState } from "react";
 import { HandCoins, ChevronRight } from "lucide-react";
+import { ModalIconWell } from "../ui/ModalShell";
 import { resolveMoments, type DonationDraft, type DonationReceive, type SymbolFor } from "./types";
 import { DonationsSection } from "./DonationsSection";
 import { Switch } from "./primitives";
@@ -192,11 +193,14 @@ export function DonationsField({
           {/* The modal owns its own heading, so the section's header is
               suppressed — otherwise the dialog opens with a copy of the row
               that opened it. */}
-          <div className="px-1">
-            <p className="text-[14px] font-semibold text-zinc-900">{t("title")}</p>
-            <p className="text-[12px] text-zinc-500 mt-0.5 leading-snug">
-              {showMoments ? t("eventIntro") : t("modalIntro", { tierNoun })}
-            </p>
+          <div className="flex items-center gap-3 px-1">
+            <ModalIconWell><HandCoins /></ModalIconWell>
+            <div className="min-w-0">
+              <p className="text-[15px] font-semibold text-zinc-900">{t("title")}</p>
+              <p className="text-[12.5px] text-zinc-500 mt-0.5 leading-snug">
+                {showMoments ? t("eventIntro") : t("modalIntro", { tierNoun })}
+              </p>
+            </div>
           </div>
 
           <div className="mt-4 px-1">

@@ -22,6 +22,7 @@ import type {
     MemberViewChoice,
     SettingsUnit,
 } from "./types";
+import { Users } from "lucide-react";
 
 /**
  * Who can see, and who can register for, an item a MEMBER owns (T-444
@@ -127,6 +128,7 @@ export function MemberAccessModal(props: MemberAccessModalProps) {
 
     return (
         <ActionModalShell
+          icon={<Users />}
             title={title}
             subtitle={t("memberAccess.subtitle", { unit })}
             isOpen={isOpen}

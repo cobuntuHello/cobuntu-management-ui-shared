@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useSharedT } from "../i18n";
 import { ModalShell } from "./ModalShell";
+import { Trash2 } from "lucide-react";
 
 export interface DiscardPromptProps {
   open: boolean;
@@ -36,6 +37,7 @@ export function DiscardPrompt({
   if (!open) return null;
   return (
     <ModalShell
+      icon={<Trash2 />}
       open
       onClose={onCancel}
       width="sm"

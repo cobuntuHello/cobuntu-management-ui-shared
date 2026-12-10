@@ -6,6 +6,8 @@ import { usePortalTarget } from "../ui/portalContainer";
 import { useScrollLock } from "../ui/useScrollLock";
 import { LAYERS } from "../ui/layers";
 import { MarkdownEditor } from "./MarkdownEditor";
+import { AlignLeft } from "lucide-react";
+import { ModalIconWell } from "../ui/ModalShell";
 
 /**
  * The one "write a description" dialog for events, products and courses.
@@ -157,13 +159,16 @@ export function DescriptionDialog({
           color: "var(--text-color, #18181b)",
         }}
       >
-        <div className="shrink-0">
+        <div className="flex shrink-0 items-center gap-3">
+          <ModalIconWell><AlignLeft /></ModalIconWell>
+          <div className="min-w-0">
           <h2 id={titleId} className="text-[17px] font-semibold leading-tight tracking-[-0.01em]">
             {title}
           </h2>
           {subtitle && (
             <p className="mt-1 text-[13px] leading-snug" style={{ color: muted }}>{subtitle}</p>
           )}
+          </div>
         </div>
 
         <div className="min-h-0 flex-1">
