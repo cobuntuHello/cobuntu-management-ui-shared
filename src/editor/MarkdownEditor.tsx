@@ -7,7 +7,7 @@ import type { PersonSearchResult } from "../lib/searchPeople";
 import { useRichTextServices, ImageUploadError } from "./RichTextServices";
 import {
   mentionQueryAt, mentionLabel, insertImage, mentionsToDisplay, displayToMentions, displayMentionPattern,
-  imagesToDisplay, displayToImages, removeImageAt,
+  imagesToDisplay, displayToImages, removeImageAt, toMarkdownSource,
 } from "./richText";
 
 export interface MarkdownEditorProps {
@@ -211,7 +211,7 @@ export function renderEditorOverlay(value: string, mentionLabels: string[] = [],
 }
 
 export function MarkdownEditor({
-  value,
+  value: storedValue,
   onChange,
   placeholder,
   disabled,
@@ -226,6 +226,10 @@ export function MarkdownEditor({
   onBlur,
 }: MarkdownEditorProps) {
   const t = useSharedT("shared.managementUi.markdownEditor");
+  // A description saved by the old rich-text editor is HTML; edit it as the
+  // markdown it means instead of showing its tags. Unchanged until the person
+  // edits it, then saved as markdown like everything else.
+  const value = useMemo(() => toMarkdownSource(storedValue), [storedValue]);
   const services = useRichTextServices();
   const canMention = mentions && !!services.searchPeople;
   const canImage = images && !!services.uploadImage;
