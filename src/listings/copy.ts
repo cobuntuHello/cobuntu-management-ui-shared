@@ -270,6 +270,11 @@ export const LISTING_DETAIL_COPY: Record<string, string> = {
     overviewViews: "Views",
     overviewVsPrevious: "vs the 4 weeks before",
     overviewConversion: "Viewed to bought",
+    /* The Overview's conversion card: of the people who opened a community's page for it. */
+    overviewConversionRate: "Conversion",
+    overviewConvertedSignedUp: "of visitors signed up",
+    overviewConvertedBought: "of visitors bought it",
+    overviewConvertedEnrolled: "of visitors enrolled",
     overviewNoViewsYet: "Nobody has looked yet",
     overviewStartsIn: "Starts in",
     overviewDays: "{count}d",

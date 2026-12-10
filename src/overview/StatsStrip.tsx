@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
  * Four bordered boxes read as a table of cells; one hairline-divided strip reads
  * as figures. Cells wrap to two across on a phone.
  */
-export type StatIcon = "views" | "attending" | "tickets" | "sold" | "earnings";
+export type StatIcon = "views" | "attending" | "tickets" | "sold" | "conversion" | "earnings";
 
 /*
  * Two-tone glyphs for the event cards: a tinted body and a brand-ink outline.
@@ -42,6 +42,13 @@ const GLYPHS: Record<StatIcon, ReactNode> = {
             <path d="M9 10V7a3 3 0 0 1 6 0v3" />
         </>
     ),
+    // Conversion: a funnel, wide at the views and narrow at the sign-ups.
+    conversion: (
+        <>
+            <path className="t" d="M3 4.5h18l-7 8.2V19l-4 1.8v-8.1z" />
+            <path d="M3 4.5h18" />
+        </>
+    ),
     earnings: (
         <>
             <rect className="t" x="2" y="6" width="20" height="12" rx="2.5" />
@@ -71,6 +78,9 @@ const KPI_CSS = `
 .cw2-kpi dd{order:1;margin:10px 0 0;font-size:24px;font-weight:700;line-height:1.1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:#18181b}
 .cw2-kpi dt{order:2;margin-top:3px;font-size:13px;color:#52525b}
 .cw2-kpi-s{order:3;margin-top:2px;font-size:12px;line-height:1.35;color:#52525b}
+/* Five cards (an event with attendance): two across on a phone and a tablet,
+   all five in a row only where each still fits a money figure at 28px. */
+@media (min-width:1180px){.cw2-kpis-5{grid-template-columns:repeat(5,minmax(0,1fr))}.cw2-kpis-5>.cw2-kpi{grid-column:auto}}
 @media (min-width:640px){
   .cw2-kpi{padding:20px 22px}
   .cw2-kpi-g{width:40px;height:40px}
@@ -88,14 +98,14 @@ export function StatsStrip({ cells, look = "strip" }: { cells: Array<{ label: st
         return (
             <>
                 <style>{KPI_CSS}</style>
-                {/* Three cards (a product, or an event with no attendance figure)
+                {/* Three cards (a host passing three cells)
                     sit three across, and on a phone the third takes the whole
                     second row rather than leaving half of it empty. */}
-                <dl className={`m-0 grid grid-cols-2 gap-2.5 sm:gap-3.5 ${cells.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-4"}`}>
+                <dl className={`m-0 grid grid-cols-2 gap-2.5 sm:gap-3.5 ${cells.length === 3 ? "sm:grid-cols-3" : cells.length === 5 ? "cw2-kpis-5" : "sm:grid-cols-4"}`}>
                     {cells.map((c, i) => (
                         <div
                             key={c.label}
-                            className={`cw2-kpi${cells.length % 2 === 1 && i === cells.length - 1 ? " col-span-2 sm:col-span-1" : ""}`}
+                            className={`cw2-kpi${cells.length % 2 === 1 && i === cells.length - 1 ? (cells.length === 5 ? " col-span-2" : " col-span-2 sm:col-span-1") : ""}`}
                             data-testid="overview-kpi"
                         >
                             {c.icon ? (
