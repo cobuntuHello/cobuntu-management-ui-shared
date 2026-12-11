@@ -216,6 +216,19 @@ export function ManageOverview({
     const soldSub = given
         ? t("overviewPlusGiven", { count: formatCount(given, locale) })
         : t("overviewInLastWeeks", { count: soldWindow.current });
+    /*
+     * LUMA ON TOP: the headline is everything the event sold, the line under it
+     * says where. Amounts are only added when both are in one currency.
+     */
+    const luma = isEvent ? stats.fromLuma : undefined;
+    const lumaGross = luma?.gross ?? null;
+    const sameCurrency = !luma?.currency || luma.currency.toUpperCase() === money.currency.toUpperCase();
+    const split = (cobuntu: string, onLuma: string) => t("overviewSplitLuma", { cobuntu, luma: onLuma });
+    const earnings = !luma || !lumaGross
+        ? { value: cash(money.gross), sub: t("overviewGrossSub") }
+        : sameCurrency
+            ? { value: cash(money.gross + lumaGross), sub: split(cash(money.gross), cash(lumaGross)) }
+            : { value: cash(money.gross), sub: t("overviewPlusLuma", { luma: formatMoney(lumaGross, luma.currency!.toUpperCase(), locale) }) };
     const cells = [
         {
             icon: "views" as const,
@@ -243,10 +256,12 @@ export function ManageOverview({
                     ? {
                         icon: "tickets" as const,
                         label: t("overviewSignups"),
-                        value: formatCount(stats.signups, locale),
-                        sub: stats.sold > 0
-                            ? t("overviewSignupsPaid", { count: formatCount(stats.sold, locale) })
-                            : given ? t("overviewPlusGiven", { count: formatCount(given, locale) }) : undefined,
+                        value: formatCount(stats.signups + (luma?.tickets ?? 0), locale),
+                        sub: luma?.tickets
+                            ? split(formatCount(stats.signups, locale), formatCount(luma.tickets, locale))
+                            : stats.sold > 0
+                                ? t("overviewSignupsPaid", { count: formatCount(stats.sold, locale) })
+                                : given ? t("overviewPlusGiven", { count: formatCount(given, locale) }) : undefined,
                     }
                     : { icon: "tickets" as const, label: t("overviewTicketsSold"), value: formatCount(stats.sold, locale), sub: soldSub },
             ]
@@ -264,7 +279,7 @@ export function ManageOverview({
                 ? t("overviewNoViewsYet")
                 : t(isEvent ? "overviewConvertedSignedUp" : item === "course" ? "overviewConvertedEnrolled" : "overviewConvertedBought"),
         },
-        { icon: "earnings" as const, label: t("overviewGrossEarnings"), value: cash(money.gross), sub: t("overviewGrossSub") },
+        { icon: "earnings" as const, label: t("overviewGrossEarnings"), ...earnings },
     ];
     /*
      * Getting paid, beside the chart (the 50/50 row): the payouts card once

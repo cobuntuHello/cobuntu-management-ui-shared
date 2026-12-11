@@ -241,6 +241,12 @@ export interface OverviewStats {
      * Newer backends; absent, the page counts paid tickets only.
      */
     signups?: number;
+    /**
+     * Events: what Luma sold, on top of `signups` and `money`, which are
+     * Cobuntu's alone. `gross` is in minor units and null for a reader who may
+     * not see Luma's money. Absent when Luma sold nothing.
+     */
+    fromLuma?: { tickets: number; gross: number | null; currency: string | null };
     /** Events: `signups` day by day (UTC), oldest first. Newer backends. */
     signupsDaily?: OverviewSignupDay[];
     listings: OverviewListing[];

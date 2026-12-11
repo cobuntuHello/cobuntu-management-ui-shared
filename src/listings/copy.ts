@@ -406,6 +406,8 @@ export const LISTING_DETAIL_COPY: Record<string, string> = {
     // a free event read "0 tickets sold" over the people who signed up.
     overviewSignups: "Sign-ups",
     overviewSignupsPaid: "{count} paid",
+    overviewSplitLuma: "{cobuntu} on Cobuntu, {luma} on Luma",
+    overviewPlusLuma: "Plus {luma} on Luma",
     overviewChartTitleSignups: "Sign-ups",
     overviewChartNoSignupsTitle: "No sign-ups yet",
     overviewChartNoSignupsBody: "Each day’s sign-ups show up here as they come in.",
