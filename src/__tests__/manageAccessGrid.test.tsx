@@ -212,4 +212,19 @@ describe("ManageAccessGrid", () => {
   it("the count link is a 44px tap target", () => {
     expect(MANAGE_ACCESS_CSS).toMatch(/\.cbtm-ag-link\{[^}]*min-height:44px/);
   });
+
+  it("the count says it opens with a chevron, not an underline", () => {
+    expect(MANAGE_ACCESS_CSS).not.toMatch(/underline/);
+    expect(MANAGE_ACCESS_CSS).toMatch(/\.cbtm-ag-link:hover \.cbtm-ag-chev\{color:#151515/);
+    render(<ManageAccessGrid {...base({})} onOpenListings={vi.fn()} />);
+    const link = screen.getByRole("button", { name: "1 community" });
+    const chev = screen.getByTestId("manage-access-listed-chevron");
+    expect(link.contains(chev)).toBe(true);
+    expect(chev.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("without a way to open the tab, there is no chevron", () => {
+    render(<ManageAccessGrid {...base({})} />);
+    expect(screen.queryByTestId("manage-access-listed-chevron")).toBeNull();
+  });
 });

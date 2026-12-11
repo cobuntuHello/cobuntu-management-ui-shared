@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { ChevronRight } from "lucide-react";
 import { useSharedT, type SharedT } from "../i18n";
 
 /**
@@ -204,7 +205,10 @@ export function manageAccessFacts(input: ManageAccessInput): ManageAccessFacts {
  * has the quick actions and the tabs asking to be clicked. They are facts: a
  * faint grey band with no edge, three columns split by hairlines (stacked on a
  * phone), a small label over each word. The only thing in it that looks
- * clickable is the one thing that is: the "Listed on" count.
+ * clickable is the one thing that is: the "Listed on" count. It says so with
+ * a chevron, not an underline: it opens a tab on this same page, and a
+ * chevron reads as "go deeper here" where an outward arrow would promise a
+ * new page.
  */
 export const MANAGE_ACCESS_CSS = `
 .cbtm-ag{display:grid;grid-template-columns:1fr;gap:0;font-family:inherit;background:rgba(21,21,21,.025);border-radius:14px;padding:2px 18px}
@@ -213,9 +217,11 @@ export const MANAGE_ACCESS_CSS = `
 .cbtm-ag-lbl{margin:0;font-size:12.5px;line-height:1.3;color:rgba(21,21,21,.44);font-weight:500}
 .cbtm-ag-word{margin:4px 0 0;font-family:inherit;font-weight:600;font-size:15px;line-height:1.3;color:#151515}
 .cbtm-ag-sub{margin:3px 0 0;font-size:13px;line-height:1.45;color:rgba(21,21,21,.6)}
-.cbtm-ag-link{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;margin:-12px 0;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px;text-decoration-color:#d4d4d8;border-radius:6px}
-.cbtm-ag-link:hover{text-decoration-color:#18181b}
+.cbtm-ag-link{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:-12px 0;border-radius:6px}
+.cbtm-ag-chev{width:16px;height:16px;flex:none;color:rgba(21,21,21,.35);transition:color .15s,transform .15s}
+.cbtm-ag-link:hover .cbtm-ag-chev{color:#151515;transform:translateX(2px)}
 .cbtm-ag-link:focus-visible{outline:2px solid #18181b;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.cbtm-ag-chev{transition:none}.cbtm-ag-link:hover .cbtm-ag-chev{transform:none}}
 @media (min-width:768px){
 .cbtm-ag{grid-template-columns:repeat(3,minmax(0,1fr));padding:18px 0}
 .cbtm-ag-cell{padding:0 24px}
@@ -254,7 +260,14 @@ export function ManageAccessGrid({ onOpenListings, className, ...input }: Manage
         "listed",
         t("listedOn"),
         facts.listed,
-        onOpenListings ? <button type="button" className="cbtm-ag-link" onClick={onOpenListings}>{listedWord}</button> : listedWord,
+        onOpenListings ? (
+          <button type="button" className="cbtm-ag-link" onClick={onOpenListings}>
+            {listedWord}
+            <ChevronRight className="cbtm-ag-chev" aria-hidden="true" data-testid="manage-access-listed-chevron" />
+          </button>
+        ) : (
+          listedWord
+        ),
       )}
     </section>
   );
