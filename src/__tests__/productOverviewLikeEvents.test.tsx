@@ -49,7 +49,7 @@ describe("a product's Overview is the event Overview", () => {
         renderIt(stats());
         const cards = screen.getAllByTestId("overview-kpi");
         expect(cards.map((c) => c.querySelector("dt")?.textContent)).toEqual(["Page views", "Sales", "Conversion", "Gross earnings"]);
-        expect(cards.map((c) => c.querySelector("svg")?.getAttribute("data-icon"))).toEqual(["views", "sold", "conversion", "earnings"]);
+        expect(cards.map((c) => c.getAttribute("data-icon"))).toEqual(["views", "sold", "conversion", "earnings"]);
     });
 
     it("sits the four cards four across, two by two on a phone", () => {
@@ -111,7 +111,7 @@ describe("a course's Overview", () => {
         renderIt(stats(), { itemType: "course" });
         const cards = screen.getAllByTestId("overview-kpi");
         expect(cards[1].querySelector("dt")?.textContent).toBe("Students");
-        expect(cards[1].querySelector("svg")?.getAttribute("data-icon")).toBe("attending");
+        expect(cards[1].getAttribute("data-icon")).toBe("attending");
     });
 
     it("says no students yet, and offers to share the course", () => {

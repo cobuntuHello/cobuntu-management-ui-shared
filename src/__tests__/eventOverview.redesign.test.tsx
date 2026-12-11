@@ -68,17 +68,17 @@ describe("the event Overview", () => {
     expect(within(figure("Gross earnings")).getByText("Before commission and fees")).toBeInTheDocument();
   });
 
-  it("draws each figure as a well that leads with its icon, not as a raised tile", () => {
-    renderIt(event());
-    const wells = screen.getAllByTestId("overview-kpi");
-    expect(wells.map((w) => w.querySelector("svg")?.getAttribute("data-icon"))).toEqual(["views", "attending", "tickets", "conversion", "earnings"]);
-    for (const w of wells) {
+  it("draws each figure bare: no box, no icon, nothing that looks clickable", () => {
+    const { container } = renderIt(event());
+    const figures = screen.getAllByTestId("overview-kpi");
+    expect(figures.map((w) => w.getAttribute("data-icon"))).toEqual(["views", "attending", "tickets", "conversion", "earnings"]);
+    for (const w of figures) {
       expect(w.className).toMatch(/^cw2-kpi( col-span-2)?$/);
-      // The icon sits in a tinted well (option B), first in the card.
-      expect(w.firstElementChild?.className).toBe("cw2-kpi-w");
-      expect(w.firstElementChild?.firstElementChild?.tagName.toLowerCase()).toBe("svg");
-      expect(w.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+      expect(w.querySelector("svg")).toBeNull();
+      expect(w.firstElementChild?.tagName.toLowerCase()).toBe("dt");
     }
+    const css = Array.from(container.querySelectorAll("style")).map((s) => s.textContent).join("");
+    expect(css).toMatch(/\.cw2-kpi\{display:flex;flex-direction:column;min-width:0\}/);
   });
 
   it("no longer carries the earnings hero, the community table or the payouts card", () => {
