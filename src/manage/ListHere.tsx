@@ -149,7 +149,8 @@ a:hover .cbt-lh-chev{color:#151515 !important;transform:translateX(2px)}
 @media (max-width:767px){
   .cbt-lh-ask{flex-wrap:wrap}
   .cbt-lh-ask .cbt-lh-btn{width:100%}
-  .cbt-lh-row .cbt-lh-cue{display:none}
+  a.cbt-lh-row{flex-wrap:wrap}
+  a.cbt-lh-row .cbt-lh-cue{width:100%;justify-content:flex-end}
 }
 @media (prefers-reduced-motion:reduce){a.cbt-lh-row,.cbt-lh-chev{transition:none}}
 `;
