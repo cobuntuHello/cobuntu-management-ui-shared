@@ -196,13 +196,17 @@ describe("ManageAccessGrid", () => {
     expect(MANAGE_ACCESS_CSS).toMatch(/@media \(min-width:768px\)\{\s*\.cbtm-ag\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\);/);
   });
 
-  it("leads each card with its icon in a well tinted by the tile's own colour (option B)", () => {
-    expect(MANAGE_ACCESS_CSS).toMatch(/\.cbtm-ag-tile\{[^}]*background:color-mix\(in srgb,var\(--ag-hue\) 11%,transparent\)/);
-    expect(MANAGE_ACCESS_CSS).toMatch(/\.cbtm-ag-tile\{width:52px;height:52px/);
+  it("reads as facts, not buttons: one faint band, no edges, no icon wells", () => {
+    expect(MANAGE_ACCESS_CSS).toMatch(/\.cbtm-ag\{[^}]*background:rgba\(21,21,21,\.025\)/);
+    expect(MANAGE_ACCESS_CSS).not.toMatch(/\.cbtm-ag(-cell)?\{[^}]*border:/);
+    expect(MANAGE_ACCESS_CSS).not.toMatch(/box-shadow/);
+    expect(MANAGE_ACCESS_CSS).toMatch(/\.cbtm-ag-cell\+\.cbtm-ag-cell\{border-top:0;border-left:1px solid/);
     render(<ManageAccessGrid {...base({ role: "cohost" })} />);
-    const hue = (id: string) => (screen.getByTestId(`manage-access-${id}`) as HTMLElement).style.getPropertyValue("--ag-hue");
-    expect(hue("you")).toBe("#16a34a");
-    expect(hue("listed")).toBe("#2563eb");
+    for (const id of ["you", "can", "listed"]) {
+      const cell = screen.getByTestId(`manage-access-${id}`);
+      expect(cell.querySelector("svg")).toBeNull();
+      expect(cell.firstElementChild?.className).toBe("cbtm-ag-lbl");
+    }
   });
 
   it("the count link is a 44px tap target", () => {

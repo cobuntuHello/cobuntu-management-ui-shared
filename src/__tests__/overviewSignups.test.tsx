@@ -91,14 +91,13 @@ describe("an event's sign-ups", () => {
 });
 
 describe("the overview's look (option B)", () => {
-  it("tints each card's icon well in the colour of its kind of number", () => {
+  it("names each figure's measure, with no coloured well to draw it", () => {
     render(<ManageOverview stats={freeEvent()} listingHref={() => "#"} t={t} extras={{ going: 66 }} />);
-    const hue = (label: string) => figure(label).style.getPropertyValue("--kpi-hue");
-    expect(hue("Page views")).toBe("#2563eb");
-    expect(hue("Attending")).toBe("#16a34a");
-    expect(hue("Sign-ups")).toBe("#d97706");
-    expect(hue("Conversion")).toBe("#7c3aed");
-    expect(hue("Gross earnings")).toBe("#059669");
+    expect(figure("Page views").getAttribute("data-icon")).toBe("views");
+    expect(figure("Attending").getAttribute("data-icon")).toBe("attending");
+    expect(figure("Sign-ups").getAttribute("data-icon")).toBe("tickets");
+    expect(figure("Gross earnings").getAttribute("data-icon")).toBe("earnings");
+    expect(figure("Page views").style.getPropertyValue("--kpi-hue")).toBe("");
   });
 
   it("card titles take the body font, not the community's display face", () => {

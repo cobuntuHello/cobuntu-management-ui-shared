@@ -38,7 +38,7 @@ describe("the Conversion card", () => {
         // 40 sign-ups over 400 listing views; the 500 unattributed and the 60 going stay out.
         expect(within(card()).getByText("10%")).toBeInTheDocument();
         expect(within(card()).getByText("of visitors signed up")).toBeInTheDocument();
-        expect(card().querySelector("svg")?.getAttribute("data-icon")).toBe("conversion");
+        expect(card().getAttribute("data-icon")).toBe("conversion");
     });
 
     it("counts a product's sales, with a decimal under 10%", () => {

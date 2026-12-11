@@ -198,61 +198,28 @@ export function manageAccessFacts(input: ManageAccessInput): ManageAccessFacts {
   return { you, can, listed };
 }
 
-const P = { fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-function TileIcon({ tile }: { tile: ManageAccessTile }) {
-  const paths: Record<ManageAccessTile, React.ReactNode> = {
-    owner: <><circle cx="8" cy="15" r="4" /><path d="M10.85 12.15 19 4M18 5l2 2M15 8l2 2" /></>,
-    leader: <path d="M2 7l5 5 5-8 5 8 5-5-2 12H4z" />,
-    host: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></>,
-    reviewer: <><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></>,
-    support: <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />,
-    viewer: <><circle cx="12" cy="8" r="4" /><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1" /></>,
-    edit: <><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></>,
-    read: <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></>,
-    locked: <><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></>,
-    listed: <><polygon points="12 2 2 7 12 12 22 7 12 2" /><polyline points="2 17 12 22 22 17" /><polyline points="2 12 12 17 22 12" /></>,
-  };
-  return <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden {...P}>{paths[tile]}</svg>;
-}
-
 /*
- * Option B of the overview mock (Dec 2026): each answer is its own card and
- * leads with a 52px icon in a soft tint of a colour that means something, so
- * the row reads by picture before by word. Roles that come with the community
- * (owner, leader, reviewer) take the community's colour; a co-host is the
- * people green; "can edit" green, read-only and locked grey; "Listed on" the
- * views blue. The same colours as the figures below (StatsStrip).
+ * A quiet band, not three cards (Dec 2026). With a coloured icon well and an
+ * edge each, the three answers looked like buttons, and the Overview already
+ * has the quick actions and the tabs asking to be clicked. They are facts: a
+ * faint grey band with no edge, three columns split by hairlines (stacked on a
+ * phone), a small label over each word. The only thing in it that looks
+ * clickable is the one thing that is: the "Listed on" count.
  */
-const TILE_HUE: Record<ManageAccessTile, string> = {
-  owner: "var(--brand-color,#cc8450)",
-  leader: "var(--brand-color,#cc8450)",
-  reviewer: "var(--brand-color,#cc8450)",
-  host: "#16a34a",
-  support: "#71717a",
-  viewer: "#71717a",
-  edit: "#16a34a",
-  read: "#71717a",
-  locked: "#71717a",
-  listed: "#2563eb",
-};
-
 export const MANAGE_ACCESS_CSS = `
-.cbtm-ag{display:grid;grid-template-columns:1fr;gap:12px;font-family:inherit}
-.cbtm-ag-cell{display:flex;gap:16px;align-items:center;padding:16px 18px;min-width:0;background:#fff;border:1px solid rgba(21,21,21,.08);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.cbtm-ag-tile{width:48px;height:48px;flex:none;border-radius:13px;background:color-mix(in srgb,var(--ag-hue) 11%,transparent);color:var(--ag-hue);display:flex;align-items:center;justify-content:center}
-.cbtm-ag-tile svg{width:24px;height:24px}
-.cbtm-ag-lbl{margin:0;font-size:12.5px;line-height:1.3;color:rgba(21,21,21,.5);font-weight:500}
-.cbtm-ag-word{margin:2px 0 0;font-family:inherit;font-weight:600;font-size:20px;line-height:1.2;color:#151515;letter-spacing:-.01em}
-.cbtm-ag-sub{margin:4px 0 0;font-size:13px;line-height:1.45;color:rgba(21,21,21,.6)}
-.cbtm-ag-link{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;margin:-8px 0;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:#d4d4d8;border-radius:6px}
+.cbtm-ag{display:grid;grid-template-columns:1fr;gap:0;font-family:inherit;background:rgba(21,21,21,.025);border-radius:14px;padding:2px 18px}
+.cbtm-ag-cell{min-width:0;padding:14px 0}
+.cbtm-ag-cell+.cbtm-ag-cell{border-top:1px solid rgba(21,21,21,.08)}
+.cbtm-ag-lbl{margin:0;font-size:12.5px;line-height:1.3;color:rgba(21,21,21,.44);font-weight:500}
+.cbtm-ag-word{margin:4px 0 0;font-family:inherit;font-weight:600;font-size:15px;line-height:1.3;color:#151515}
+.cbtm-ag-sub{margin:3px 0 0;font-size:13px;line-height:1.45;color:rgba(21,21,21,.6)}
+.cbtm-ag-link{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;margin:-12px 0;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px;text-decoration-color:#d4d4d8;border-radius:6px}
 .cbtm-ag-link:hover{text-decoration-color:#18181b}
 .cbtm-ag-link:focus-visible{outline:2px solid #18181b;outline-offset:2px}
 @media (min-width:768px){
-.cbtm-ag{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.cbtm-ag-cell{padding:22px}
-.cbtm-ag-tile{width:52px;height:52px;border-radius:14px}
-.cbtm-ag-tile svg{width:26px;height:26px}
-.cbtm-ag-word{font-size:22px}
+.cbtm-ag{grid-template-columns:repeat(3,minmax(0,1fr));padding:18px 0}
+.cbtm-ag-cell{padding:0 24px}
+.cbtm-ag-cell+.cbtm-ag-cell{border-top:0;border-left:1px solid rgba(21,21,21,.08)}
 }
 `;
 
@@ -266,18 +233,15 @@ export interface ManageAccessGridProps extends ManageAccessInput {
   className?: string;
 }
 
-/** You / You can / Listed on: three cards, each led by its coloured icon. */
+/** You / You can / Listed on: three columns on one faint band. */
 export function ManageAccessGrid({ onOpenListings, className, ...input }: ManageAccessGridProps) {
   const t = useSharedT(MANAGE_ACCESS_NS);
   const facts = manageAccessFacts(input);
   const cell = (id: string, label: string, c: ManageAccessCell, word: React.ReactNode) => (
-    <div className="cbtm-ag-cell" data-testid={`manage-access-${id}`} data-tile={c.tile} style={{ "--ag-hue": TILE_HUE[c.tile] } as React.CSSProperties}>
-      <span className="cbtm-ag-tile" aria-hidden><TileIcon tile={c.tile} /></span>
-      <div style={{ minWidth: 0 }}>
-        <p className="cbtm-ag-lbl">{label}</p>
-        <p className="cbtm-ag-word">{word}</p>
-        {c.sub ? <p className="cbtm-ag-sub">{say(t, c.sub)}</p> : null}
-      </div>
+    <div className="cbtm-ag-cell" data-testid={`manage-access-${id}`} data-tile={c.tile}>
+      <p className="cbtm-ag-lbl">{label}</p>
+      <p className="cbtm-ag-word">{word}</p>
+      {c.sub ? <p className="cbtm-ag-sub">{say(t, c.sub)}</p> : null}
     </div>
   );
   const listedWord = say(t, facts.listed.word);
