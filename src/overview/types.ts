@@ -44,6 +44,12 @@ export interface OverviewListing {
      * backend, where conversion falls back to `sold`.
      */
     signups?: number;
+    /**
+     * Events: what Luma sold, on top of `signups` and `money`, which are
+     * Cobuntu's alone. `gross` is in minor units and null for a reader who may
+     * not see Luma's money. Absent when Luma sold nothing.
+     */
+    fromLuma?: { tickets: number; gross: number | null; currency: string | null };
     gross: number;
     /**
      * What the SELLER keeps. Named `net` for history; read it as the seller's.
