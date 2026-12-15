@@ -410,4 +410,24 @@ describe("GatePage", () => {
     // outer query string.
     expect(signIn.getAttribute("href")).not.toContain("&utm_source");
   });
+
+  // ─── not_in_membership (page tier allow-list, Option B) ────────────
+  it("not_in_membership: says the page is not included, names no tier, offers no upgrade, only the way back", () => {
+    render(
+      <GatePage
+        gate={{ kind: "not_in_membership", communityName: "PBN", pageName: "Blog" }}
+        returnTo="/blog"
+        viewerLoggedIn
+      />,
+    );
+    expect(
+      screen.getByRole("heading", { name: /Blog is not included in your membership/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Ask the PBN team if you think you should have access/i)).toBeInTheDocument();
+    expect(screen.getByText("403")).toBeInTheDocument();
+    // No upgrade, no sign-in, no apply: nothing true to offer.
+    expect(screen.queryByRole("link", { name: /upgrade/i })).toBeNull();
+    expect(screen.queryByRole("link", { name: /sign in|apply|join/i })).toBeNull();
+    expect(screen.getByRole("link", { name: /back to PBN/i })).toHaveAttribute("href", "/hub");
+  });
 });
