@@ -31,6 +31,16 @@ export type GateReason =
       channelName: string;
     }
   | {
+      /** A member whose tier is not on this page's allow-list
+       *  (docs/features/page-tier-access.md, Option B). Deliberately names no
+       *  tier and offers no upgrade: the server never tells a viewer which
+       *  tiers a page allows, so there is nothing true to show. The only way
+       *  out is back, or asking the team. */
+      kind: "not_in_membership";
+      communityName: string;
+      pageName: string;
+    }
+  | {
       kind: "wrong_tier";
       communityName: string;
       /** Optional — name of the channel (or other resource) being gated.
@@ -110,8 +120,10 @@ export interface GatePageProps {
 interface CopyVariant {
   headline: string;
   subhead: string;
-  primaryCtaLabel: string;
-  primaryCtaHref: string;
+  /** Omitted when the gate has nothing to offer but the way back
+   *  (not_in_membership). */
+  primaryCtaLabel?: string;
+  primaryCtaHref?: string;
   /** Secondary CTA below the primary, for "Apply to join" alternatives.
    *  Omitted when the primary already routes through apply (wrong_tier
    *  has no secondary). */
@@ -197,6 +209,11 @@ function buildCopy(props: GatePageProps, t: SharedT): CopyVariant {
         primaryCtaHref: primaryAuthHref,
         secondaryCta,
       };
+    case "not_in_membership":
+      return {
+        headline: t("notInMembershipHeadline", { name: gate.pageName }),
+        subhead: t("notInMembershipSubhead", { community }),
+      };
     case "wrong_tier": {
       const target = gate.channelName ?? t("thisContent");
       const tierCount = gate.requiredTiers.length;
@@ -250,7 +267,7 @@ export function GatePage(props: GatePageProps) {
   // here is signed in or past the sign-in step and simply not allowed (403).
   // The page itself still returns HTTP 200 (see the doc above), the number is
   // only the visitor-facing label.
-  const code = gate.kind === "wrong_tier" || props.viewerLoggedIn ? "403" : "401";
+  const code = gate.kind === "wrong_tier" || gate.kind === "not_in_membership" || props.viewerLoggedIn ? "403" : "401";
 
   // Shared button shape: one solid primary, everything else outlined. Real
   // buttons rather than text links, like the rest of the app's error pages.
@@ -319,13 +336,15 @@ export function GatePage(props: GatePageProps) {
         )}
 
         <div className="mt-7 flex w-full max-w-xs flex-col gap-2.5">
-          <a
-            href={copy.primaryCtaHref}
-            className={buttonBase}
-            style={{ backgroundColor: accent, color: onBrand, ...buttonRadius }}
-          >
-            {copy.primaryCtaLabel}
-          </a>
+          {copy.primaryCtaHref && copy.primaryCtaLabel && (
+            <a
+              href={copy.primaryCtaHref}
+              className={buttonBase}
+              style={{ backgroundColor: accent, color: onBrand, ...buttonRadius }}
+            >
+              {copy.primaryCtaLabel}
+            </a>
+          )}
           {copy.secondaryCta && (
             <a
               href={copy.secondaryCta.href}

@@ -150,6 +150,8 @@ export const MANAGEMENT_UI_MESSAGES_EN = {
         wrongTierSubheadOne: "Upgrade your membership to access {target}.",
         wrongTierSubheadMany: "Upgrade to one of the membership tiers below to access {target}.",
         upgradeNow: "Upgrade now",
+        notInMembershipHeadline: "{name} is not included in your membership",
+        notInMembershipSubhead: "Ask the {community} team if you think you should have access.",
         backTo: "Back to {community}",
         logoAlt: "{community} logo",
         noAccessFootnote: "You're seeing this because you don't have access to this content yet.",
