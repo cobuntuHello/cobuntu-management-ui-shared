@@ -39,6 +39,8 @@ export {
 export type { Recipient, TierOption, ImportPlan, ImportPlanRow, ImportProblem } from "./lib/recipients";
 
 export { searchPeople, minQueryLength } from "./lib/searchPeople";
+// Where the shared pickers, roster and editor upload call when the host app routes them (T-518).
+export { SharedRoutesProvider, useSharedRoutes, type SharedRoutes } from "./lib/sharedRoutes";
 export { fetchCommunityRoster, groupRoster, rosterRoles, UNGROUPED } from "./lib/communityRoster";
 export type { RosterPerson, RosterGroup } from "./lib/communityRoster";
 export type { PersonSearchResult, SearchPeopleOptions } from "./lib/searchPeople";

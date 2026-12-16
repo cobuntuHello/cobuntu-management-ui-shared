@@ -1,3 +1,4 @@
+import type { SharedRoutes } from "./sharedRoutes";
 import type { PersonSearchResult } from './searchPeople';
 
 /**
@@ -65,8 +66,10 @@ export async function fetchCommunityRoster(opts: {
     communityTag: string;
     headers?: Record<string, string>;
     signal?: AbortSignal;
+    /** The host app's URLs (lib/sharedRoutes.ts): read its roster instead. */
+    routes?: SharedRoutes | null;
 }): Promise<RosterPerson[]> {
-    const { apiBaseUrl, communityTag, headers, signal } = opts;
+    const { apiBaseUrl, communityTag, headers, signal, routes } = opts;
     try {
         const params = new URLSearchParams({
             includeMembers: 'true',
@@ -74,7 +77,7 @@ export async function fetchCommunityRoster(opts: {
             includeOwners: 'true',
         });
         const res = await fetch(
-            `${apiBaseUrl}/api/communities/${encodeURIComponent(communityTag)}/memberships?${params}`,
+            routes ? routes.roster : `${apiBaseUrl}/api/communities/${encodeURIComponent(communityTag)}/memberships?${params}`,
             { headers: headers ?? {}, signal },
         );
         if (!res.ok) return [];

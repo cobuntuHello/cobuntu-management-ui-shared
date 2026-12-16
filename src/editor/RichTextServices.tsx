@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { searchPeople, type PersonSearchResult } from "../lib/searchPeople";
+import type { SharedRoutes } from "../lib/sharedRoutes";
 
 /**
  * What the description editor needs from its host to offer @mentions and
@@ -58,6 +59,8 @@ export function createRichTextServices(opts: {
   headers?: () => Record<string, string>;
   /** Excluded from search results: you do not mention yourself. */
   currentUserId?: string | null;
+  /** The host app's URLs (lib/sharedRoutes.ts): its member search and image upload. */
+  routes?: SharedRoutes | null;
 }): RichTextServices {
   return {
     searchPeople: (query, signal) =>
@@ -67,6 +70,7 @@ export function createRichTextServices(opts: {
         query,
         currentUserId: opts.currentUserId ?? null,
         signal,
+        routes: opts.routes,
       }),
     uploadImage: async (file) => {
       const body = new FormData();
@@ -75,7 +79,7 @@ export function createRichTextServices(opts: {
       // The browser sets the multipart boundary; a JSON content type would break it.
       delete headers["Content-Type"];
       delete headers["content-type"];
-      const res = await fetch(`${opts.apiBaseUrl}/api/users/me/description-images`, {
+      const res = await fetch(opts.routes ? opts.routes.descriptionImages : `${opts.apiBaseUrl}/api/users/me/description-images`, {
         method: "POST",
         body,
         headers,
