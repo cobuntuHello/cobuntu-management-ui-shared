@@ -2,6 +2,7 @@ import * as React from "react";
 import { ActionModalShell } from "../ui/ActionModalShell";
 import { searchPeople, minQueryLength } from "../lib/searchPeople";
 import type { PersonSearchResult } from "../lib/searchPeople";
+import { useSharedRoutes } from "../lib/sharedRoutes";
 import { useMoney } from "./money";
 import { useSharedT } from "../i18n";
 import { Megaphone } from "lucide-react";
@@ -115,6 +116,9 @@ export function InviteReferrerModal({
     latest.current = { authHeaders, excludeUserIds, currentUserId };
     const excludeKey = excludeUserIds.join(",");
 
+    // The host app's URLs (lib/sharedRoutes.ts), or null for the app's own.
+    const routes = useSharedRoutes();
+
     React.useEffect(() => {
         if (!isOpen || person) return;
         const controller = new AbortController();
@@ -123,12 +127,12 @@ export function InviteReferrerModal({
             const found = await searchPeople({
                 apiBaseUrl, communityTag, query,
                 excludeUserIds: [...ex, ...(me ? [me] : [])],
-                currentUserId: me, headers: h(), signal: controller.signal,
+                currentUserId: me, headers: h(), signal: controller.signal, routes,
             });
             setResults(found);
         }, 220);
         return () => { clearTimeout(t); controller.abort(); };
-    }, [isOpen, person, query, apiBaseUrl, communityTag, excludeKey]);
+    }, [isOpen, person, query, apiBaseUrl, communityTag, excludeKey, routes]);
 
     const pctNumber = Number(pct);
     const pctValid = pct !== "" && Number.isFinite(pctNumber) && pctNumber > 0 && pctNumber < 100;

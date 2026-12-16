@@ -1,3 +1,4 @@
+import type { SharedRoutes } from "./sharedRoutes";
 /**
  * Find people to grant something to: a host on an event, a co-seller on a
  * product.
@@ -42,6 +43,8 @@ export interface SearchPeopleOptions {
     currentUserId?: string | null;
     headers?: Record<string, string>;
     signal?: AbortSignal;
+    /** The host app's URLs (lib/sharedRoutes.ts): search its member search, whatever the tag. */
+    routes?: SharedRoutes | null;
 }
 
 /** The shortest query each source will actually answer. */
@@ -67,11 +70,21 @@ export async function searchPeople({
     currentUserId,
     headers,
     signal,
+    routes,
 }: SearchPeopleOptions): Promise<PersonSearchResult[]> {
     const q = query.trim();
-    if (q.length < minQueryLength(communityTag)) return [];
+    if (q.length < minQueryLength(routes ? "members" : communityTag)) return [];
 
     try {
+        if (routes) {
+            const params = new URLSearchParams({ q });
+            if (excludeUserIds.length > 0) params.set("excludeUserIds", excludeUserIds.join(","));
+            const res = await fetch(`${routes.memberSearch}?${params.toString()}`, { headers: headers ?? {}, signal });
+            if (!res.ok) return [];
+            const data = await res.json();
+            const list = Array.isArray(data?.members) ? data.members : [];
+            return (list.map(normalise).filter(Boolean) as PersonSearchResult[]).filter((p) => p.id !== currentUserId);
+        }
         if (communityTag) {
             const params = new URLSearchParams({ q });
             if (excludeUserIds.length > 0) {
@@ -138,11 +151,13 @@ export async function lookupUsertag({
     query,
     headers,
     signal,
-}: { apiBaseUrl: string; query: string; headers?: Record<string, string>; signal?: AbortSignal }): Promise<PersonSearchResult | null> {
+    routes,
+}: { apiBaseUrl: string; query: string; headers?: Record<string, string>; signal?: AbortSignal; routes?: SharedRoutes | null }): Promise<PersonSearchResult | null> {
     if (!looksLikeUsertag(query)) return null;
     const tag = query.trim().replace(/^@/, "").toLowerCase();
     try {
-        const res = await fetch(`${apiBaseUrl}/api/users/${encodeURIComponent(tag)}`, { headers: headers ?? {}, signal });
+        const url = routes ? routes.userByTag(tag) : `${apiBaseUrl}/api/users/${encodeURIComponent(tag)}`;
+        const res = await fetch(url, { headers: headers ?? {}, signal });
         if (!res.ok) return null;
         const person = normalise(await res.json());
         // Exact means exact: a profile route that resolves a near match is not this person.

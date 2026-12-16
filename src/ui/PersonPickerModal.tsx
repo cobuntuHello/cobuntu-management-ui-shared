@@ -8,6 +8,7 @@ import { Select } from "./Select";
 import { ItemRoleCards, type ItemRoleOption } from "./ItemRoles";
 import { searchPeople, minQueryLength, type PersonSearchResult, lookupUsertag, looksLikeUsertag } from "../lib/searchPeople";
 import { fetchCommunityRoster, groupRoster, rosterRoles, type RosterPerson, type RosterGroup } from "../lib/communityRoster";
+import { useSharedRoutes } from "../lib/sharedRoutes";
 import {
     addRecipients, fromPerson, looksLikeEmail, parseCsvEmails, parseCsvRecipientRows,
     planImport, recipientsFromPlan, recipientKey, tierPlanFor, applyDefaultTier,
@@ -412,17 +413,20 @@ export function PersonPickerModal({
         return () => cancelAnimationFrame(id);
     }, [step]);
 
+    // The host app's URLs (lib/sharedRoutes.ts), or null for the app's own.
+    const routes = useSharedRoutes();
+
     // Roster, once per open. It is the list; search filters it.
     React.useEffect(() => {
         if (!open || !communityTag) { setRoster([]); return; }
         let cancelled = false;
         setRosterLoading(true);
-        fetchCommunityRoster({ apiBaseUrl, communityTag, headers: authHeaders() })
+        fetchCommunityRoster({ apiBaseUrl, communityTag, headers: authHeaders(), routes })
             .then((people) => { if (!cancelled) setRoster(people); })
             .finally(() => { if (!cancelled) setRosterLoading(false); });
         return () => { cancelled = true; };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [open, communityTag, apiBaseUrl]);
+    }, [open, communityTag, apiBaseUrl, routes]);
 
     const groups: RosterGroup[] = React.useMemo(
         () => groupRoster(roster, {
@@ -462,7 +466,7 @@ export function PersonPickerModal({
             let people = await searchPeople({
                 apiBaseUrl, communityTag: searchTag, query: q,
                 excludeUserIds: excludeKey ? excludeKey.split(",") : [],
-                currentUserId, headers: authHeaders(),
+                currentUserId, headers: authHeaders(), routes,
             });
             /*
              * Nobody in the community: on a surface that takes people from
@@ -472,7 +476,7 @@ export function PersonPickerModal({
              */
             let outside = new Set<string>();
             if (people.length === 0 && emails && searchTag && looksLikeUsertag(q)) {
-                const exact = await lookupUsertag({ apiBaseUrl, query: q, headers: authHeaders() });
+                const exact = await lookupUsertag({ apiBaseUrl, query: q, headers: authHeaders(), routes });
                 const excluded = new Set(excludeKey ? excludeKey.split(",") : []);
                 if (exact && !excluded.has(exact.id) && exact.id !== currentUserId) {
                     people = [exact];
@@ -486,7 +490,7 @@ export function PersonPickerModal({
         }, 250);
         return () => { cancelled = true; clearTimeout(timer); };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [open, step, query, searchTag, excludeKey, currentUserId, apiBaseUrl, rosterHitCount]);
+    }, [open, step, query, searchTag, excludeKey, currentUserId, apiBaseUrl, rosterHitCount, routes]);
 
     const stage = React.useCallback((incoming: Recipient[]) => {
         setPicked((prev) => (multiple ? addRecipients(prev, incoming) : incoming.slice(0, 1)));

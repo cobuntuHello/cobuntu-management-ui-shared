@@ -11,6 +11,11 @@ export interface DiscountCodesEndpoint {
   communityTag: string;
   item: { kind: "product" | "event"; id: string };
   headers?: () => Record<string, string>;
+  /**
+   * The codes collection's URL, when the host app routes it (a partner site's
+   * contract, T-518); else built from apiBaseUrl as the app's route.
+   */
+  url?: string;
 }
 
 export class DiscountCodeApiError extends Error {
@@ -20,6 +25,7 @@ export class DiscountCodeApiError extends Error {
 }
 
 function base(e: DiscountCodesEndpoint): string {
+  if (e.url) return e.url;
   const kind = e.item.kind === "product" ? "products" : "events";
   return `${e.apiBaseUrl}/api/communities/${encodeURIComponent(e.communityTag)}/${kind}/${encodeURIComponent(e.item.id)}/discount-codes`;
 }
