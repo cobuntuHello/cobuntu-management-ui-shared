@@ -46,6 +46,13 @@ export interface DonationsFieldProps {
    * behaves as before.
    */
   receive?: DonationReceive;
+  /**
+   * What the ROW says as its own title. Omitted = "Donations", as before. The
+   * event wizard sits the row under a "Donations" section heading of its own
+   * (clean look, 16 Dec 2026), so it passes "Ask for donations" and the page
+   * does not say the word twice. The dialog keeps its own title.
+   */
+  rowTitle?: string;
 }
 
 /**
@@ -109,7 +116,7 @@ function summarize(d: DonationDraft, sym: string, t: SharedT, showMoments: boole
  * (`hideHeader`) so the modal does not repeat the row you opened it from.
  */
 export function DonationsField({
-  donation, onUpdate, defaultCurrency, symbolFor, tierNoun, modalShell: ModalShell, showMoments = false, receive,
+  donation, onUpdate, defaultCurrency, symbolFor, tierNoun, modalShell: ModalShell, showMoments = false, receive, rowTitle,
 }: DonationsFieldProps) {
   const [open, setOpen] = useState(false);
   const t = useSharedT("shared.managementUi.donations");
@@ -156,7 +163,7 @@ export function DonationsField({
         </div>
 
         <div className="flex-1 min-w-0">
-          <p className="text-[13px] font-medium text-zinc-800">{t("title")}</p>
+          <p className="text-[13px] font-medium text-zinc-800">{rowTitle ?? t("title")}</p>
           <p className={`text-[11px] truncate ${needsStripe && donation.enabled ? "text-amber-600" : "text-zinc-400"}`}>{summary}</p>
         </div>
 

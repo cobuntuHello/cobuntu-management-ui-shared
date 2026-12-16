@@ -176,3 +176,13 @@ describe("DonationsField — the row summarises the live config", () => {
     expect(screen.getByText("Any amount")).toBeInTheDocument();
   });
 });
+
+describe("DonationsField: the row's own title", () => {
+  it("says Donations unless the caller names it, and the caller's word replaces it on the row only", () => {
+    const { rerender } = render(<DonationsField donation={draft()} onUpdate={vi.fn()} defaultCurrency="EUR" symbolFor={(c) => (c === "EUR" ? "€" : c)} tierNoun="ticket tier" modalShell={TestShell} />);
+    expect(screen.getByText("Donations")).toBeTruthy();
+    rerender(<DonationsField donation={draft()} onUpdate={vi.fn()} defaultCurrency="EUR" symbolFor={(c) => (c === "EUR" ? "€" : c)} tierNoun="ticket tier" modalShell={TestShell} rowTitle="Ask for donations" />);
+    expect(screen.queryByText("Donations")).toBeNull();
+    expect(screen.getByText("Ask for donations")).toBeTruthy();
+  });
+});
