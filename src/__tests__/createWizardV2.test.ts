@@ -17,24 +17,24 @@ import {
  * the moment it is created and its flow ends there.
  */
 describe("resolveCreateStepsV2", () => {
-  it("a member's event: 6 steps, created then listed", () => {
+  it("a member's event: 5 steps, created then listed, no access step", () => {
     expect(resolveCreateStepsV2({ kind: "event", canChooseOwnership: false, ownership: "personal" }))
-      .toEqual(["details", "tickets", "access", "created", "package", "sent"]);
+      .toEqual(["details", "tickets", "created", "package", "sent"]);
   });
 
-  it("a leader hosting it themselves: the ownership step first, 7 steps", () => {
+  it("a leader hosting it themselves: the ownership step first, 6 steps", () => {
     expect(resolveCreateStepsV2({ kind: "event", canChooseOwnership: true, ownership: "personal" }))
-      .toEqual(["ownership", "details", "tickets", "access", "created", "package", "sent"]);
+      .toEqual(["ownership", "details", "tickets", "created", "package", "sent"]);
   });
 
-  it("a leader hosting it as the community: live at step 5, no package, no review", () => {
+  it("a leader hosting it as the community: live at step 4, no package, no review", () => {
     expect(resolveCreateStepsV2({ kind: "event", canChooseOwnership: true, ownership: "community" }))
-      .toEqual(["ownership", "details", "tickets", "access", "live"]);
+      .toEqual(["ownership", "details", "tickets", "live"]);
   });
 
-  it("the admin app (always the community's, no choice): 4 steps", () => {
+  it("the admin app (always the community's, no choice): 3 steps", () => {
     expect(resolveCreateStepsV2({ kind: "event", canChooseOwnership: false, ownership: "community" }))
-      .toEqual(["details", "tickets", "access", "live"]);
+      .toEqual(["details", "tickets", "live"]);
   });
 
   it("a leader selling a product where physical is on: ownership then type, 8 steps", () => {
@@ -49,6 +49,14 @@ describe("resolveCreateStepsV2", () => {
       .not.toContain("type");
   });
 
+  it("an event never has the access step; products and courses still do (events-only redesign, 16 Dec)", () => {
+    for (const ownership of ["personal", "community"] as const) {
+      expect(resolveCreateStepsV2({ kind: "event", canChooseOwnership: false, ownership })).not.toContain("access");
+      expect(resolveCreateStepsV2({ kind: "product", canChooseOwnership: false, ownership })).toContain("access");
+      expect(resolveCreateStepsV2({ kind: "course", canChooseOwnership: false, ownership })).toContain("access");
+    }
+  });
+
   it("a course has its content, then the same access step as everything else (decided 29 Nov)", () => {
     expect(resolveCreateStepsV2({ kind: "course", canChooseOwnership: false, ownership: "personal" }))
       .toEqual(["details", "tickets", "content", "access", "created", "package", "sent"]);
@@ -61,9 +69,9 @@ describe("moving through v2", () => {
   const member = resolveCreateStepsV2({ kind: "event", canChooseOwnership: false, ownership: "personal" });
   const community = resolveCreateStepsV2({ kind: "event", canChooseOwnership: true, ownership: "community" });
 
-  it("creates on the last form step", () => {
-    expect(createStepOf(member)).toBe("access");
-    expect(createStepOf(community)).toBe("access");
+  it("creates on the last form step (events: tickets)", () => {
+    expect(createStepOf(member)).toBe("tickets");
+    expect(createStepOf(community)).toBe("tickets");
     expect(createStepOf(resolveCreateStepsV2({ kind: "course", canChooseOwnership: false, ownership: "personal" }))).toBe("access");
   });
 
@@ -78,14 +86,14 @@ describe("moving through v2", () => {
   });
 
   it("next follows the list and stops at the end", () => {
-    expect(nextStepV2(member, "access")).toBe("created");
+    expect(nextStepV2(member, "tickets")).toBe("created");
     expect(nextStepV2(member, "sent")).toBeNull();
     expect(nextStepV2(community, "live")).toBeNull();
   });
 
   it("counts only the steps this person sees", () => {
-    expect(stepCounterV2(member, "created")).toEqual({ n: 4, total: 6 });
-    expect(stepCounterV2(community, "live")).toEqual({ n: 5, total: 5 });
+    expect(stepCounterV2(member, "created")).toEqual({ n: 3, total: 5 });
+    expect(stepCounterV2(community, "live")).toEqual({ n: 4, total: 4 });
   });
 
   it("knows which steps exist only after create", () => {

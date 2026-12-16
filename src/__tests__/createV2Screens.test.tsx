@@ -51,6 +51,9 @@ describe("PackageStep (creation wizard v2, step 5)", () => {
   it("offers Premium only to a seller who is not on it", () => {
     const { rerender } = render(<PackageStep kind="event" itemName="x" communityName="C" packages={packages} tiers={tiers} value={null} onChange={vi.fn()} fee={memberFeeFor("EUR")} onSeePremium={vi.fn()} />);
     expect(screen.getByText("See Premium")).toBeTruthy();
+    // The one Cobuntu-branded block: its own label and the fee line, no seller take-home total.
+    expect(screen.getByText("Cobuntu Premium")).toBeTruthy();
+    expect(screen.getByTestId("premium-upsell").textContent).toContain("No Cobuntu fee on your sales.");
     rerender(<PackageStep kind="event" itemName="x" communityName="C" packages={packages} tiers={tiers} value={null} onChange={vi.fn()} fee={memberFeeFor("EUR", { premium: true })} onSeePremium={vi.fn()} />);
     expect(screen.queryByText("See Premium")).toBeNull();
   });

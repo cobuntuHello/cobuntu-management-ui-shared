@@ -15,7 +15,7 @@
  * same call that asked a community to list it. Most hosts read "created" as
  * "live" and never learned a second step existed. v2 splits the two:
  *
- *   form steps     details -> tickets -> access (courses: content, then access)
+ *   form steps     details -> tickets (events end here; products: access; courses: content, then access)
  *   CREATE         on the last form step's footer ("Create event")
  *   after create   personal:  created -> package -> sent
  *                  community: live (and that is the end)
@@ -84,7 +84,13 @@ export function resolveCreateStepsV2({ kind, canChooseOwnership, ownership, canC
      * card). The course is created on that step.
      */
     if (kind === "course") steps.push("content");
-    steps.push("access");
+    /*
+     * Events skip the access step (16 Dec 2026): guest list and location
+     * visibility are set from the event's Settings drawer in Manage, and a new
+     * event starts with everyone able to see and register. Products and
+     * courses keep the step until their own redesign.
+     */
+    if (kind !== "event") steps.push("access");
     if (ownership === "community") steps.push("live");
     else steps.push("created", "package", "sent");
     return steps;
