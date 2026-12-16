@@ -7,6 +7,7 @@ import { formatFixedFee, type MemberFee } from "../../lib/memberFee";
 import { WizardButton } from "../CreateStepRail";
 import type { CreateKindV2 } from "../createWizardV2";
 import { Select } from "../../ui/Select";
+import { CobuntuMark } from "../../listings/ui/marks";
 import { CreateTracker } from "./CreateTracker";
 import { WizardMotionStyles } from "./motion";
 import { keepPercent, splitSale } from "./split";
@@ -279,19 +280,65 @@ function SaleSplitCard({ kind, communityName, packageName, rate, priceMinor, fee
   );
 }
 
+/*
+ * The one Cobuntu-branded block in the wizard (16 Dec 2026): Premium belongs to
+ * the person's Cobuntu account, not to the community, so it wears Cobuntu's own
+ * look (cream ground, navy ink, terracotta call to action, the real mark) and
+ * ignores the community theme. Everything else in the wizard stays neutral.
+ * The tokens come from the /premium page and are scoped to this block only.
+ * Fonts fall back to the system stack where Anton / Oswald are not loaded.
+ */
+const PREMIUM = { navy: "#1C2431", terra: "#CE8147", cream: "#F7F0E3", line: "#E7D8BE", muted: "#6B7287" };
+const ANTON = 'Anton, Impact, "Arial Narrow", sans-serif';
+const OSWALD = 'Oswald, "Arial Narrow", sans-serif';
+
 function PremiumUpsell({ more, price, kind, onSeePremium, onHide, t }: {
   more: string; price: string; kind: CreateKindV2; onSeePremium: () => void; onHide: () => void; t: T;
 }) {
   return (
-    <div className="relative mt-3.5 flex items-center gap-3.5 rounded-2xl border-[#0d121c] bg-[#1d2433] py-4 pl-[18px] pr-[52px] text-[#f4ebe1]">
-      <span className="flex flex-1 flex-col gap-0.5">
-        <span className="text-3xl font-semibold leading-none text-white" style={{ fontFamily: "var(--heading-font, inherit)" }}>+{more}</span>
-        <span className="text-[13px] leading-snug text-[#d9cfc4]">{t("premiumMore", { price, kind })}</span>
-      </span>
-      <WizardButton primary onClick={onSeePremium}>{t("seePremium")}</WizardButton>
-      <button type="button" onClick={onHide} aria-label={t("dismiss")} className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center text-[#d9cfc4]">
-        <X size={16} />
-      </button>
+    <div
+      data-testid="premium-upsell"
+      className="mt-3.5 flex flex-col gap-3.5 rounded-2xl border p-[18px] sm:flex-row sm:items-center sm:gap-5 sm:px-[22px] sm:py-5"
+      style={{
+        background: PREMIUM.cream,
+        borderColor: PREMIUM.line,
+        color: PREMIUM.navy,
+        boxShadow: "0 1px 0 rgba(255,255,255,.8) inset, 0 1px 2px rgba(28,36,49,.08), 0 2px 6px rgba(28,36,49,.06), 0 14px 28px -14px rgba(28,36,49,.28)",
+      }}
+    >
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <div className="flex items-center gap-2.5">
+          <CobuntuMark size={32} />
+          <span className="flex-1 text-[11px] font-medium uppercase" style={{ fontFamily: OSWALD, letterSpacing: ".12em", color: PREMIUM.muted }}>{t("premiumLabel")}</span>
+          <button type="button" onClick={onHide} aria-label={t("dismiss")} className="flex h-11 w-11 items-center justify-center sm:hidden" style={{ color: PREMIUM.muted }}>
+            <X size={16} />
+          </button>
+        </div>
+        <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3.5">
+          <span className="text-4xl uppercase leading-none sm:text-[44px]" style={{ fontFamily: ANTON, color: PREMIUM.navy }}>+{more}</span>
+          <span className="text-[13.5px] leading-snug">{t("premiumMore", { price, kind })}</span>
+        </div>
+      </div>
+      <div className="flex flex-col gap-1.5 sm:items-end">
+        <button
+          type="button"
+          onClick={onSeePremium}
+          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] px-[22px] text-[13px] font-semibold uppercase sm:w-auto"
+          style={{
+            fontFamily: OSWALD,
+            letterSpacing: ".14em",
+            background: PREMIUM.terra,
+            color: PREMIUM.navy,
+            boxShadow: "0 1px 0 rgba(255,255,255,.35) inset, 0 2px 4px rgba(28,36,49,.25), 0 10px 18px -8px rgba(28,36,49,.45)",
+          }}
+        >
+          {t("seePremium")}
+        </button>
+        <button type="button" onClick={onHide} className="hidden h-11 items-center gap-1.5 px-2 text-[12.5px] sm:inline-flex" style={{ color: PREMIUM.muted }}>
+          <X size={14} />
+          {t("dismiss")}
+        </button>
+      </div>
     </div>
   );
 }
