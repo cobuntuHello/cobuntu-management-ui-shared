@@ -570,6 +570,7 @@ export {
   type ManageAccessRole,
   type ManageAccessTile,
 } from "./manage/ManageAccessGrid";
+export { MANAGE_DEPTH_CSS, MANAGE_DEPTH_CLASS } from "./manage/manageDepth";
 export { ManagePageSkeleton, type ManagePageSkeletonProps } from "./manage/ManagePageSkeleton";
 export {
   ListHereCard,
