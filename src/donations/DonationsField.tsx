@@ -4,10 +4,10 @@ import { type SharedT, useSharedT } from "../i18n";
 import * as React from "react";
 import { useState } from "react";
 import { HandCoins, ChevronRight } from "lucide-react";
-import { ModalIconWell, ModalCloseButton, MODAL_BUTTON_SECONDARY, MODAL_BUTTON_SECONDARY_STYLE } from "../ui/ModalShell";
+import { ModalIconWell, ModalCloseButton, MODAL_BUTTON_PRIMARY, MODAL_BUTTON_PRIMARY_STYLE, MODAL_BUTTON_SECONDARY, MODAL_BUTTON_SECONDARY_STYLE } from "../ui/ModalShell";
 import { resolveMoments, type DonationDraft, type DonationReceive, type SymbolFor } from "./types";
 import { DonationsSection } from "./DonationsSection";
-import { Switch } from "./primitives";
+import { Collapse, Switch } from "./primitives";
 
 /**
  * The responsive modal shell to open the settings in.
@@ -53,6 +53,32 @@ export interface DonationsFieldProps {
    * does not say the word twice. The dialog keeps its own title.
    */
   rowTitle?: string;
+  /**
+   * The row, drawn by the calling package so it matches that package's other
+   * rows (the event and product wizards draw it with their own V2Row). Omitted
+   * = a plain row of this file's own. The row only ever OPENS the window: the
+   * on/off switch and every setting live inside it, so there is no toggle on
+   * the row and nothing expands inline.
+   */
+  renderRow?: (row: DonationsRowProps) => React.ReactNode;
+  /**
+   * The Stripe + owner picture pair for the "Connect Stripe" notice in the
+   * window: the host's picture on a personal listing, the community's icon on a
+   * community-owned one. The package owns that component (it reads who owns
+   * the listing), so it is passed in. Omitted = the Stripe tile alone.
+   */
+  stripePair?: React.ReactNode;
+}
+
+/** What a custom row needs to draw: a title, one line, the state on the right, and how to open. */
+export interface DonationsRowProps {
+  title: string;
+  sub: string;
+  /** "Off", "On" or "Needs Stripe". */
+  value: string;
+  /** The sub line is a warning (Stripe is not connected). */
+  warn: boolean;
+  onOpen: () => void;
 }
 
 /**
@@ -83,159 +109,182 @@ function summarize(d: DonationDraft, sym: string, t: SharedT, showMoments: boole
 }
 
 /**
- * Donations on the create-wizard pricing step: a row that owns its own switch,
- * and drills into the settings modal ONLY once it is on.
+ * Donations on the create-wizard pricing step: ONE plain row that opens a
+ * window. The on/off switch and every setting are inside the window.
  *
- * ── Why the switch is on the row ──────────────────────────────────────────
+ * ── Why (approved mocks, 17 Dec 2026) ───────────────────────────────────────
  *
- * This used to be a pure drill-in: the whole row opened a modal, and the switch
- * lived inside it. That made the dialog EMPTY in its most common state.
- * `DonationsSection` is a header plus `<Collapse open={enabled}>`, so with
- * donations off there is nothing to collapse open and the modal was one switch
- * and two different ways to close it. Everything that read as wrong about it
- * followed from that: the dead space, the ✕-plus-Close pair, the right-aligned
- * Close sitting where a primary action goes.
+ * The row used to carry its own switch (so the window was never empty), and a
+ * summary with Edit once it was on. Hosts found the card with a toggle
+ * confusing: a switch on the row, settings that only exist behind another
+ * control, and a summary that changed shape. Now it is the same as its
+ * neighbours ("Event capacity", "Registration form"): icon, title, one line,
+ * the current state on the right, a chevron. Everything about donations is
+ * configured in one place, including turning them on or off.
  *
- * It was also the odd one out on its own step. "Require approval" and "Can be
- * bought more than once" sit beside it as inline toggle rows; only Donations
- * made you open a dialog to flip a switch.
+ * The window keeps a DRAFT. Save applies it, Cancel and the close button drop
+ * it, so a host can open it, change their mind and leave nothing behind. (It
+ * used to write through on every keystroke, which is why there was only a
+ * Close button.)
  *
- * So: switch on the row (one tap, same as its neighbours), and the chevron
- * appears only when it leads somewhere. A chevron promises a destination; it
- * should not promise a dialog containing the control you just walked past.
- *
- * Donations remain listing-level, not per-tier — that is why this sits OUTSIDE
- * the tiers card and why one prompt covers every tier. The settings
- * themselves (mode, amounts, minimum, label) are real config and still earn a
- * modal, once there is something to configure.
- *
- * `DonationsSection` is unchanged and keeps its `Collapse`: on the manage page
- * it renders inside a tier card in `PriceEditModal`, where revealing inline is
- * the right behaviour. Only this wizard chrome changes. Because the section
- * still renders its own header + switch, it is asked to hide them here
- * (`hideHeader`) so the modal does not repeat the row you opened it from.
+ * Donations remain listing-level, not per-tier: one prompt covers every tier.
+ * `DonationsSection` is unchanged and keeps its `Collapse` for the manage
+ * page, where it renders inside a tier card in `PriceEditModal`.
  */
 export function DonationsField({
-  donation, onUpdate, defaultCurrency, symbolFor, tierNoun, modalShell: ModalShell, showMoments = false, receive, rowTitle,
+  donation, onUpdate, defaultCurrency, symbolFor, tierNoun, modalShell: ModalShell, showMoments = false, receive, rowTitle, renderRow, stripePair,
 }: DonationsFieldProps) {
   const [open, setOpen] = useState(false);
   const t = useSharedT("shared.managementUi.donations");
   const sym = symbolFor(donation.currency || defaultCurrency);
 
   /*
-   * Turning donations OFF closes the editor. Leaving it open would strand the
-   * reader in a modal whose body has just collapsed to nothing — the exact
-   * empty dialog this change exists to remove.
-   */
-  const setEnabled = (next: boolean) => {
-    onUpdate({ enabled: next });
-    if (!next) setOpen(false);
-  };
-
-  /*
    * No Stripe that takes charges: a host cannot switch donations on (the
-   * server refuses it), so the row says why and offers the one step that
-   * fixes it, instead of a switch that only fails on save. A host who
-   * already takes donations and lost Stripe keeps the switch (to turn it
-   * off) and is told the event is not asking.
+   * server refuses it), so the row says so and the window explains and offers
+   * the one step that fixes it, instead of a switch that only fails on save. A
+   * host who already takes donations and lost Stripe can still switch them off.
    */
   const needsStripe = !!receive && !receive.ready;
-  const offerConnect = needsStripe && !donation.enabled;
-  const summary = offerConnect
-    ? t("needsStripe")
+  const blocked = needsStripe && !donation.enabled;
+  const sub = blocked
+    ? t("rowSubNeedsStripe")
     : needsStripe
       ? t("needsStripeEnabled")
-      : summarize(donation, sym, t, showMoments);
+      : donation.enabled
+        ? summarize(donation, sym, t, showMoments)
+        : t("rowSub", { tierNoun });
+  const value = blocked ? t("stateNeedsStripe") : donation.enabled ? t("stateOn") : t("stateOff");
+  const title = rowTitle ?? t("askForDonations");
+  const onOpen = () => setOpen(true);
 
   return (
     <>
-      {/* Matches the wizard's other rows: zinc-50 card, w-8 rounded-lg icon
-          tile, 13px/11px text. The row is a plain <div> rather than a button —
-          it holds two controls now, and a button wrapping a switch is neither
-          valid nor keyboard-navigable. */}
-      <div className="group w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-zinc-50 transition-colors">
-        <div
-          className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-            donation.enabled ? "bg-zinc-900 text-white" : "bg-zinc-200 text-zinc-600"
-          }`}
+      {renderRow ? renderRow({ title, sub, value, warn: needsStripe, onOpen }) : (
+        <button
+          type="button"
+          onClick={onOpen}
+          data-testid="donations-row"
+          className="group w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-zinc-50 text-left transition-colors hover:bg-zinc-100 cursor-pointer"
         >
-          <HandCoins className="h-4 w-4" />
-        </div>
-
-        <div className="flex-1 min-w-0">
-          <p className="text-[13px] font-medium text-zinc-800">{rowTitle ?? t("title")}</p>
-          <p className={`text-[11px] truncate ${needsStripe && donation.enabled ? "text-amber-600" : "text-zinc-400"}`}>{summary}</p>
-        </div>
-
-        {/* Edit is its own target, and only exists when enabled. */}
-        {donation.enabled && (
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            aria-label={t("editSettings")}
-            className="flex items-center gap-1 pl-2 pr-1 py-1 rounded-lg text-[12px] font-medium text-zinc-500 hover:text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer"
-          >
-            {t("edit")}
-            <ChevronRight className="h-4 w-4 shrink-0 text-zinc-300 transition-transform duration-150 group-hover:translate-x-0.5" />
-          </button>
-        )}
-
-        {offerConnect ? (
-          receive?.onConnect ? (
-            <button
-              type="button"
-              onClick={receive.onConnect}
-              className="shrink-0 px-3 py-1.5 rounded-lg bg-zinc-200/70 text-[12px] font-semibold text-zinc-700 hover:bg-zinc-200 transition-colors cursor-pointer"
-            >
-              {t("connectStripe")}
-            </button>
-          ) : null
-        ) : (
-          <Switch checked={donation.enabled} onChange={setEnabled} label={t("enable")} />
-        )}
-      </div>
+          <span className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-zinc-200 text-zinc-600">
+            <HandCoins className="h-4 w-4" />
+          </span>
+          <span className="flex-1 min-w-0">
+            <span className="block text-[13px] font-medium text-zinc-800">{title}</span>
+            <span className={`block text-[11px] truncate ${needsStripe ? "text-amber-600" : "text-zinc-400"}`}>{sub}</span>
+          </span>
+          <span className="text-[13px] text-zinc-600">{value}</span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-zinc-300 transition-transform duration-150 group-hover:translate-x-0.5" />
+        </button>
+      )}
 
       {open && (
-        <ModalShell onClose={() => setOpen(false)} width="w-[520px]">
-          {/* The modal owns its own heading, so the section's header is
-              suppressed — otherwise the dialog opens with a copy of the row
-              that opened it. */}
-          <div className="flex items-start gap-3 px-1">
-            <ModalIconWell><HandCoins /></ModalIconWell>
-            <div className="min-w-0 flex-1 self-center">
-              <p className="text-[15px] font-semibold text-zinc-900">{t("title")}</p>
-              <p className="text-[12.5px] text-zinc-500 mt-0.5 leading-snug">
-                {showMoments ? t("eventIntro") : t("modalIntro", { tierNoun })}
-              </p>
-            </div>
-            <ModalCloseButton onClose={() => setOpen(false)} label={t("close")} />
-          </div>
-
-          <div className="mt-4 px-1">
-            <DonationsSection
-              donation={donation}
-              onUpdate={onUpdate}
-              defaultCurrency={defaultCurrency}
-              symbolFor={symbolFor}
-              tierNoun={tierNoun}
-              hideHeader
-              showMoments={showMoments}
-            />
-          </div>
-
-          {/*
-           * The same header and footer as every other window: the X chip at
-           * the top right and a muted Close at the bottom right (not a
-           * full-bleed bar, which no other window has). The form saves as it
-           * goes, so Close is the only action.
-           */}
-          <div className="mt-6 flex justify-end px-1">
-            <button type="button" onClick={() => setOpen(false)} className={MODAL_BUTTON_SECONDARY} style={MODAL_BUTTON_SECONDARY_STYLE}>
-              {t("close")}
-            </button>
-          </div>
-        </ModalShell>
+        <DonationsWindow
+          donation={donation}
+          onUpdate={onUpdate}
+          defaultCurrency={defaultCurrency}
+          symbolFor={symbolFor}
+          tierNoun={tierNoun}
+          modalShell={ModalShell}
+          showMoments={showMoments}
+          receive={receive}
+          stripePair={stripePair}
+          onClose={() => setOpen(false)}
+        />
       )}
     </>
+  );
+}
+
+/** The window: the switch first, then the settings once it is on. */
+function DonationsWindow({
+  donation, onUpdate, defaultCurrency, symbolFor, tierNoun, modalShell: ModalShell, showMoments, receive, stripePair, onClose,
+}: Omit<DonationsFieldProps, "rowTitle" | "renderRow"> & { showMoments: boolean; onClose: () => void }) {
+  const t = useSharedT("shared.managementUi.donations");
+  const [draft, setDraft] = useState<DonationDraft>(donation);
+  const sym = symbolFor(draft.currency || defaultCurrency);
+  const needsStripe = !!receive && !receive.ready;
+  // Nothing can be switched ON without Stripe; an already-on setting can still be turned off.
+  // Judged on what was SAVED, not on the draft: turning an on setting off must
+  // not lock Save behind it.
+  const switchLocked = needsStripe && !donation.enabled;
+  const patch = (p: Partial<DonationDraft>) => setDraft((d) => ({ ...d, ...p }));
+  const save = () => { onUpdate(draft); onClose(); };
+  const state = switchLocked
+    ? t("windowNeedsStripe")
+    : draft.enabled
+      ? t("windowOn", { summary: summarize(draft, sym, t, showMoments) })
+      : t("windowOff");
+
+  return (
+    <ModalShell onClose={onClose} width="w-[520px]">
+      <div className="flex items-start gap-3 px-1">
+        <ModalIconWell><HandCoins /></ModalIconWell>
+        <div className="min-w-0 flex-1 self-center">
+          <p className="text-[15px] font-semibold text-zinc-900">{t("title")}</p>
+          <p className="text-[12.5px] text-zinc-500 mt-0.5 leading-snug">{t("windowIntro")}</p>
+        </div>
+        <ModalCloseButton onClose={onClose} label={t("close")} />
+      </div>
+
+      <div className="mt-4 px-1 space-y-3">
+        {needsStripe && (
+          <div role="note" data-testid="donations-stripe-notice" className="flex items-center gap-3 rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-zinc-100">
+            {stripePair ?? (
+              <span aria-hidden className="grid h-9 w-9 flex-none place-items-center rounded-[10px] text-[17px] font-extrabold text-white" style={{ background: "#635bff" }}>S</span>
+            )}
+            <div className="min-w-0 flex-1">
+              <p className="text-[13.5px] font-semibold leading-snug text-zinc-900">{t("needsStripe")}</p>
+              <p className="mt-0.5 text-[12px] leading-snug text-zinc-600">{t("needsStripeBody")}</p>
+            </div>
+            {receive?.onConnect && (
+              <button
+                type="button"
+                onClick={receive.onConnect}
+                className="flex-none h-9 rounded-[10px] px-3.5 text-[12.5px] font-semibold text-white cursor-pointer"
+                style={{ background: "#635bff" }}
+              >
+                {t("connectStripe")}
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* The switch is the first thing in the window. */}
+        <div className="flex items-center gap-4 rounded-2xl bg-white px-4 py-3.5 shadow-sm ring-1 ring-zinc-100">
+          <div className="min-w-0 flex-1">
+            <p className="text-[14px] font-medium text-zinc-900">{t("askForDonations")}</p>
+            <p className="mt-0.5 text-[12px] text-zinc-500 leading-snug">{state}</p>
+          </div>
+          <Switch checked={draft.enabled} onChange={(v) => patch({ enabled: v })} disabled={switchLocked} label={t("enable")} />
+        </div>
+
+        <Collapse open={draft.enabled}>
+          <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-100">
+            {draft.enabled && (
+              <DonationsSection
+                donation={draft}
+                onUpdate={patch}
+                defaultCurrency={defaultCurrency}
+                symbolFor={symbolFor}
+                tierNoun={tierNoun}
+                hideHeader
+                showMoments={showMoments}
+              />
+            )}
+          </div>
+        </Collapse>
+      </div>
+
+      <div className="mt-6 flex items-center justify-end gap-2 px-1">
+        <span className="mr-auto text-[12px] text-zinc-500">{switchLocked ? t("footerNeedsStripe") : draft.enabled ? t("footerOn") : t("footerOff")}</span>
+        <button type="button" onClick={onClose} className={MODAL_BUTTON_SECONDARY} style={MODAL_BUTTON_SECONDARY_STYLE}>
+          {t("cancel")}
+        </button>
+        <button type="button" onClick={save} disabled={switchLocked} className={MODAL_BUTTON_PRIMARY} style={{ ...MODAL_BUTTON_PRIMARY_STYLE, ...(switchLocked ? { opacity: 0.45, cursor: "not-allowed" } : {}) }}>
+          {t("save")}
+        </button>
+      </div>
+    </ModalShell>
   );
 }

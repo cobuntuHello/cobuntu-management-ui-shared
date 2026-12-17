@@ -71,12 +71,11 @@ describe("the row says WHEN", () => {
     expect(screen.getByText(/^At sign-up ·/)).toBeInTheDocument();
   });
 
-  it("off, an event names both moments; a product keeps its checkout wording", () => {
-    field({ enabled: false });
-    expect(screen.getByText(/when they sign up or after the event/i)).toBeInTheDocument();
-    cleanup();
-    field({ enabled: false }, {});
-    expect(screen.getByText(/contribution at checkout/i)).toBeInTheDocument();
+  it("off, the row says what it is in the listing's own words; the window says nothing is asked", async () => {
+    const { user } = field({ enabled: false });
+    expect(screen.getByText(/optional extra on top of any ticket tier price/i)).toBeInTheDocument();
+    await user.click(screen.getByTestId("donations-row"));
+    expect(screen.getByText(/nothing is asked from buyers/i)).toBeInTheDocument();
   });
 });
 
@@ -109,23 +108,44 @@ describe("When to ask", () => {
 });
 
 describe("no Stripe, no ask", () => {
-  it("offers Connect Stripe instead of a switch that would fail on save", async () => {
+  it("opens a window that offers Connect Stripe, with the switch locked", async () => {
     const onConnect = vi.fn();
     const { user } = field({ enabled: false }, { showMoments: true, receive: { ready: false, onConnect } });
-    expect(screen.queryByRole("switch", { name: /enable donations/i })).not.toBeInTheDocument();
+    // The row says so before the window opens.
+    expect(screen.getByText(/connect stripe first/i)).toBeInTheDocument();
+    expect(screen.getByText("Needs Stripe")).toBeInTheDocument();
+    await user.click(screen.getByTestId("donations-row"));
+    expect(screen.getByRole("switch", { name: /enable donations/i })).toBeDisabled();
     expect(screen.getByText(/connect stripe to accept donations/i)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /^connect stripe$/i }));
     expect(onConnect).toHaveBeenCalled();
+    // Nothing can be saved on: Save is locked too.
+    expect(screen.getByRole("button", { name: /^save$/i })).toBeDisabled();
   });
 
-  it("an event that already takes donations and lost Stripe says it is not asking, and can still be switched off", () => {
-    field({ enabled: true }, { showMoments: true, receive: { ready: false } });
+  it("an event that already takes donations and lost Stripe says it is not asking, and can still be switched off", async () => {
+    const { user, onUpdate } = field({ enabled: true }, { showMoments: true, receive: { ready: false } });
     expect(screen.getByText(/not asking: connect stripe/i)).toBeInTheDocument();
-    expect(screen.getByRole("switch", { name: /enable donations/i })).toBeInTheDocument();
+    await user.click(screen.getByTestId("donations-row"));
+    const sw = screen.getByRole("switch", { name: /enable donations/i });
+    expect(sw).not.toBeDisabled();
+    await user.click(sw);
+    await user.click(screen.getByRole("button", { name: /^save$/i }));
+    expect(onUpdate).toHaveBeenCalledWith(expect.objectContaining({ enabled: false }));
   });
 
-  it("with Stripe ready, the row is the plain switch", () => {
-    field({ enabled: false }, { showMoments: true, receive: { ready: true } });
-    expect(screen.getByRole("switch", { name: /enable donations/i })).toBeInTheDocument();
+  it("shows the owner pair it is given in the notice", async () => {
+    render(
+      <DonationsField donation={draft({ enabled: false })} onUpdate={vi.fn()} defaultCurrency="EUR" symbolFor={symbolFor}
+        tierNoun="ticket tier" modalShell={TestShell} showMoments receive={{ ready: false }} stripePair={<span data-testid="pair" />} />,
+    );
+    await userEvent.setup().click(screen.getByTestId("donations-row"));
+    expect(screen.getByTestId("pair")).toBeInTheDocument();
+  });
+
+  it("with Stripe ready, the switch in the window is free", async () => {
+    const { user } = field({ enabled: false }, { showMoments: true, receive: { ready: true } });
+    await user.click(screen.getByTestId("donations-row"));
+    expect(screen.getByRole("switch", { name: /enable donations/i })).not.toBeDisabled();
   });
 });

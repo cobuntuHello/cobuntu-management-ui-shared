@@ -73,7 +73,7 @@ beforeEach(() => {
 
 describe("MediaManager: a photo of another shape than the frame", () => {
   async function frameOne(opted = true) {
-    render(opted ? <MediaWholePhotoProvider><Harness /></MediaWholePhotoProvider> : <Harness />);
+    render(<MediaWholePhotoProvider enabled={opted}><Harness /></MediaWholePhotoProvider>);
     fireEvent.click(screen.getByRole("button", { name: /Add photos/ }));
     pick([photo("poster.jpg")]);
     await screen.findByText("1 photo ready");
@@ -81,15 +81,11 @@ describe("MediaManager: a photo of another shape than the frame", () => {
     return screen.findByTestId("cropper");
   }
 
-  it("a portrait poster in a square frame can zoom out until all of it shows, and back", async () => {
-    // 1080 × 1350 (4:5): the whole poster fits a square at zoom 0.8.
+  it("a portrait poster in a square frame OPENS showing all of it, and can fill the frame and go back", async () => {
+    // 1080 × 1350 (4:5): the whole poster fits a square at zoom 0.8. The whole photo is the default.
     mediaPx = { width: 272, height: 340, naturalWidth: 1080, naturalHeight: 1350 };
     const cropper = await frameOne();
     await waitFor(() => expect(cropper.getAttribute("data-min-zoom")).toBe("0.8"));
-    expect(cropper.getAttribute("data-zoom")).toBe("1");
-    expect(cropper.getAttribute("data-restrict")).toBe("true");
-
-    fireEvent.click(screen.getByRole("button", { name: "Show the whole photo" }));
     await waitFor(() => expect(screen.getByTestId("cropper").getAttribute("data-zoom")).toBe("0.8"));
     // Below "filled" the photo may sit inside the frame, centred.
     expect(screen.getByTestId("cropper").getAttribute("data-restrict")).toBe("false");
@@ -98,9 +94,12 @@ describe("MediaManager: a photo of another shape than the frame", () => {
     fireEvent.click(screen.getByRole("button", { name: "Fill the frame" }));
     await waitFor(() => expect(screen.getByTestId("cropper").getAttribute("data-zoom")).toBe("1"));
     expect(screen.getByTestId("cropper").getAttribute("data-restrict")).toBe("true");
+
+    fireEvent.click(screen.getByRole("button", { name: "Show the whole photo" }));
+    await waitFor(() => expect(screen.getByTestId("cropper").getAttribute("data-zoom")).toBe("0.8"));
   });
 
-  it("without the opt-in the framer is as it was: zoom stops at 1, no button, position kept inside", async () => {
+  it("an app can switch the whole photo off: zoom stops at 1, no switch, position kept inside", async () => {
     mediaPx = { width: 272, height: 340, naturalWidth: 1080, naturalHeight: 1350 };
     const cropper = await frameOne(false);
     await screen.findByLabelText("Zoom");
@@ -215,5 +214,83 @@ describe("MediaManager", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Use photo" }));
     expect(await screen.findByText("This image is 800 × 800 pixels.")).toBeTruthy();
     expect(screen.getByRole("button", { name: /Add photos/ })).toBeTruthy();
+  });
+});
+
+describe("MediaManager: the shape and size are said before a file is picked", () => {
+  it("the empty area draws the frame's shape and states the ratio, the best size and the floor", () => {
+    render(<Harness rules={RULES} />);
+    expect(screen.getByTestId("frame-outline")).toBeTruthy();
+    expect(screen.getByText("1:1 · Square")).toBeTruthy();
+    expect(screen.getByText("Best at 1600 × 1600 px")).toBeTruthy();
+    expect(screen.getByText("At least 1080 px on the short side")).toBeTruthy();
+  });
+
+  it("says nothing about a floor the community did not set, and says 4:3 for a landscape frame", () => {
+    render(<MediaManager items={[]} onChange={() => {}} aspect={4 / 3} maxItems={8} commit={vi.fn()} />);
+    expect(screen.getByText("4:3 · Landscape")).toBeTruthy();
+    expect(screen.getByText("Best at 1600 × 1200 px")).toBeTruthy();
+    expect(screen.queryByText(/at least/i)).toBeNull();
+  });
+
+  it("a host's own hint replaces the worked-out size", () => {
+    render(<MediaManager items={[]} onChange={() => {}} aspect={1} maxItems={8} commit={vi.fn()} hint="Best at 2000 × 2000" />);
+    expect(screen.getByText("Best at 2000 × 2000")).toBeTruthy();
+    expect(screen.queryByText("Best at 1600 × 1600 px")).toBeNull();
+  });
+});
+
+describe("MediaManager: framing", () => {
+  async function frame(extra: Partial<React.ComponentProps<typeof MediaManager>> = {}) {
+    render(<MediaManager items={[]} onChange={() => {}} aspect={1} maxItems={8} commit={vi.fn()} {...(extra as any)} />);
+    fireEvent.click(screen.getByRole("button", { name: /Add photos/ }));
+    pick([photo("a.jpg")]);
+    await screen.findByText("1 photo ready");
+    fireEvent.click(screen.getByRole("button", { name: "Continue to framing" }));
+    return screen.findByTestId("cropper");
+  }
+
+  it("shows the ratio chip, the first-use drag hint and the live export size", async () => {
+    await frame();
+    expect(screen.getByTestId("shape-chip").textContent).toBe("1:1 · Square");
+    expect(screen.getByTestId("drag-hint")).toBeTruthy();
+    expect(await screen.findByText("Exports 1500 × 1500 px")).toBeTruthy();
+  });
+
+  it("zooms with the buttons and Reset puts it back", async () => {
+    const cropper = await frame();
+    const zoom = screen.getByLabelText("Zoom") as HTMLInputElement;
+    fireEvent.change(zoom, { target: { value: "1.5" } });
+    await waitFor(() => expect(screen.getByTestId("cropper").getAttribute("data-zoom")).toBe("1.5"));
+    fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+    await waitFor(() => expect(screen.getByTestId("cropper").getAttribute("data-zoom")).toBe("1.6"));
+    fireEvent.click(screen.getByRole("button", { name: "Zoom out" }));
+    await waitFor(() => expect(screen.getByTestId("cropper").getAttribute("data-zoom")).toBe("1.5"));
+    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    await waitFor(() => expect(screen.getByTestId("cropper").getAttribute("data-zoom")).toBe("1"));
+    expect(cropper).toBeTruthy();
+  });
+
+  it("the keyboard zooms the framed photo", async () => {
+    await frame();
+    const group = screen.getByRole("group", { name: "Frame your photo" });
+    fireEvent.keyDown(group, { key: "+" });
+    await waitFor(() => expect(screen.getByTestId("cropper").getAttribute("data-zoom")).toBe("1.1"));
+    fireEvent.keyDown(group, { key: "-" });
+    await waitFor(() => expect(screen.getByTestId("cropper").getAttribute("data-zoom")).toBe("1"));
+  });
+
+  it("under the floor: the export line warns and Use photo stays off", async () => {
+    cropPx = { x: 0, y: 0, width: 900, height: 900 };
+    await frame({ rules: { minEdge: 1080 } });
+    expect(await screen.findByText("Under the 1080 px minimum")).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Use photo" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("draws the previews a host asks for, under the frame", async () => {
+    await frame({ previews: [{ label: "Card", aspect: 4 / 3 }] });
+    const box = screen.getByTestId("frame-previews");
+    expect(within(box).getByText("Card")).toBeTruthy();
+    expect(screen.getByText("Previews update as you move the photo.")).toBeTruthy();
   });
 });

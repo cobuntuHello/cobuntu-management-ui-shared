@@ -401,7 +401,7 @@ export {
   DonationsField, DonationsSection, DonationsHeading,
 } from "./donations";
 export type {
-  DonationsFieldProps, DonationsSectionProps, DonationsModalShell,
+  DonationsFieldProps, DonationsRowProps, DonationsSectionProps, DonationsModalShell,
   DonationDraft, SymbolFor,
 } from "./donations";
 
