@@ -49,19 +49,19 @@ describe("resolveCreateStepsV2", () => {
       .not.toContain("type");
   });
 
-  it("events and products never have the access step; courses still do (T-527, T-528)", () => {
+  it("no create flow has the access step any more (T-527, T-528, T-530)", () => {
     for (const ownership of ["personal", "community"] as const) {
       expect(resolveCreateStepsV2({ kind: "event", canChooseOwnership: false, ownership })).not.toContain("access");
       expect(resolveCreateStepsV2({ kind: "product", canChooseOwnership: false, ownership })).not.toContain("access");
-      expect(resolveCreateStepsV2({ kind: "course", canChooseOwnership: false, ownership })).toContain("access");
+      expect(resolveCreateStepsV2({ kind: "course", canChooseOwnership: false, ownership })).not.toContain("access");
     }
   });
 
-  it("a course has its content, then the same access step as everything else (decided 29 Nov)", () => {
+  it("a course ends its form on its content, where it is created (T-530)", () => {
     expect(resolveCreateStepsV2({ kind: "course", canChooseOwnership: false, ownership: "personal" }))
-      .toEqual(["details", "tickets", "content", "access", "created", "package", "sent"]);
+      .toEqual(["details", "tickets", "content", "created", "package", "sent"]);
     expect(resolveCreateStepsV2({ kind: "course", canChooseOwnership: true, ownership: "community" }))
-      .toEqual(["ownership", "details", "tickets", "content", "access", "live"]);
+      .toEqual(["ownership", "details", "tickets", "content", "live"]);
   });
 });
 
@@ -72,7 +72,7 @@ describe("moving through v2", () => {
   it("creates on the last form step (events: tickets)", () => {
     expect(createStepOf(member)).toBe("tickets");
     expect(createStepOf(community)).toBe("tickets");
-    expect(createStepOf(resolveCreateStepsV2({ kind: "course", canChooseOwnership: false, ownership: "personal" }))).toBe("access");
+    expect(createStepOf(resolveCreateStepsV2({ kind: "course", canChooseOwnership: false, ownership: "personal" }))).toBe("content");
   });
 
   it("no way back into the form once the item exists", () => {

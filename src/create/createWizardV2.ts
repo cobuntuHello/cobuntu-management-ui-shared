@@ -15,7 +15,7 @@
  * same call that asked a community to list it. Most hosts read "created" as
  * "live" and never learned a second step existed. v2 splits the two:
  *
- *   form steps     details -> tickets (events end here; products: access; courses: content, then access)
+ *   form steps     details -> tickets (events end at tickets; products end at their variants step; courses end at content)
  *   CREATE         on the last form step's footer ("Create event")
  *   after create   personal:  created -> package -> sent
  *                  community: live (and that is the end)
@@ -78,10 +78,11 @@ export function resolveCreateStepsV2({ kind, canChooseOwnership, ownership, canC
     if (kind === "product" && canChooseType) steps.push("type");
     steps.push("details", "tickets");
     /*
-     * A course's third step is its content (modules, lessons), as mocked, and
-     * then the same Access & privacy step every other kind has (decided 29 Nov
-     * 2026: who can see it and who can enrol, with the "what this adds up to"
-     * card). The course is created on that step.
+     * A course's third step is its content (modules, lessons, quizzes and
+     * assignments), as mocked. The course is created on that step (17 Dec 2026,
+     * T-530): the Access & privacy step is gone, like the event's and the
+     * product's, and who can find and enrol is set from the course's Manage
+     * settings. A new course starts open to everyone, as the step opened.
      */
     if (kind === "course") steps.push("content");
     /*
@@ -92,9 +93,8 @@ export function resolveCreateStepsV2({ kind, canChooseOwnership, ownership, canC
      * Products skip it too (17 Dec 2026, T-528): who can find and who can buy it
      * (and whether it can be bought twice) are Manage settings, and a new product
      * starts open to everyone, as the step opened. The product is created on its
-     * variants step. Courses keep the step until their own redesign.
+     * variants step.
      */
-    if (kind === "course") steps.push("access");
     if (ownership === "community") steps.push("live");
     else steps.push("created", "package", "sent");
     return steps;
