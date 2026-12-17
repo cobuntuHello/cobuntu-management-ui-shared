@@ -117,6 +117,12 @@ export interface DecisionInput {
      */
     approveAtRate?: number | null;
     /**
+     * The rate the seller agreed on the community's own host link (core
+     * hostAgreedRate). When approving applies exactly this rate, the bar says
+     * so rather than calling it the community's standard commission.
+     */
+    hostAgreedRate?: number | null;
+    /**
      * False for a free item: nothing is sold, so no commission line is said.
      * Optional so hosts that predate it keep the old sub.
      */
@@ -269,7 +275,14 @@ function draft(x: DecisionInput, say: Say): Decision {
         // With nothing offered, the package sheet would be empty: no Pick a package.
         const canPick = can.propose && x.rate == null && standard == null;
         // What the request goes live on when nothing was agreed.
-        const unagreed = x.paid === false ? say("earnFreeBody") : say("barStandardTerms", { community });
+        // TEJÁ, Gili's DJ course (17 Dec 2026): her invitation agreed 25%, and the bar called it TEJÁ's standard commission.
+        const onLink = standard != null && x.hostAgreedRate != null && standard === x.hostAgreedRate;
+        // The community reads whose rate it is; the seller reads only the terms they agreed.
+        const unagreed = x.paid === false ? say("earnFreeBody")
+            : onLink ? (seat === "community"
+                ? say("barLinkTerms", { terms: termsLabel(say, standard, null, x.kind), who: names.seller })
+                : say("barAtTerms", { terms: termsLabel(say, standard, null, x.kind) }))
+                : say("barStandardTerms", { community });
         if (seat === "community") {
             if (needsPackage) {
                 const moves: Move[] = [];

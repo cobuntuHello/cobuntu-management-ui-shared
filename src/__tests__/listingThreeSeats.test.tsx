@@ -245,6 +245,19 @@ describe("the reviewer's full page (boards 17a, 17e)", () => {
     });
 });
 
+describe("a rate agreed on the community's host link, still waiting (Gili's 25% at TEJÁ, 17 Dec 2026)", () => {
+    it("the packages box names the agreed rate, never \"No rate agreed yet\"", async () => {
+        const t = pbn("community", { packages: false, addons: "none", status: "PENDING" });
+        const base = await (t.listing as any)();
+        t.listing = vi.fn(async () => ({ ...base, commissionRate: null, approvedAt: null, packageId: null, package: null, hostAgreedRate: "25.00", approveAtRate: 25 }));
+        mountReviewer(t);
+        await screen.findByText("You have no packages", undefined, { timeout: 5000 });
+        expect(screen.getByText("Impact Hub Porto's rate, 25%, was agreed directly. Change it for this listing with a commission of its own, or set up packages to offer everyone.")).toBeTruthy();
+        expect(screen.queryByText(/No rate agreed yet/)).toBeNull();
+        expect(screen.getByText("At the 25% Impact Hub Porto agreed on your host link.")).toBeTruthy();
+    });
+});
+
 describe("the price picker, above the packages", () => {
     it("starts on the cheapest price, and the table's money row follows the one picked", async () => {
         mountSeller(pbn("seller", { twoPrices: true }));

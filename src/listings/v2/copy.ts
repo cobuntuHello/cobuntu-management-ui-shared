@@ -471,6 +471,7 @@ export const LISTING_PAGE_COPY = {
     barAgreedOn: "{terms} agreed on {date}.",
     barAtTerms: "At {terms}.",
     barStandardTerms: "At {community}'s standard commission.",
+    barLinkTerms: "At the {terms} {who} agreed on your host link.",
     barPickHow: "Pick how {community} lists it",
     barPickHowSub: "Pick one of {community}'s packages to send with your request.",
     barPublishesNext: "{community} publishes it next",
