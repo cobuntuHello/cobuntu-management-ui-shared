@@ -15,7 +15,7 @@
  *    chart fills); Stripe keeps its purple; destructive actions stay red.
  *  - Scoped to `.mg-depth`, which each Manage page puts on its own root. Windows
  *    and drawers mount on `<body>`, outside it, and are not touched.
- *  - It targets the pages' existing hooks (emui-/pmui-/cbtm-/cw2- classes) and,
+ *  - It targets the pages' existing hooks (emui-/pmui-/cbtm-/cw2-/cb2- classes) and,
  *    for the cards written with Tailwind, the card's own utility classes.
  *    `!important` is deliberate: those rules, and some inline styles, are as
  *    specific as these.
@@ -58,4 +58,12 @@ export const MANAGE_DEPTH_CSS = `
 .mg-depth [class*="rounded-xl"][style*="rgba(128, 128, 128, 0.15)"]{background:var(--mg-surf)!important;border:var(--mg-hair)!important;box-shadow:var(--mg-raised)!important;border-radius:14px!important}
 .mg-depth button[style*="rgba(128, 128, 128, 0.12)"]{background:var(--mg-surf)!important;border:var(--mg-hair)!important;box-shadow:var(--mg-raised)!important}
 .mg-depth section.cw2-sales,.mg-depth section.cw2-pay,.mg-depth .cw2-sales-zero-box{background:var(--mg-surf)!important;border:var(--mg-hair)!important;box-shadow:var(--mg-raised)!important;border-radius:14px!important}
+/* Course syllabus (the course builder's own pieces) */
+.mg-depth .cb2-card,.mg-depth .cb2-panel,.mg-depth .cb2-module,.mg-depth .cb2-row,.mg-depth .cb2-setting,.mg-depth .cb2-gbtn,.mg-depth .cb2-addcard:not([class*="cb2-addcard--dashed"]){background:var(--mg-surf)!important;border:var(--mg-hair)!important;box-shadow:var(--mg-raised)!important;border-radius:14px}
+.mg-depth .cb2-module{border-radius:16px}
+.mg-depth .cb2-row,.mg-depth .cb2-setting{border-radius:12px}
+.mg-depth .cb2-gbtn:hover,.mg-depth .cb2-addcard:hover{box-shadow:var(--mg-raised-h)!important}
+.mg-depth .cb2-bub,.mg-depth .cb2-num{background:var(--mg-well)!important;color:#52525b!important;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 1px 2px rgba(24,24,27,.08)!important}
+.mg-depth .cb2-field{background:#fff!important;border:var(--mg-hair)!important;box-shadow:var(--mg-sunk)!important}
+.mg-depth .cb2-addcard[class*="border-dashed"],.mg-depth .cb2-addcard[style*="dashed"]{background:transparent!important;box-shadow:none!important}
 `;
