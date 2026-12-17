@@ -8,7 +8,7 @@
  * Those are precisely the three things that differ; everything else is shared.
  */
 export { DonationsField } from "./DonationsField";
-export type { DonationsFieldProps, DonationsModalShell } from "./DonationsField";
+export type { DonationsFieldProps, DonationsModalShell, DonationsRowProps } from "./DonationsField";
 export { DonationsSection, DonationsHeading } from "./DonationsSection";
 export type { DonationsSectionProps } from "./DonationsSection";
 export type { DonationDraft, DonationMoments, DonationReceive, SymbolFor } from "./types";

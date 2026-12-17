@@ -100,13 +100,13 @@ describe("seam 3 — the modal shell belongs to the caller", () => {
     const Shell = vi.fn(({ children }: any) => <div data-testid="caller-shell">{children}</div>);
     render(
       <DonationsField
-        donation={draft()} onUpdate={vi.fn()} defaultCurrency="EUR"
+        donation={draft({ enabled: true })} onUpdate={vi.fn()} defaultCurrency="EUR"
         symbolFor={(c) => c} tierNoun="variant" modalShell={Shell as any}
       />,
     );
 
     expect(Shell).not.toHaveBeenCalled(); // closed: the shell is never mounted
-    await user.click(screen.getByRole("button", { name: /edit donation settings/i }));
+    await user.click(screen.getByTestId("donations-row"));
 
     expect(screen.getByTestId("caller-shell")).toBeInTheDocument();
     expect(screen.getByText(/how buyers give/i)).toBeInTheDocument();

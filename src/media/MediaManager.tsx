@@ -7,11 +7,11 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Crop, Image as ImageIcon, Loader2, RefreshCw, Star, Upload, X } from "lucide-react";
+import { Check, Crop, Image as ImageIcon, Loader2, Move, Minus, Plus, RefreshCw, RotateCcw, Star, TriangleAlert, Upload, X } from "lucide-react";
 import { ModalShell, MODAL_BUTTON_PRIMARY, MODAL_BUTTON_PRIMARY_STYLE, MODAL_BUTTON_SECONDARY, MODAL_BUTTON_SECONDARY_STYLE } from "../ui/ModalShell";
 import { useSharedT } from "../i18n";
 import {
-  dataUrlToFile, edgeColour, fileHasAiGeneratedLabel, fitZoom, frameToDataUrl, framedSize, readAsDataUrl, type FrameArea,
+  bestSize, dataUrlToFile, edgeColour, fileHasAiGeneratedLabel, fitZoom, frameShape, frameToDataUrl, framedSize, previewImageStyle, readAsDataUrl, type FrameArea, type FrameKind,
 } from "./mediaFrame";
 
 /**
@@ -85,26 +85,37 @@ export interface MediaManagerProps<T extends ManagedMedia> {
    */
   addVideo?: (file: File, opts: { confirmed: boolean }) => T;
   rules?: MediaRules | null;
-  /** A sizing hint under the drop area, e.g. "Best at 1600 × 1200". */
+  /**
+   * A sizing hint under the drop area. Omitted = it says the shape, the best
+   * size and (when the community sets one) the smallest size, worked out from
+   * `aspect` and `rules.minEdge`. A host app passes it only to say something else.
+   */
   hint?: string;
   disabled?: boolean;
+  /**
+   * Where the photo will also appear, at other shapes ("Card", 4/3). Each is
+   * drawn under the frame and follows it as the host moves the photo. Omitted =
+   * no previews. The host app passes only shapes it knows.
+   */
+  previews?: { label: string; aspect: number }[];
 }
 
 /**
- * THE WHOLE PHOTO IS OPT-IN (T-501). The framer can zoom out below "frame
- * filled" so a photo of another shape than the frame shows whole, with the
- * strips beside it in the photo's edge colour, plus a "Show the whole photo"
- * button. TEJÁ House's host form has had this since its fork (0.131.6/0.131.7)
- * and keeps it; every other app keeps the framer as it was (zoom stops at 1,
- * no button) until it chooses otherwise. A host app turns it on by wrapping
- * the screens that frame photos, whichever package draws the MediaManager:
+ * THE WHOLE PHOTO IS THE DEFAULT (T-501, then 17 Dec 2026). The framer can zoom
+ * out below "frame filled" so a photo of another shape than the frame shows
+ * whole, with the strips beside it in the photo's edge colour, and it OPENS
+ * that way: a landscape photo in a square frame used to be cropped without the
+ * host knowing why. "Fill the frame" is one tap away.
  *
- *   <MediaWholePhotoProvider><EventCreateWizard … /></MediaWholePhotoProvider>
+ * It was opt-in for months (an app wrapped its screens in the provider to turn
+ * it on). The product decision reversed that, so the context now defaults to
+ * ON. An app that wants the old behaviour (zoom stops at 1, no strips) wraps
+ * its screens in `<MediaWholePhotoProvider enabled={false}>`.
  *
  * A context rather than a prop because the MediaManager is drawn inside other
  * packages (event-management-ui's form), which then need no change.
  */
-const MediaWholePhotoContext = React.createContext(false);
+const MediaWholePhotoContext = React.createContext(true);
 
 export function MediaWholePhotoProvider({ enabled = true, children }: { enabled?: boolean; children?: React.ReactNode }) {
   return <MediaWholePhotoContext.Provider value={enabled}>{children}</MediaWholePhotoContext.Provider>;
@@ -117,7 +128,7 @@ let seq = 0;
 const nextKey = () => `m${Date.now().toString(36)}${(seq++).toString(36)}`;
 
 export function MediaManager<T extends ManagedMedia>(props: MediaManagerProps<T>) {
-  const { items, onChange, aspect, maxItems, commit, addVideo, rules, hint, disabled } = props;
+  const { items, onChange, aspect, maxItems, commit, addVideo, rules, hint, disabled, previews } = props;
   const t = useSharedT("shared.managementUi.mediaManager");
   const [mode, setMode] = React.useState<Mode | null>(null);
   const [dropped, setDropped] = React.useState<File[] | null>(null);
@@ -210,12 +221,10 @@ export function MediaManager<T extends ManagedMedia>(props: MediaManagerProps<T>
           className={`w-full rounded-2xl border-2 border-dashed px-6 py-10 flex flex-col items-center justify-center gap-3 text-center cursor-pointer transition-colors disabled:cursor-not-allowed ${over ? "border-[var(--brand-color,#18181b)] bg-zinc-100" : "border-zinc-200 bg-zinc-50 hover:border-zinc-300"}`}
           style={{ minHeight: 220 }}
         >
-          <span className="w-14 h-14 rounded-2xl bg-white ring-1 ring-zinc-100 flex items-center justify-center">
-            <ImageIcon className="h-7 w-7 text-zinc-300" aria-hidden="true" />
-          </span>
+          <FrameOutline aspect={aspect} />
           <span className="text-[15px] font-semibold text-zinc-800">{t("addTitle")}</span>
           <span className="text-[13px] text-zinc-500">{t("addHint", { max: maxItems })}</span>
-          {hint && <span className="text-[12px] text-zinc-400">{hint}</span>}
+          <SizeGuide aspect={aspect} minEdge={rules?.minEdge ?? null} hint={hint} />
         </button>
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
@@ -269,6 +278,8 @@ export function MediaManager<T extends ManagedMedia>(props: MediaManagerProps<T>
           onConfirmed={setConfirmed}
           initialFiles={dropped}
           reframeSource={mode.kind === "reframe" ? (target?.source ?? target?.preview) : undefined}
+          hint={hint}
+          previews={previews}
           allowVideo={!!addVideo && mode.kind === "add"}
           onVideo={(file) => { if (addVideo) apply([...latest.current, addVideo(file, { confirmed })]); }}
           onFramed={(photo) => { void place(photo, mode); }}
@@ -343,12 +354,79 @@ function Tile<T extends ManagedMedia>({
   );
 }
 
+
+/* ── the shape, said before a file is picked ───────────────────────────── */
+
+/** "1:1 · Square", "4:3 · Landscape": the frame's shape in words. */
+function useShapeLabel(aspect: number): string {
+  const t = useSharedT("shared.managementUi.mediaManager");
+  const { ratio, kind } = frameShape(aspect);
+  const key: Record<FrameKind, string> = {
+    square: "shapeSquare", landscape: "shapeLandscape", portrait: "shapePortrait", wide: "shapeWide", other: "shapeOther",
+  };
+  return t(key[kind], { ratio });
+}
+
+/** An outline in the frame's real shape, so the host sees what to prepare. */
+function FrameOutline({ aspect }: { aspect: number }) {
+  // Fit a 112 px tall box, no wider than 224.
+  const h = aspect > 2 ? Math.round(224 / aspect) : 112;
+  const w = Math.round(h * aspect);
+  return (
+    <span
+      data-testid="frame-outline"
+      className="flex items-center justify-center rounded-xl border-2 border-dashed border-zinc-300 bg-white text-zinc-300"
+      style={{ width: Math.min(w, 224), height: h, aspectRatio: String(aspect) }}
+    >
+      <ImageIcon className="h-6 w-6" aria-hidden="true" />
+    </span>
+  );
+}
+
+/** The ratio, the size to aim for and the floor: before the host picks a file. */
+function SizeGuide({ aspect, minEdge, hint }: { aspect: number; minEdge: number | null; hint?: string }) {
+  const t = useSharedT("shared.managementUi.mediaManager");
+  const shape = useShapeLabel(aspect);
+  const best = bestSize(aspect);
+  return (
+    <span className="flex flex-col items-center gap-1" data-testid="size-guide">
+      <span className="inline-flex h-6 items-center rounded-full bg-zinc-100 px-2.5 text-[12px] font-semibold text-zinc-700">{shape}</span>
+      <span className="text-[13px] text-zinc-600">{hint ?? t("bestAt", { width: best.width, height: best.height })}</span>
+      {minEdge ? <span className="text-[12px] text-zinc-400">{t("atLeast", { min: minEdge })}</span> : null}
+    </span>
+  );
+}
+
+/** One preview: the framed area drawn at another shape, following the frame live. */
+function FramePreview({ label, aspect, src, area, natural, ground }: {
+  label: string; aspect: number; src: string; area: FrameArea | null; natural: { width: number; height: number } | null; ground: string | null;
+}) {
+  const BOX_W = 176;
+  const box = { width: BOX_W, height: Math.round(BOX_W / aspect) };
+  const style = area && natural ? previewImageStyle(area, natural, box) : null;
+  return (
+    <div className="flex-none" data-testid="frame-preview">
+      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[.07em] text-zinc-500">{label}</p>
+      <div className="relative overflow-hidden rounded-xl bg-zinc-200 shadow-sm ring-1 ring-zinc-200" style={{ width: box.width, height: box.height, ...(ground ? { background: ground } : {}) }}>
+        {style && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={src} alt="" className="absolute max-w-none" style={style} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Shown on the first photo framed in a session, gone after the first drag. */
+let dragHintSeen = false;
+
 /* ── the modal: choose, then frame each ────────────────────────────────── */
 
 function UploadModal({
   mode, room, aspect, maxItems, rules, needsTick, confirmed, onConfirmed, initialFiles, reframeSource,
-  allowVideo, onVideo, onFramed, onClose,
+  allowVideo, onVideo, onFramed, onClose, hint, previews,
 }: {
+  hint?: string; previews?: { label: string; aspect: number }[];
   mode: Mode; room: number; aspect: number; maxItems: number; rules: MediaRules | null;
   needsTick: boolean; confirmed: boolean; onConfirmed: (v: boolean) => void;
   initialFiles: File[] | null; reframeSource?: string; allowVideo: boolean;
@@ -423,6 +501,7 @@ function UploadModal({
               {t("choose")}
             </button>
             <span className="text-[12px] text-zinc-400">{allowVideo ? t("formatsVideo") : t("formats")}</span>
+            <SizeGuide aspect={aspect} minEdge={rules?.minEdge ?? null} hint={hint} />
             <input ref={inputRef} type="file" className="hidden" multiple={!single}
               accept={allowVideo ? "image/*,video/*" : "image/*"}
               onChange={(e) => { const f = Array.from(e.target.files ?? []); e.target.value = ""; void accept(f); }} />
@@ -465,6 +544,7 @@ function UploadModal({
           queue={queue}
           aspect={aspect}
           minEdge={rules?.minEdge ?? null}
+          previews={previews}
           needsTick={needsTick && !confirmed}
           tickText={rules?.confirmationText}
           onConfirmed={onConfirmed}
@@ -481,8 +561,9 @@ function UploadModal({
 }
 
 function Framer({
-  item, position, total, queue, aspect, minEdge, needsTick, tickText, onConfirmed, onUse, onSkip, onCancel,
+  item, position, total, queue, aspect, minEdge, previews, needsTick, tickText, onConfirmed, onUse, onSkip, onCancel,
 }: {
+  previews?: { label: string; aspect: number }[];
   item: Queued | undefined; position: number; total: number; queue: Queued[]; aspect: number; minEdge: number | null;
   needsTick: boolean; tickText?: string; onConfirmed: (v: boolean) => void;
   onUse: (framed: Omit<FramedPhoto, "confirmed">) => void; onSkip: () => void; onCancel: () => void;
@@ -505,6 +586,9 @@ function Framer({
   // wider one ("y"): the edges the strips touch are the ones sampled.
   const [sides, setSides] = React.useState<"x" | "y" | null>(null);
   const [ground, setGround] = React.useState<string | null>(null);
+  const [natural, setNatural] = React.useState<{ width: number; height: number } | null>(null);
+  const [hintShown, setHintShown] = React.useState(!dragHintSeen);
+  const shape = useShapeLabel(aspect);
   const wholePhoto = React.useContext(MediaWholePhotoContext);
   const src = item?.src;
   React.useEffect(() => {
@@ -550,32 +634,95 @@ function Framer({
           <span className="text-[13px] text-zinc-500">{t("frameOf", { n: position + 1, total })}</span>
         </div>
       )}
-      <div className="relative w-full overflow-hidden rounded-xl bg-zinc-900" style={{ height: 340, ...(zoomedOut && ground ? { background: ground } : {}) }}>
+      <span className="inline-flex h-7 items-center rounded-full bg-white px-3 text-[12px] font-semibold text-zinc-700 shadow-sm ring-1 ring-zinc-200" data-testid="shape-chip">{shape}</span>
+      {/* Focusable, so the arrows move the photo and + / - zoom it. */}
+      <div
+        tabIndex={0}
+        role="group"
+        aria-label={t("frameTitle")}
+        onKeyDown={(e) => {
+          const step = e.shiftKey ? 40 : 10;
+          if (e.key === "ArrowLeft") { e.preventDefault(); setCrop((c) => ({ ...c, x: c.x + step })); }
+          else if (e.key === "ArrowRight") { e.preventDefault(); setCrop((c) => ({ ...c, x: c.x - step })); }
+          else if (e.key === "ArrowUp") { e.preventDefault(); setCrop((c) => ({ ...c, y: c.y + step })); }
+          else if (e.key === "ArrowDown") { e.preventDefault(); setCrop((c) => ({ ...c, y: c.y - step })); }
+          else if (e.key === "+" || e.key === "=") { e.preventDefault(); setZoom((z) => Math.min(3, +(z + 0.1).toFixed(2))); }
+          else if (e.key === "-") { e.preventDefault(); setZoom((z) => Math.max(fit, +(z - 0.1).toFixed(2))); }
+        }}
+        className="relative w-full overflow-hidden rounded-xl bg-zinc-900 outline-none focus-visible:ring-2 focus-visible:ring-zinc-400" style={{ height: 340, ...(zoomedOut && ground ? { background: ground } : {}) }}>
         {/* restrictPosition only while the photo fills the frame: below 1 it
             would push a photo smaller than the frame off-centre. */}
         <Cropper image={item.src} crop={crop} zoom={zoom} aspect={aspect} showGrid={false}
           minZoom={fit} restrictPosition={!zoomedOut}
           onMediaLoaded={(m) => {
-            // Off unless the app opted in (MediaWholePhotoProvider): `fit`
-            // stays 1, so the zoom stops at 1 and no button shows, as before.
+            setNatural({ width: m.naturalWidth, height: m.naturalHeight });
+            // The app can switch the whole photo off (MediaWholePhotoProvider
+            // enabled={false}): `fit` stays 1, so the zoom stops at 1 and no
+            // switch shows. Otherwise a photo of another shape OPENS whole.
             if (!wholePhoto) return;
-            setFit(fitZoom(m.naturalWidth, m.naturalHeight, aspect));
+            const f = fitZoom(m.naturalWidth, m.naturalHeight, aspect);
+            setFit(f);
             setSides(m.naturalWidth / m.naturalHeight < aspect ? "x" : "y");
+            if (f < 1) { setZoom(f); setCrop({ x: 0, y: 0 }); }
           }}
+          onInteractionStart={() => { dragHintSeen = true; setHintShown(false); }}
           onCropChange={setCrop} onZoomChange={setZoom} onCropComplete={(_, px) => setArea(px)} />
+        {hintShown && (
+          <span className="pointer-events-none absolute bottom-3.5 left-1/2 flex h-[30px] -translate-x-1/2 items-center gap-1.5 rounded-full bg-zinc-900/80 px-3 text-[12px] font-medium text-white" data-testid="drag-hint">
+            <Move className="h-3.5 w-3.5" aria-hidden="true" />{t("dragToMove")}
+          </span>
+        )}
       </div>
       <div className="flex items-center gap-3 text-[13px] text-zinc-500">
-        <label htmlFor={`zoom-${item.key}`}>{t("zoom")}</label>
+        <button type="button" aria-label={t("zoomOut")} onClick={() => setZoom((z) => Math.max(fit, +(z - 0.1).toFixed(2)))}
+          className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-white text-zinc-700 shadow-sm ring-1 ring-zinc-200 cursor-pointer hover:bg-zinc-50">
+          <Minus className="h-4 w-4" aria-hidden="true" />
+        </button>
+        <label htmlFor={`zoom-${item.key}`} className="sr-only">{t("zoom")}</label>
         <input id={`zoom-${item.key}`} type="range" min={fit} max={3} step={0.01} value={zoom}
           onChange={(e) => setZoom(Number(e.target.value))} className="flex-1 accent-[var(--brand-color,#18181b)]" />
-        {size && <span className="tabular-nums">{t("size", { width: size.width, height: size.height })}</span>}
+        <button type="button" aria-label={t("zoomIn")} onClick={() => setZoom((z) => Math.min(3, +(z + 0.1).toFixed(2)))}
+          className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-white text-zinc-700 shadow-sm ring-1 ring-zinc-200 cursor-pointer hover:bg-zinc-50">
+          <Plus className="h-4 w-4" aria-hidden="true" />
+        </button>
+        <button type="button" onClick={() => { setZoom(fit < 1 ? fit : 1); setCrop({ x: 0, y: 0 }); }}
+          className="flex h-9 items-center gap-1.5 rounded-[10px] bg-white px-3 text-[13px] font-medium text-zinc-700 shadow-sm ring-1 ring-zinc-200 cursor-pointer hover:bg-zinc-50">
+          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />{t("reset")}
+        </button>
       </div>
       {fit < 1 && (
-        <button type="button"
-          onClick={() => { setZoom(showsWhole ? 1 : fit); setCrop({ x: 0, y: 0 }); }}
-          className="min-h-[44px] w-full rounded-[var(--button-radius,10px)] border border-zinc-200 bg-white px-4 text-[14px] font-medium text-zinc-700 cursor-pointer hover:bg-zinc-50">
-          {showsWhole ? t("fillFrame") : t("fitWhole")}
-        </button>
+        <div className="grid grid-cols-2 gap-1 rounded-[10px] bg-zinc-100 p-[3px]" role="group">
+          {([[false, t("fillFrame")], [true, t("fitWhole")]] as const).map(([whole, label]) => (
+            <button key={String(whole)} type="button" aria-pressed={showsWhole === whole}
+              onClick={() => { setZoom(whole ? fit : 1); setCrop({ x: 0, y: 0 }); }}
+              className={`h-[34px] rounded-lg text-[13px] cursor-pointer ${showsWhole === whole ? "bg-white font-semibold text-zinc-900 shadow-sm ring-1 ring-zinc-200" : "font-medium text-zinc-500"}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      {size && (
+        <div className="flex items-center gap-2.5 text-[13px]" data-testid="export-size">
+          <span className={`flex items-center gap-1.5 font-semibold ${small ? "text-amber-700" : "text-zinc-900"}`}>
+            {small ? <TriangleAlert className="h-3.5 w-3.5" aria-hidden="true" /> : <Check className="h-3.5 w-3.5" aria-hidden="true" />}
+            {t("exports", { width: size.width, height: size.height })}
+          </span>
+          <span className="flex-1" />
+          <span className="text-[12px] text-zinc-500">
+            {small && minEdge ? t("underMinimum", { min: minEdge }) : fit < 1 && showsWhole ? t("wholePhotoNote") : minEdge ? t("recommendedAtLeast", { min: minEdge }) : ""}
+          </span>
+        </div>
+      )}
+      {previews && previews.length > 0 && (
+        <div data-testid="frame-previews">
+          <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-[.07em] text-zinc-500">{t("previewsTitle")}</p>
+          <div className="flex flex-wrap items-start gap-5">
+            {previews.map((p) => (
+              <FramePreview key={p.label} label={p.label} aspect={p.aspect} src={item.src} area={area} natural={natural} ground={ground} />
+            ))}
+          </div>
+          <p className="mt-2.5 text-[12px] text-zinc-500">{t("previewsNote")}</p>
+        </div>
       )}
       {small && size && minEdge && (
         <p role="alert" className="rounded-lg bg-red-50 px-3 py-2.5 text-[13px] text-red-700">

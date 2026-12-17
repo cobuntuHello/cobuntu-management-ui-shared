@@ -236,3 +236,56 @@ export function dataUrlToFile(dataUrl: string, name = "photo.jpg"): File {
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return new File([bytes], name, { type: mime });
 }
+
+
+/**
+ * The shape of a frame, in words a host understands: "1:1", "4:3", "2:1".
+ *
+ * WHY. Hosts reported not knowing what size or shape of photo to prepare. The
+ * frame has always had one fixed shape, but nothing said so until a photo was
+ * already picked. These feed the upload area and the framing header so the
+ * shape, the best size and the floor are stated BEFORE a file is chosen.
+ */
+export type FrameKind = "square" | "landscape" | "portrait" | "wide" | "other";
+
+export function frameShape(aspect: number): { ratio: string; kind: FrameKind } {
+  let ratio = `${aspect.toFixed(2)}:1`;
+  for (let q = 1; q <= 9; q++) {
+    const p = Math.round(aspect * q);
+    if (p >= 1 && Math.abs(p / q - aspect) < 0.01) { ratio = `${p}:${q}`; break; }
+  }
+  const kind: FrameKind = Math.abs(aspect - 1) < 0.01 ? "square"
+    : aspect >= 1.9 ? "wide"
+    : aspect > 1 ? "landscape"
+    : aspect < 1 ? "portrait" : "other";
+  return { ratio, kind };
+}
+
+/** The size to aim for: the long side at 1600 px. A recommendation, not a rule. */
+export function bestSize(aspect: number): { width: number; height: number } {
+  const long = 1600;
+  return aspect >= 1
+    ? { width: long, height: Math.round(long / aspect) }
+    : { width: Math.round(long * aspect), height: long };
+}
+
+/**
+ * Where a framed area sits inside a preview box of ANOTHER shape (a card that
+ * crops the photo more than the frame does), as the img style that draws it.
+ * `area` is the framed region in the source photo's pixels. The box shows the
+ * middle of that region, covering the box, which is what object-fit: cover does
+ * to the saved photo.
+ */
+export function previewImageStyle(
+  area: FrameArea, natural: { width: number; height: number }, box: { width: number; height: number },
+): { width: number; height: number; left: number; top: number } {
+  const scale = Math.max(box.width / area.width, box.height / area.height);
+  const cx = area.x + area.width / 2;
+  const cy = area.y + area.height / 2;
+  return {
+    width: natural.width * scale,
+    height: natural.height * scale,
+    left: box.width / 2 - cx * scale,
+    top: box.height / 2 - cy * scale,
+  };
+}
