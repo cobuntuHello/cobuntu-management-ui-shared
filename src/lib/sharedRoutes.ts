@@ -1,3 +1,16 @@
+"use client";
+
+/*
+ * "use client" IS LOAD-BEARING. This module calls createContext when it
+ * loads, and src/index.ts re-exports it, so any server-only module in a host
+ * app that imports anything from the package root (the community app's
+ * lib/nav-build.ts, reached from its blog share image) evaluated it under
+ * React's server build, which has no createContext: "(0, f.createContext) is
+ * not a function" and the app's production build failed (17 Dec 2026). As a
+ * client module the server only sees a reference. Every module here that
+ * creates a context carries the directive; contextModulesUseClient.test.ts
+ * checks they all do.
+ */
 import { createContext, createElement, useContext, type ReactNode } from "react";
 
 /**
