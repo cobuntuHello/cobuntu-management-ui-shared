@@ -477,6 +477,8 @@ export function ListingPageV2(props: ListingPageV2Props) {
     const sellerId: string | null = listing.requestedBy?.id ?? (listing as any).requestedByUserId ?? null;
     // No package offered to the seller: approving applies this rate (core approveAtRate).
     const approveAtRate = typeof listing.approveAtRate === "number" ? listing.approveAtRate : null;
+    // The rate the seller agreed on the community's host link (core hostAgreedRate): what approving accepts.
+    const hostAgreedRate = toRate(listing.hostAgreedRate);
     const d = derive({
         seat, kind, status, isHidden: !!listing.isHidden, rate, paid, approveAtRate, proposals, sellerUserId: sellerId,
         booking, money: m, topics, approvedAt: listing.approvedAt ?? null,
@@ -558,7 +560,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
         seat, kind, status, isHidden: !!listing.isHidden, rate, packageName, agreedAt,
         approvedAt: listing.approvedAt ?? null, createdAt: listing.createdAt ?? null,
         sold: m?.soldSoFar?.count ?? 0, names, room: m?.upfront?.room ?? null,
-        rejectionReason: listing.rejectionReason ?? null, d, approveAtRate, paid,
+        rejectionReason: listing.rejectionReason ?? null, d, approveAtRate, hostAgreedRate, paid,
         can: { decideBooking: !!(transport.decideBooking && eventId), setHidden: !!transport.setHidden, respond: true, propose: true, setStatus: true, switchPackage },
         reviewer: reviewerListingActions(status), owner: ownerListingActions(status),
         // New terms on an agreed listing: never on a community's own item in itself, never on a free
@@ -1614,7 +1616,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
                                 </>
                             ) : (
                                 <ReviewPackagesEmpty say={say}
-                                    body={rate != null ? say("mrPkgEmptyBody", { who: seller, terms: termsLabel(say, rate, null, kind) }) : say("mrPkgEmptyNoRate")}
+                                    body={(rate ?? hostAgreedRate) != null ? say("mrPkgEmptyBody", { who: seller, terms: termsLabel(say, (rate ?? hostAgreedRate)!, null, kind) }) : say("mrPkgEmptyNoRate")}
                                     onSetRate={canOffer ? setRate : undefined} settingsHref={props.settingsLinks?.packages} />
                             )}
                             {ringShown && ringMoney && (

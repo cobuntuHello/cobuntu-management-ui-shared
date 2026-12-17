@@ -124,3 +124,21 @@ describe("a free member event", () => {
         expect(bar({ seat: "seller", paid: false }).decision.sub).toBe("Nothing is sold, so there is nothing to split.");
     });
 });
+
+describe("a rate the seller agreed on the community's host link (Gili's 25% at TEJÁ, 17 Dec 2026)", () => {
+    it("the community reads it as the seller's agreed rate, never as its standard commission", () => {
+        const { decision } = bar({ approveAtRate: 25 }, { hostAgreedRate: 25 });
+        expect(decision.moves.find((m) => m.id === "approve")?.label).toBe("Approve at 25%");
+        expect(decision.sub).toBe("At the 25% David agreed on your host link.");
+    });
+
+    it("the seller reads the terms they agreed", () => {
+        const { decision } = bar({ seat: "seller", approveAtRate: 25 }, { hostAgreedRate: 25 });
+        expect(decision.sub).toBe("At 25%.");
+    });
+
+    it("a rate approving applies that is not the agreed one stays the standard commission", () => {
+        const { decision } = bar({ approveAtRate: 0 }, { hostAgreedRate: 25 });
+        expect(decision.sub).toBe("At TEJÁ House's standard commission.");
+    });
+});

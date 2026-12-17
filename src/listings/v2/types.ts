@@ -271,6 +271,13 @@ export interface ListingDetail {
      */
     packagesOfferedToSeller?: number | null;
     approveAtRate?: number | null;
+    /**
+     * The rate (percent) the seller agreed through the community's own host
+     * link or invitation (core event_communities.hostAgreedRate, T-475),
+     * before they began. Approving accepts it. Prisma's Decimal arrives as a
+     * string. Null or absent: none.
+     */
+    hostAgreedRate?: number | string | null;
     community?: { id: string; name: string; communityTag?: string; tagLower?: string; iconUrl?: string | null } | null;
     communities?: { id: string; name: string; communityTag?: string; tagLower?: string; iconUrl?: string | null } | null;
     /** The seller who asked; core sends usertag with it (shown as @usertag in the community's header). */
