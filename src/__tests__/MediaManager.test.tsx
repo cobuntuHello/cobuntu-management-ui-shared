@@ -55,6 +55,12 @@ function Harness({ initial = [] as ManagedMedia[], rules = null as MediaRules | 
   );
 }
 
+function VideoHarness({ rules, addVideo }: { rules: MediaRules | null; addVideo: (f: File, o: { confirmed: boolean }) => ManagedMedia }) {
+  const [items, setItems] = React.useState<ManagedMedia[]>([]);
+  return <MediaManager items={items} onChange={setItems} aspect={1} maxItems={8} commit={vi.fn()} rules={rules} addVideo={addVideo} />;
+}
+const video = (name: string) => new File(["bytes"], name, { type: "video/mp4" });
+
 function pick(files: File[]) {
   const input = document.querySelector('input[type="file"]') as HTMLInputElement;
   fireEvent.change(input, { target: { files } });
@@ -156,6 +162,28 @@ describe("MediaManager", () => {
     fireEvent.click(go);
     expect(await screen.findByText(/This frame would be 900 × 900/)).toBeTruthy();
     expect((screen.getByRole("button", { name: "Use photo" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("a video waits for the rights tick, then reaches the host with it", async () => {
+    const addVideo = vi.fn((f: File, _o: { confirmed: boolean }) => ({ id: `v-${f.name}`, preview: "blob:v", type: "video" as const }));
+    render(<VideoHarness rules={RULES} addVideo={addVideo} />);
+    fireEvent.click(screen.getByRole("button", { name: /Add photos/ }));
+    pick([video("recap.mp4")]);
+    expect(await screen.findByText("Tick the box above first.")).toBeTruthy();
+    expect(addVideo).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("checkbox", { name: RULES.confirmationText }));
+    pick([video("recap.mp4")]);
+    await waitFor(() => expect(addVideo).toHaveBeenCalledTimes(1));
+    expect(addVideo.mock.calls[0][1]).toEqual({ confirmed: true });
+  });
+
+  it("without rules a video goes straight to the host, unticked", async () => {
+    const addVideo = vi.fn((f: File, _o: { confirmed: boolean }) => ({ id: `v-${f.name}`, preview: "blob:v", type: "video" as const }));
+    render(<VideoHarness rules={null} addVideo={addVideo} />);
+    fireEvent.click(screen.getByRole("button", { name: /Add photos/ }));
+    pick([video("recap.mp4")]);
+    await waitFor(() => expect(addVideo).toHaveBeenCalledTimes(1));
+    expect(addVideo.mock.calls[0][1]).toEqual({ confirmed: false });
   });
 
   it("each photo: make cover, remove, replace and re-frame", async () => {

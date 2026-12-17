@@ -78,8 +78,12 @@ export interface MediaManagerProps<T extends ManagedMedia> {
   maxItems: number;
   /** A framed photo becomes an item. May upload; a throw shows its message. */
   commit: (photo: FramedPhoto, replacing?: T) => T | Promise<T>;
-  /** Given: videos are accepted too, unframed. */
-  addVideo?: (file: File) => T;
+  /**
+   * Given: videos are accepted too, unframed. `confirmed` is the rights tick:
+   * where the rules ask for it, a video is only handed over once it is ticked
+   * (the host uploads it and the backend checks the tick, as for a photo).
+   */
+  addVideo?: (file: File, opts: { confirmed: boolean }) => T;
   rules?: MediaRules | null;
   /** A sizing hint under the drop area, e.g. "Best at 1600 × 1200". */
   hint?: string;
@@ -266,7 +270,7 @@ export function MediaManager<T extends ManagedMedia>(props: MediaManagerProps<T>
           initialFiles={dropped}
           reframeSource={mode.kind === "reframe" ? (target?.source ?? target?.preview) : undefined}
           allowVideo={!!addVideo && mode.kind === "add"}
-          onVideo={(file) => { if (addVideo) apply([...latest.current, addVideo(file)]); }}
+          onVideo={(file) => { if (addVideo) apply([...latest.current, addVideo(file, { confirmed })]); }}
           onFramed={(photo) => { void place(photo, mode); }}
           onClose={() => { setMode(null); setDropped(null); }}
         />
@@ -368,7 +372,12 @@ function UploadModal({
     let free = room - queue.length;
     for (const file of files) {
       if (free <= 0) { notes.push(t("tooMany", { max: maxItems })); break; }
-      if (allowVideo && file.type.startsWith("video/")) { onVideo(file); videos++; free--; continue; }
+      if (allowVideo && file.type.startsWith("video/")) {
+        // A video is not framed, so there is no later step to tick in: the
+        // tick has to be given before it is picked, like a photo before framing.
+        if (needsTick && !confirmed) { notes.push(t("tickFirst")); continue; }
+        onVideo(file); videos++; free--; continue;
+      }
       if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) { notes.push(t("notImage", { name: file.name })); continue; }
       if (rules?.blockAiLabelled && (await fileHasAiGeneratedLabel(file))) { notes.push(t("aiLabelled", { name: file.name })); continue; }
       picked.push({ key: nextKey(), name: file.name, src: await readAsDataUrl(file) });
@@ -378,7 +387,7 @@ function UploadModal({
     setQueue((q) => [...q, ...picked]);
     // Videos only: nothing to frame.
     if (videos && !picked.length && !queue.length && !notes.length) onClose();
-  }, [room, queue.length, allowVideo, onVideo, rules, maxItems, t, onClose]);
+  }, [room, queue.length, allowVideo, onVideo, needsTick, confirmed, rules, maxItems, t, onClose]);
 
   // Files dropped straight on the form arrive with the modal.
   React.useEffect(() => { if (initialFiles?.length) void accept(initialFiles); /* once */ }, []); // eslint-disable-line react-hooks/exhaustive-deps
