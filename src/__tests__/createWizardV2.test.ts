@@ -37,9 +37,9 @@ describe("resolveCreateStepsV2", () => {
       .toEqual(["details", "tickets", "live"]);
   });
 
-  it("a leader selling a product where physical is on: ownership then type, 8 steps", () => {
+  it("a leader selling a product where physical is on: ownership then type, 7 steps", () => {
     expect(resolveCreateStepsV2({ kind: "product", canChooseOwnership: true, ownership: "personal", canChooseType: true }))
-      .toEqual(["ownership", "type", "details", "tickets", "access", "created", "package", "sent"]);
+      .toEqual(["ownership", "type", "details", "tickets", "created", "package", "sent"]);
   });
 
   it("the type step is products-only", () => {
@@ -49,10 +49,10 @@ describe("resolveCreateStepsV2", () => {
       .not.toContain("type");
   });
 
-  it("an event never has the access step; products and courses still do (events-only redesign, 16 Dec)", () => {
+  it("events and products never have the access step; courses still do (T-527, T-528)", () => {
     for (const ownership of ["personal", "community"] as const) {
       expect(resolveCreateStepsV2({ kind: "event", canChooseOwnership: false, ownership })).not.toContain("access");
-      expect(resolveCreateStepsV2({ kind: "product", canChooseOwnership: false, ownership })).toContain("access");
+      expect(resolveCreateStepsV2({ kind: "product", canChooseOwnership: false, ownership })).not.toContain("access");
       expect(resolveCreateStepsV2({ kind: "course", canChooseOwnership: false, ownership })).toContain("access");
     }
   });
