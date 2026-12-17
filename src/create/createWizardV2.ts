@@ -87,10 +87,14 @@ export function resolveCreateStepsV2({ kind, canChooseOwnership, ownership, canC
     /*
      * Events skip the access step (16 Dec 2026): guest list and location
      * visibility are set from the event's Settings drawer in Manage, and a new
-     * event starts with everyone able to see and register. Products and
-     * courses keep the step until their own redesign.
+     * event starts with everyone able to see and register.
+     *
+     * Products skip it too (17 Dec 2026, T-528): who can find and who can buy it
+     * (and whether it can be bought twice) are Manage settings, and a new product
+     * starts open to everyone, as the step opened. The product is created on its
+     * variants step. Courses keep the step until their own redesign.
      */
-    if (kind !== "event") steps.push("access");
+    if (kind === "course") steps.push("access");
     if (ownership === "community") steps.push("live");
     else steps.push("created", "package", "sent");
     return steps;
