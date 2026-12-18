@@ -964,7 +964,8 @@ function RefundAction({
             <div className="mt-6">
                 <button
                     type="button"
-                    data-variant="quiet"
+                    // Red: the way into a refund. Partner sheets keep it destructive.
+                    data-variant="danger"
                     onClick={() => setOpen(true)}
                     className="w-full rounded-lg border border-red-200 px-4 py-2.5 text-[13px] font-medium text-red-600 hover:bg-red-50"
                 >
@@ -1005,7 +1006,7 @@ function RefundAction({
                 </button>
                 <button
                     type="button"
-                    data-variant="quiet"
+                    data-variant="danger"
                     onClick={submit}
                     disabled={submitting || !reason.trim()}
                     className="rounded-lg bg-red-600 px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"

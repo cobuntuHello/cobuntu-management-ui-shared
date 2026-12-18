@@ -4,7 +4,8 @@
  * A partner stylesheet used to find a card by `[class*="rounded-2xl"]` and a
  * window by its icon, which breaks on any class change. These attributes are
  * the contract instead: `data-emui="card"` on a card, `data-variant` on a
- * button (primary = the filled brand button, quiet = the others),
+ * button (primary = the filled brand button, danger = a red destructive
+ * button, quiet = the others),
  * `data-window="donations"` and `data-editor-frame`. Attributes only: nothing
  * here changes how the Cobuntu apps look.
  *
@@ -106,7 +107,13 @@ describe("Ledger", () => {
     expect(screen.getByRole("button", { name: defaultTranslate("ledgerFilterAll") }).getAttribute("data-variant")).toBe("quiet");
     fireEvent.click(screen.getByText("Ana Neto"));
     expect(document.querySelectorAll('[data-emui="card"]').length).toBe(5);
-    expect(screen.getByRole("button", { name: defaultTranslate("ledgerRefundAction") }).getAttribute("data-variant")).toBe("quiet");
+    // Refunding is destructive: the way in and the confirm are danger; Cancel stays quiet.
+    const refund = screen.getByRole("button", { name: defaultTranslate("ledgerRefundAction") });
+    expect(refund.getAttribute("data-variant")).toBe("danger");
+    fireEvent.click(refund);
+    fireEvent.change(screen.getByPlaceholderText(defaultTranslate("ledgerRefundReasonPlaceholder")), { target: { value: "Cancelled" } });
+    expect(screen.getByRole("button", { name: defaultTranslate("ledgerRefundConfirm") }).getAttribute("data-variant")).toBe("danger");
+    expect(screen.getByRole("button", { name: defaultTranslate("ledgerRefundCancel") }).getAttribute("data-variant")).toBe("quiet");
   });
 });
 
@@ -124,6 +131,15 @@ describe("Affiliates", () => {
     // Four figures and the list.
     expect(document.querySelectorAll('[data-emui="card"]').length).toBe(5);
     for (const b of screen.getAllByRole("button")) expect(b.getAttribute("data-variant")).toMatch(/^(primary|quiet)$/);
+  });
+
+  it("turning a link off: the red confirm is danger, Keep stays quiet", () => {
+    render(<ManageReferrals links={[link()]} copy={{ unit: "tickets" }} canManage onDisable={() => {}} />);
+    const ask = screen.getByRole("button", { name: "Turn off" });
+    expect(ask.getAttribute("data-variant")).toBe("quiet");
+    fireEvent.click(ask);
+    expect(screen.getByRole("button", { name: "Turn off" }).getAttribute("data-variant")).toBe("danger");
+    expect(screen.getByRole("button", { name: "Keep" }).getAttribute("data-variant")).toBe("quiet");
   });
 
   it("the invite window: Send invite is primary, everything else quiet", () => {

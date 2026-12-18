@@ -244,7 +244,7 @@ export function ManageReferrals({
                                     {canManage && !disabled && onDisable ? (
                                         confirmingId === l.id ? (
                                             <>
-                                                <button type="button" data-variant="quiet" className={`${btnSm} text-white`} style={{ background: "#b42318" }}
+                                                <button type="button" data-variant="danger" className={`${btnSm} text-white`} style={{ background: "#b42318" }}
                                                         disabled={busyId === l.id}
                                                         onClick={() => { setConfirmingId(null); onDisable(l.id); }}>
                                                     {busyId === l.id ? t("turningOff") : t("turnOff")}
