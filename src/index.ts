@@ -269,6 +269,13 @@ export type { ItemLedger, LedgerMovement } from "./ledger/types";
 export { EmptyState, LedgerIcon, ShelfIcon, PeopleIcon, HostsIcon, LinkIcon, StarIcon, CalendarIcon, ActivityIcon, InviteIcon, BookIcon } from "./overview/EmptyState";
 
 /*
+ * The manage page's Reviews tab parts, moved from the community app so a
+ * partner site draws the app's own tab. Presentational; each takes an optional
+ * `t` keyed like the app's `eventReviews.manage` messages, English without one.
+ */
+export * from "./reviews";
+
+/*
  * The manage page's Affiliates tab (formerly Referrals): the people who share
  * this item's link for a cut of each sale, and what they earn.
  *

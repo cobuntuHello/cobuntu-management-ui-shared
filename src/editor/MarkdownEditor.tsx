@@ -489,6 +489,9 @@ export function MarkdownEditor({
     // sheet with only a min-height, as in the course builder).
     <div className={fill ? "flex h-full min-h-0 flex-1 flex-col" : undefined}>
       <div
+        // A stable hook for partner stylesheets: the frame is what reads as the
+        // field (the textarea inside stays see-through over the overlay).
+        data-editor-frame=""
         className={`group relative rounded-2xl transition-all duration-150 ${surface} ${fill ? "min-h-[120px] flex-1" : ""}`}
       >
         <div

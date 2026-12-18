@@ -45,7 +45,13 @@ export function ManageSectionHeader({
              style={{ color: "color-mix(in srgb, var(--text-color, #18181b) 60%, transparent)" }}>{subtitle}</p>
         ) : null}
       </div>
-      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+      {/*
+        * shrink-0 keeps the actions at their natural width when they fit.
+        * min-w-0 + max-w-full cap them at the row's width on a phone, so a
+        * long label or several buttons wrap inside the group instead of
+        * pushing the page wider than the screen. Nothing changes when they fit.
+        */}
+      {actions ? <div className="flex min-w-0 max-w-full shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
   );
 }

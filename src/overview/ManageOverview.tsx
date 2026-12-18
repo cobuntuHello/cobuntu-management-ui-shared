@@ -107,6 +107,14 @@ export interface ManageOverviewProps {
      * Omitted, the link is not shown.
      */
     onSeeCommunities?: () => void;
+    /**
+     * Draw the platform fee and Stripe's card fee as one line (their sum),
+     * labelled by `overviewCobuntuFees`, and no separate card-processing line.
+     * For a partner site whose copy calls the pair "Payment processing" and
+     * never names the platform. Totals are unchanged. Default false: the
+     * Cobuntu apps keep the two lines.
+     */
+    mergeProcessingFees?: boolean;
 }
 
 /** A signed change, or nothing at all when there is no baseline to compare to. */
@@ -124,6 +132,7 @@ function Delta({ pct, t, locale }: { pct: number | null; t: T; locale: string })
 export function ManageOverview({
     stats, extras, listingHref, onSelfList, onPublish, itemType,
     t: hostT, locale: localeProp, footer, requestOn, connectStripeHref, onSeeCommunities, premiumHref, onShare,
+    mergeProcessingFees = false,
 }: ManageOverviewProps) {
     /*
      * The host's translator, falling back to this package's English for a key
@@ -298,6 +307,7 @@ export function ManageOverview({
             // Premium is a person's plan: only on a member's own item, to its owner.
             premiumHref={stats.ownership === "member" && (!role || role === "owner") ? premiumHref ?? null : null}
             item={item}
+            mergeProcessingFees={mergeProcessingFees}
             t={t}
             cash={cash}
             locale={locale}
@@ -320,11 +330,12 @@ export function ManageOverview({
                 {payouts}
             </div>
             {requestOn && listings.length === 0 ? (
-                <div className="rounded-[14px] border border-black/[.08] bg-white p-4">
+                <div data-emui="card" className="rounded-[14px] border border-black/[.08] bg-white p-4">
                     <p className="text-[14px] font-semibold text-zinc-900">{t("overviewNotCarriedTitle")}</p>
                     <p className="mt-0.5 text-[13px] text-zinc-600">{t("overviewNotCarriedBody", { community: requestOn.name })}</p>
                     <button
                         type="button"
+                        data-variant="primary"
                         disabled={requestOn.pending}
                         onClick={requestOn.onRequest}
                         className="mt-3 min-h-11 cursor-pointer rounded-xl bg-[var(--brand-color,#cc8450)] px-4 text-[14px] font-semibold text-[var(--brand-contrast,#fff)] transition-opacity hover:opacity-90 disabled:opacity-50"

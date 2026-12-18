@@ -46,7 +46,7 @@ export function StatsStrip({ cells, look = "strip" }: { cells: Array<{ label: st
                 {/* Three cards (a host passing three cells)
                     sit three across, and on a phone the third takes the whole
                     second row rather than leaving half of it empty. */}
-                <dl className={`cw2-kpis m-0 grid grid-cols-2 ${cells.length === 3 ? "sm:grid-cols-3" : cells.length === 5 ? "cw2-kpis-5" : "sm:grid-cols-4"}`}>
+                <dl data-emui="card" className={`cw2-kpis m-0 grid grid-cols-2 ${cells.length === 3 ? "sm:grid-cols-3" : cells.length === 5 ? "cw2-kpis-5" : "sm:grid-cols-4"}`}>
                     {cells.map((c, i) => (
                         <div
                             key={c.label}

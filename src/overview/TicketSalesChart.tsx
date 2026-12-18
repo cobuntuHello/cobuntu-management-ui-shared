@@ -172,7 +172,7 @@ export function TicketSalesChart({ stats, extras, t, locale, cash, onSeeCommunit
   const showZero = neverSold || periodEmpty;
 
   return (
-    <section className="cw2-sales" aria-labelledby="cw2-sales-h">
+    <section data-emui="card" className="cw2-sales" aria-labelledby="cw2-sales-h">
       <style>{SALES_CSS}</style>
       <div className="flex flex-wrap items-center gap-3">
         <h2 id="cw2-sales-h" className="cw2-card-h">{t(words.title)}</h2>
@@ -244,7 +244,7 @@ export function TicketSalesChart({ stats, extras, t, locale, cash, onSeeCommunit
                 ? (neverSold || period === "all" ? "overviewChartNoSignupsBody" : "overviewChartPeriodNoSignupsBody")
                 : (neverSold || period === "all" ? "overviewChartNoSalesBody" : "overviewChartPeriodEmptyBody"))}</p>
               {onShare && (
-                <button type="button" className="cw2-sales-share" onClick={onShare}>
+                <button type="button" data-variant="quiet" className="cw2-sales-share" onClick={onShare}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /><polyline points="16 6 12 2 8 6" /><line x1="12" y1="2" x2="12" y2="15" /></svg>
                   {t(words.share)}
                 </button>
@@ -311,7 +311,7 @@ export function TicketSalesChart({ stats, extras, t, locale, cash, onSeeCommunit
           )}
           <span className="flex-1" />
           {onSeeCommunities && (
-            <button type="button" className="cw2-sales-link" onClick={onSeeCommunities}>{t("overviewChartSeeCommunities")}</button>
+            <button type="button" data-variant="quiet" className="cw2-sales-link" onClick={onSeeCommunities}>{t("overviewChartSeeCommunities")}</button>
           )}
         </div>
       )}

@@ -199,6 +199,7 @@ export function ManageLedger({
     locale: localeProp,
     t,
     onRefund,
+    mergeProcessingFees = false,
 }: {
     ledger: ItemLedger;
     /** Show the community's cut as its own column. */
@@ -223,6 +224,13 @@ export function ManageLedger({
      * Omit the prop to leave the action out entirely.
      */
     onRefund?: (saleId: string, reason: string) => Promise<{ ok: boolean; error?: string }>;
+    /**
+     * In a movement's breakdown, draw the platform fee and Stripe's fee as ONE
+     * line (their sum) under `ledgerFeeCobuntu`, with no separate Stripe line.
+     * For a partner site whose copy calls the pair "Payment processing" and
+     * never names the platform. The seller's net is unchanged. Default false.
+     */
+    mergeProcessingFees?: boolean;
 }) {
     const { movements, currency } = ledger;
     /* The READER's locale: the community app passes none, so this printed en-GB in a Portuguese tab. */
@@ -415,7 +423,7 @@ export function ManageLedger({
 
             {/* Wide content scrolls in its own box; the page never does. */}
             {groups.length > 0 ? (
-                <div className="overflow-x-auto rounded-xl border border-zinc-200/70 bg-white">
+                <div data-emui="card" className="overflow-x-auto rounded-xl border border-zinc-200/70 bg-white">
                     <table className="w-full min-w-[560px] border-collapse text-left">
                         <thead>
                             <tr className="border-b border-zinc-200/70 text-[12.5px] text-zinc-400">
@@ -476,6 +484,7 @@ export function ManageLedger({
                     onClose={closePanel}
                     onRefund={onRefund}
                     alreadyRefunded={refundedSaleKeys.has(selectedMovement.key)}
+                    mergeProcessingFees={mergeProcessingFees}
                 />
             )}
         </div>
@@ -615,7 +624,7 @@ function ChevronRightIcon({ className = "" }: { className?: string }) {
 
 function SummaryTile({ label, amount, highlighted }: { label: string; amount: string; highlighted?: boolean }) {
     return (
-        <div className={`rounded-xl border p-4 ${highlighted ? "border-emerald-200 bg-emerald-50" : "border-zinc-200 bg-white"}`}>
+        <div data-emui="card" className={`rounded-xl border p-4 ${highlighted ? "border-emerald-200 bg-emerald-50" : "border-zinc-200 bg-white"}`}>
             <p className="text-[11.5px] text-zinc-500">{label}</p>
             <p className="mt-1 text-xl font-semibold tabular-nums text-zinc-900">{amount}</p>
         </div>
@@ -633,6 +642,7 @@ function FilterDropdown({
         <div className="relative">
             <button
                 type="button"
+                data-variant="quiet"
                 onClick={() => setOpen((o) => !o)}
                 onBlur={() => setTimeout(() => setOpen(false), 150)}
                 className={`flex cursor-pointer items-center gap-1.5 rounded-lg border py-1.5 pl-3 pr-2 text-[12px] font-medium transition-colors ${
@@ -679,7 +689,7 @@ function FilterDropdown({
  * other way round.
  */
 function BreakdownPanel({
-    m, visible, cash, num, day, dayTime, t, onClose, onRefund, alreadyRefunded,
+    m, visible, cash, num, day, dayTime, t, onClose, onRefund, alreadyRefunded, mergeProcessingFees = false,
 }: {
     m: LedgerMovement;
     visible: boolean;
@@ -691,6 +701,7 @@ function BreakdownPanel({
     onClose: () => void;
     onRefund?: (saleId: string, reason: string) => Promise<{ ok: boolean; error?: string }>;
     alreadyRefunded: boolean;
+    mergeProcessingFees?: boolean;
 }) {
     // Mounted only while a movement is open, so it locks for its whole life.
     useScrollLock(true);
@@ -720,6 +731,7 @@ function BreakdownPanel({
                     <div className="px-6 pt-5 pb-4">
                         <div className="flex items-center justify-between mb-5">
                             <button
+                                data-variant="quiet"
                                 onClick={onClose}
                                 aria-label={t("ledgerClose")}
                                 className="w-8 h-8 rounded-lg hover:bg-zinc-100 flex items-center justify-center cursor-pointer shrink-0 transition-colors"
@@ -761,7 +773,7 @@ function BreakdownPanel({
                 <div className="px-6 pb-8">
                     <div className="mt-6">
                         <h4 className="text-[12.5px] font-medium text-zinc-400 mb-3">{t("ledgerBreakdownTitle")}</h4>
-                        <div className="rounded-lg border border-zinc-100 bg-zinc-50/50 overflow-hidden">
+                        <div data-emui="card" className="rounded-lg border border-zinc-100 bg-zinc-50/50 overflow-hidden">
                             <table className="w-full text-sm">
                                 <tbody>
                                     <tr className="border-b border-zinc-100">
@@ -795,16 +807,31 @@ function BreakdownPanel({
                                       * of this one being hidden behind the
                                       * word "covered".
                                       */}
-                                    <tr className="border-b border-zinc-100">
-                                        <td className="px-4 py-2.5 text-zinc-500">{t("ledgerFeeStripe")}</td>
-                                        <td className="px-4 py-2.5 text-right tabular-nums text-orange-500">
-                                            {`-${cash(m.stripeFee ?? 0)}`}
-                                        </td>
-                                    </tr>
-                                    <tr className="border-b border-zinc-100">
-                                        <td className="px-4 py-2.5 text-zinc-500">{t("ledgerFeeCobuntu")}</td>
-                                        <td className="px-4 py-2.5 text-red-500 text-right tabular-nums">{`-${cash(m.cobuntuFee ?? 0)}`}</td>
-                                    </tr>
+                                    {/*
+                                      * Merged (a partner site's "Payment
+                                      * processing"): one line, the sum of the
+                                      * two, so the lines still add up to the
+                                      * seller's net below.
+                                      */}
+                                    {mergeProcessingFees ? (
+                                        <tr data-line="fees" className="border-b border-zinc-100">
+                                            <td className="px-4 py-2.5 text-zinc-500">{t("ledgerFeeCobuntu")}</td>
+                                            <td className="px-4 py-2.5 text-red-500 text-right tabular-nums">{`-${cash((m.stripeFee ?? 0) + (m.cobuntuFee ?? 0))}`}</td>
+                                        </tr>
+                                    ) : (
+                                        <>
+                                            <tr className="border-b border-zinc-100">
+                                                <td className="px-4 py-2.5 text-zinc-500">{t("ledgerFeeStripe")}</td>
+                                                <td className="px-4 py-2.5 text-right tabular-nums text-orange-500">
+                                                    {`-${cash(m.stripeFee ?? 0)}`}
+                                                </td>
+                                            </tr>
+                                            <tr className="border-b border-zinc-100">
+                                                <td className="px-4 py-2.5 text-zinc-500">{t("ledgerFeeCobuntu")}</td>
+                                                <td className="px-4 py-2.5 text-red-500 text-right tabular-nums">{`-${cash(m.cobuntuFee ?? 0)}`}</td>
+                                            </tr>
+                                        </>
+                                    )}
                                     {(m.communityFee ?? 0) > 0 && (
                                         <tr className="border-b border-zinc-100">
                                             <td className="px-4 py-2.5 text-zinc-500">{t("ledgerFeeCommunity")}</td>
@@ -937,6 +964,7 @@ function RefundAction({
             <div className="mt-6">
                 <button
                     type="button"
+                    data-variant="quiet"
                     onClick={() => setOpen(true)}
                     className="w-full rounded-lg border border-red-200 px-4 py-2.5 text-[13px] font-medium text-red-600 hover:bg-red-50"
                 >
@@ -968,6 +996,7 @@ function RefundAction({
             <div className="mt-3 flex items-center justify-end gap-2">
                 <button
                     type="button"
+                    data-variant="quiet"
                     onClick={() => { setOpen(false); setReason(""); setError(null); }}
                     disabled={submitting}
                     className="rounded-lg px-3 py-1.5 text-[12.5px] font-medium text-zinc-500 hover:bg-zinc-100 disabled:opacity-60"
@@ -976,6 +1005,7 @@ function RefundAction({
                 </button>
                 <button
                     type="button"
+                    data-variant="quiet"
                     onClick={submit}
                     disabled={submitting || !reason.trim()}
                     className="rounded-lg bg-red-600 px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"

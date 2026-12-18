@@ -43,7 +43,7 @@ export function NextStep({
      * washed in pale yellow read as a warning sign and fought the page.
      */
     return (
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-[0_1px_2px_rgba(24,24,27,0.04)]">
+        <div data-emui="card" className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-[0_1px_2px_rgba(24,24,27,0.04)]">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                 <div className="flex min-w-0 flex-1 items-start gap-4">
                     <span aria-hidden="true" className="flex h-10 w-10 flex-none items-center justify-center rounded-[11px] bg-amber-50 text-amber-600 ring-1 ring-inset ring-amber-200/70">
@@ -65,6 +65,7 @@ export function NextStep({
                         {onSelfList && (
                             <button
                                 type="button"
+                                data-variant="quiet"
                                 onClick={onSelfList}
                                 className="min-h-[44px] cursor-pointer rounded-[var(--button-radius,0.75rem)] border border-zinc-200 bg-white px-4 text-[14px] font-medium text-zinc-800 transition-colors hover:bg-zinc-50"
                             >
@@ -74,6 +75,7 @@ export function NextStep({
                         {showPublish && (
                             <button
                                 type="button"
+                                data-variant="primary"
                                 onClick={onPublish}
                                 className="min-h-[44px] cursor-pointer rounded-[var(--button-radius,0.75rem)] bg-[var(--brand-color,#18181b)] px-5 text-[14px] font-semibold text-[var(--brand-contrast,#fff)] transition-opacity hover:opacity-90"
                             >

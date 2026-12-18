@@ -50,6 +50,14 @@ export interface EventPayoutsCardProps {
     premiumHref?: string | null;
     /** A product or a course: "Sales" and the item payout line. Absent: an event's tickets. */
     item?: "product" | "course";
+    /**
+     * Show the platform fee and Stripe's card fee as ONE line, their sum,
+     * under the platform fee's label (`overviewCobuntuFees`). For a partner
+     * site that speaks of "Payment processing" and never names the platform:
+     * two lines would split one charge into names its reader does not know.
+     * What the owner receives is the same either way. Default false.
+     */
+    mergeProcessingFees?: boolean;
     t: T;
     cash: (n: number) => string;
     locale: string;
@@ -66,7 +74,7 @@ function StripeMark() {
     );
 }
 
-export function EventPayoutsCard({ money, destination: dest, payee, connectStripeHref, premiumHref, item, t, cash, locale }: EventPayoutsCardProps) {
+export function EventPayoutsCard({ money, destination: dest, payee, connectStripeHref, premiumHref, item, mergeProcessingFees = false, t, cash, locale }: EventPayoutsCardProps) {
     const connected = dest.connected;
     const pending = money.held + money.due;
 
@@ -92,8 +100,13 @@ export function EventPayoutsCard({ money, destination: dest, payee, connectStrip
     const lines = b
         ? [
             ...(b.community > 0 ? [{ key: "community", label: t("overviewCommissionOthers"), amount: b.community }] : []),
-            { key: "cobuntu", label: t("overviewCobuntuFees"), amount: b.cobuntu },
-            ...(b.stripe > 0 ? [{ key: "stripe", label: t("overviewStripeFees"), amount: b.stripe }] : []),
+            ...(mergeProcessingFees
+                // One line, the sum: the net below is unchanged, it is only drawn as one charge.
+                ? [{ key: "cobuntu", label: t("overviewCobuntuFees"), amount: b.cobuntu + b.stripe }]
+                : [
+                    { key: "cobuntu", label: t("overviewCobuntuFees"), amount: b.cobuntu },
+                    ...(b.stripe > 0 ? [{ key: "stripe", label: t("overviewStripeFees"), amount: b.stripe }] : []),
+                ]),
         ]
         : [];
     // What the owner keeps after every fee: the lines' total.
@@ -107,6 +120,7 @@ export function EventPayoutsCard({ money, destination: dest, payee, connectStrip
         <section
             aria-labelledby="cw2-pay-h"
             data-testid={connected ? "overview-payouts" : "overview-connect-stripe"}
+            data-emui="card"
             className="cw2-pay"
         >
             <style>{PAY_CSS}</style>
