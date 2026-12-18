@@ -218,6 +218,12 @@ function DonationsWindow({
 
   return (
     <ModalShell onClose={onClose} width="w-[520px]">
+      {/*
+        * A stable hook for partner stylesheets, so they need not find this
+        * window by its icon. display: contents keeps the layout exactly as it
+        * was: the shell is injected, and a real box here could change it.
+        */}
+      <div data-window="donations" style={{ display: "contents" }}>
       <div className="flex items-start gap-3 px-1">
         <ModalIconWell><HandCoins /></ModalIconWell>
         <div className="min-w-0 flex-1 self-center">
@@ -278,12 +284,13 @@ function DonationsWindow({
 
       <div className="mt-6 flex items-center justify-end gap-2 px-1">
         <span className="mr-auto text-[12px] text-zinc-500">{switchLocked ? t("footerNeedsStripe") : draft.enabled ? t("footerOn") : t("footerOff")}</span>
-        <button type="button" onClick={onClose} className={MODAL_BUTTON_SECONDARY} style={MODAL_BUTTON_SECONDARY_STYLE}>
+        <button type="button" data-variant="secondary" onClick={onClose} className={MODAL_BUTTON_SECONDARY} style={MODAL_BUTTON_SECONDARY_STYLE}>
           {t("cancel")}
         </button>
-        <button type="button" onClick={save} disabled={switchLocked} className={MODAL_BUTTON_PRIMARY} style={{ ...MODAL_BUTTON_PRIMARY_STYLE, ...(switchLocked ? { opacity: 0.45, cursor: "not-allowed" } : {}) }}>
+        <button type="button" data-variant="primary" onClick={save} disabled={switchLocked} className={MODAL_BUTTON_PRIMARY} style={{ ...MODAL_BUTTON_PRIMARY_STYLE, ...(switchLocked ? { opacity: 0.45, cursor: "not-allowed" } : {}) }}>
           {t("save")}
         </button>
+      </div>
       </div>
     </ModalShell>
   );

@@ -130,7 +130,7 @@ export function ManageReferrals({
             title={t("title")}
             subtitle={t("description", { unit })}
             actions={canManage && onInvite ? (
-                <button type="button" onClick={onInvite} className={`${btn} text-white`} style={{ background: "var(--brand-color, #18181b)" }}>
+                <button type="button" data-variant="primary" onClick={onInvite} className={`${btn} text-white`} style={{ background: "var(--brand-color, #18181b)" }}>
                     {t("inviteSomeone")}
                 </button>
             ) : undefined}
@@ -142,7 +142,7 @@ export function ManageReferrals({
             <InfoIcon />
             <span>
                 {t("communitiesNote")}{" "}
-                <button type="button" onClick={onOpenOverview} className="cursor-pointer font-semibold underline underline-offset-2" style={{ color: ink }}>
+                <button type="button" data-variant="quiet" onClick={onOpenOverview} className="cursor-pointer font-semibold underline underline-offset-2" style={{ color: ink }}>
                     {t("openOverview")}
                 </button>
             </span>
@@ -186,7 +186,7 @@ export function ManageReferrals({
                 <Stat k={t("paid")} v={money(totalPaid)} />
             </dl>
 
-            <ul className="overflow-hidden rounded-2xl border" style={{ borderColor: line }}>
+            <ul data-emui="card" className="overflow-hidden rounded-2xl border" style={{ borderColor: line }}>
                 {sortForDisplay(links).map((l, i) => {
                     const pending = l.status === "PENDING_STRIPE";
                     const disabled = l.status === "DISABLED";
@@ -236,7 +236,7 @@ export function ManageReferrals({
                                 <div className="ml-auto flex gap-1.5">
                                     {/* No copy control on a pending link. Not disabled: absent. */}
                                     {l.code && !disabled && onCopyLink ? (
-                                        <button type="button" className={btnSm} style={{ background: soft, color: ink }} onClick={() => onCopyLink(l)}>
+                                        <button type="button" data-variant="quiet" className={btnSm} style={{ background: soft, color: ink }} onClick={() => onCopyLink(l)}>
                                             <CopyIcon />
                                             {t("copyLink")}
                                         </button>
@@ -244,24 +244,24 @@ export function ManageReferrals({
                                     {canManage && !disabled && onDisable ? (
                                         confirmingId === l.id ? (
                                             <>
-                                                <button type="button" className={`${btnSm} text-white`} style={{ background: "#b42318" }}
+                                                <button type="button" data-variant="danger" className={`${btnSm} text-white`} style={{ background: "#b42318" }}
                                                         disabled={busyId === l.id}
                                                         onClick={() => { setConfirmingId(null); onDisable(l.id); }}>
                                                     {busyId === l.id ? t("turningOff") : t("turnOff")}
                                                 </button>
-                                                <button type="button" className={btnSm} style={{ color: muted }} onClick={() => setConfirmingId(null)}>
+                                                <button type="button" data-variant="quiet" className={btnSm} style={{ color: muted }} onClick={() => setConfirmingId(null)}>
                                                     {t("keep")}
                                                 </button>
                                             </>
                                         ) : (
-                                            <button type="button" className={btnSm} style={{ color: muted }} onClick={() => setConfirmingId(l.id)}>
+                                            <button type="button" data-variant="quiet" className={btnSm} style={{ color: muted }} onClick={() => setConfirmingId(l.id)}>
                                                 {t("turnOff")}
                                             </button>
                                         )
                                     ) : null}
                                     {/* Re-enabling keeps the same row (its rate and history): no confirm step. */}
                                     {canManage && disabled && onEnable ? (
-                                        <button type="button" className={btnSm} style={{ background: soft, color: ink }}
+                                        <button type="button" data-variant="quiet" className={btnSm} style={{ background: soft, color: ink }}
                                                 disabled={busyId === l.id} onClick={() => onEnable(l.id)}>
                                             {busyId === l.id ? t("turningOn") : t("turnBackOn")}
                                         </button>
@@ -334,7 +334,7 @@ export function shortUrl(url: string): string {
 
 function Stat({ k, v, sub }: { k: string; v: string; sub?: string }) {
     return (
-        <div className="rounded-xl px-3 py-2.5" style={{ background: "color-mix(in srgb, var(--text-color, #18181b) 5%, transparent)" }}>
+        <div data-emui="card" className="rounded-xl px-3 py-2.5" style={{ background: "color-mix(in srgb, var(--text-color, #18181b) 5%, transparent)" }}>
             <dt className="text-[11.5px]" style={{ color: "color-mix(in srgb, var(--text-color, #18181b) 58%, transparent)" }}>{k}</dt>
             <dd className="mt-0.5 text-[17px] font-semibold tabular-nums" style={{ color: "var(--text-color, #18181b)" }}>{v}</dd>
             {sub ? <p className="text-[11px]" style={{ color: "color-mix(in srgb, var(--text-color, #18181b) 42%, transparent)" }}>{sub}</p> : null}

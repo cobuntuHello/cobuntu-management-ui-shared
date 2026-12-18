@@ -51,6 +51,8 @@ export function EmptyState({
     return (
         <div
             data-testid="manage-empty-state"
+            // A stable hook for partner stylesheets: only the bordered one is a card.
+            data-emui={bordered ? "card" : undefined}
             className={`flex flex-col items-center px-6 py-10 text-center ${bordered ? "rounded-2xl border" : ""}`}
             style={bordered ? {
                 background: "color-mix(in srgb, var(--brand-color, #18181b) 3%, var(--bg-color, #fff))",

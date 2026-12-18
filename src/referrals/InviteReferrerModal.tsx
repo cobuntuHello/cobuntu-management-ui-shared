@@ -184,12 +184,12 @@ export function InviteReferrerModal({
             onClose={onClose}
             footer={
                 <div className="flex w-full gap-2">
-                    <button type="button" onClick={onClose} disabled={busy}
+                    <button type="button" data-variant="quiet" onClick={onClose} disabled={busy}
                         className="h-10 flex-1 cursor-pointer rounded-[var(--button-radius,12px)] text-[13.5px] font-semibold"
                         style={{ background: "color-mix(in srgb, var(--text-color, #18181b) 10%, transparent)", color: ink }}>
                         {t("cancel")}
                     </button>
-                    <button type="button" onClick={() => void submit()} disabled={!canSubmit}
+                    <button type="button" data-variant="primary" onClick={() => void submit()} disabled={!canSubmit}
                         className="h-10 flex-[2] cursor-pointer rounded-[var(--button-radius,12px)] text-[13.5px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
                         style={{ background: "var(--brand-color, #18181b)" }}>
                         {busy ? t("inviting") : t("sendInvite")}
@@ -207,7 +207,7 @@ export function InviteReferrerModal({
                                 {person.name || person.usertag || t("thisPerson")}
                                 {person.usertag && person.name ? <span className="ml-1.5 font-normal" style={{ color: muted }}>@{person.usertag}</span> : null}
                             </span>
-                            <button type="button" className="-my-2 min-h-[44px] cursor-pointer px-2 text-[12.5px] font-semibold" style={{ color: ink }}
+                            <button type="button" data-variant="quiet" className="-my-2 min-h-[44px] cursor-pointer px-2 text-[12.5px] font-semibold" style={{ color: ink }}
                                     onClick={() => { setPerson(null); setQuery(""); }}>
                                 {t("change")}
                             </button>
@@ -224,12 +224,12 @@ export function InviteReferrerModal({
                                 style={{ background: soft, color: ink }}
                             />
                             {query.trim().length >= minQueryLength(communityTag) ? (
-                                <ul className="mt-1.5 overflow-hidden rounded-xl border" style={{ borderColor: "color-mix(in srgb, var(--text-color, #18181b) 10%, transparent)" }}>
+                                <ul data-emui="card" className="mt-1.5 overflow-hidden rounded-xl border" style={{ borderColor: "color-mix(in srgb, var(--text-color, #18181b) 10%, transparent)" }}>
                                     {results.length === 0 ? (
                                         <li className="px-3.5 py-2.5 text-[13px]" style={{ color: muted }}>{t("nobodyFound")}</li>
                                     ) : results.map((r) => (
                                         <li key={r.id}>
-                                            <button type="button" onClick={() => setPerson(r)}
+                                            <button type="button" data-variant="quiet" onClick={() => setPerson(r)}
                                                 className="flex w-full cursor-pointer items-center gap-2 px-3.5 py-2.5 text-left text-[13.5px] hover:bg-[color-mix(in_srgb,var(--text-color,#18181b)_5%,transparent)]"
                                                 style={{ color: ink }}>
                                                 {r.name || r.usertag || r.id}
@@ -268,7 +268,7 @@ export function InviteReferrerModal({
                         {QUICK_PCTS.map((q) => {
                             const on = pct === String(q);
                             return (
-                                <button key={q} type="button" aria-pressed={on} onClick={() => setPct(String(q))}
+                                <button key={q} type="button" data-variant="quiet" aria-pressed={on} onClick={() => setPct(String(q))}
                                     className="min-h-[44px] min-w-[58px] cursor-pointer rounded-xl px-3 text-[13px] font-semibold tabular-nums"
                                     style={on ? { background: ink, color: "var(--bg-color, #fff)" } : { background: soft, color: ink }}>
                                     {q}%
@@ -280,7 +280,7 @@ export function InviteReferrerModal({
                         {t("shareHint")}
                     </p>
                     {price != null && cutCents != null ? (
-                        <div data-testid="referral-split" className="mt-3 space-y-2 rounded-xl px-3.5 py-3" style={{ background: soft }}>
+                        <div data-testid="referral-split" data-emui="card" className="mt-3 space-y-2 rounded-xl px-3.5 py-3" style={{ background: soft }}>
                             <p className="text-[12px]" style={{ color: muted }}>{t("splitOn", { unit, price: money(price) })}</p>
                             <p className="flex items-baseline justify-between gap-3">
                                 <span className="text-[13.5px]" style={{ color: ink }}>
