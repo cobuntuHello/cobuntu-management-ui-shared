@@ -503,6 +503,7 @@ export {
 export {
   MediaManager,
   MediaWholePhotoProvider,
+  type MediaFramerOpens,
   type ManagedMedia,
   type FramedPhoto,
   type MediaRules,

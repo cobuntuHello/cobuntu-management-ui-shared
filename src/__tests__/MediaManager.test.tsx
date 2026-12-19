@@ -72,8 +72,8 @@ beforeEach(() => {
 });
 
 describe("MediaManager: a photo of another shape than the frame", () => {
-  async function frameOne(opted = true) {
-    render(<MediaWholePhotoProvider enabled={opted}><Harness /></MediaWholePhotoProvider>);
+  async function frameOne(opted = true, opens?: "whole" | "fill") {
+    render(<MediaWholePhotoProvider enabled={opted} opens={opens}><Harness /></MediaWholePhotoProvider>);
     fireEvent.click(screen.getByRole("button", { name: /Add photos/ }));
     pick([photo("poster.jpg")]);
     await screen.findByText("1 photo ready");
@@ -93,6 +93,20 @@ describe("MediaManager: a photo of another shape than the frame", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Fill the frame" }));
     await waitFor(() => expect(screen.getByTestId("cropper").getAttribute("data-zoom")).toBe("1"));
+    expect(screen.getByTestId("cropper").getAttribute("data-restrict")).toBe("true");
+
+    fireEvent.click(screen.getByRole("button", { name: "Show the whole photo" }));
+    await waitFor(() => expect(screen.getByTestId("cropper").getAttribute("data-zoom")).toBe("0.8"));
+  });
+
+  it('opens="fill": the poster OPENS filling the frame, and the host can still show all of it', async () => {
+    mediaPx = { width: 272, height: 340, naturalWidth: 1080, naturalHeight: 1350 };
+    const cropper = await frameOne(true, "fill");
+    // The whole photo stays reachable: the zoom may go down to 0.8...
+    await waitFor(() => expect(cropper.getAttribute("data-min-zoom")).toBe("0.8"));
+    expect((screen.getByLabelText("Zoom") as HTMLInputElement).min).toBe("0.8");
+    // ...but it opens at 1, the frame filled, the photo kept inside it.
+    expect(screen.getByTestId("cropper").getAttribute("data-zoom")).toBe("1");
     expect(screen.getByTestId("cropper").getAttribute("data-restrict")).toBe("true");
 
     fireEvent.click(screen.getByRole("button", { name: "Show the whole photo" }));

@@ -117,8 +117,27 @@ export interface MediaManagerProps<T extends ManagedMedia> {
  */
 const MediaWholePhotoContext = React.createContext(true);
 
-export function MediaWholePhotoProvider({ enabled = true, children }: { enabled?: boolean; children?: React.ReactNode }) {
-  return <MediaWholePhotoContext.Provider value={enabled}>{children}</MediaWholePhotoContext.Provider>;
+/**
+ * How the framer OPENS a photo of another shape than the frame, while the
+ * whole photo is on. "whole" (default): all of it, with strips. "fill": the
+ * photo fills the frame and the edges are cropped, as before 17 Dec; the host
+ * can still zoom out to the whole photo (the switch and the slider reach it).
+ * For a host app whose design asks for filled frames first (tejahouse.com).
+ */
+export type MediaFramerOpens = "whole" | "fill";
+const MediaFramerOpensContext = React.createContext<MediaFramerOpens>("whole");
+
+export function MediaWholePhotoProvider({ enabled = true, opens = "whole", children }: {
+  enabled?: boolean;
+  /** Where the framer starts: the whole photo (default) or the frame filled. */
+  opens?: MediaFramerOpens;
+  children?: React.ReactNode;
+}) {
+  return (
+    <MediaWholePhotoContext.Provider value={enabled}>
+      <MediaFramerOpensContext.Provider value={opens}>{children}</MediaFramerOpensContext.Provider>
+    </MediaWholePhotoContext.Provider>
+  );
 }
 
 type Mode = { kind: "add" } | { kind: "replace"; id: string } | { kind: "reframe"; id: string };
@@ -590,6 +609,7 @@ function Framer({
   const [hintShown, setHintShown] = React.useState(!dragHintSeen);
   const shape = useShapeLabel(aspect);
   const wholePhoto = React.useContext(MediaWholePhotoContext);
+  const opens = React.useContext(MediaFramerOpensContext);
   const src = item?.src;
   React.useEffect(() => {
     if (!src || !sides) return;
@@ -658,12 +678,14 @@ function Framer({
             setNatural({ width: m.naturalWidth, height: m.naturalHeight });
             // The app can switch the whole photo off (MediaWholePhotoProvider
             // enabled={false}): `fit` stays 1, so the zoom stops at 1 and no
-            // switch shows. Otherwise a photo of another shape OPENS whole.
+            // switch shows. Otherwise a photo of another shape OPENS whole,
+            // unless the app asked for the frame filled first (opens="fill"):
+            // then it opens at 1 and the host can still zoom out to `fit`.
             if (!wholePhoto) return;
             const f = fitZoom(m.naturalWidth, m.naturalHeight, aspect);
             setFit(f);
             setSides(m.naturalWidth / m.naturalHeight < aspect ? "x" : "y");
-            if (f < 1) { setZoom(f); setCrop({ x: 0, y: 0 }); }
+            if (f < 1 && opens === "whole") { setZoom(f); setCrop({ x: 0, y: 0 }); }
           }}
           onInteractionStart={() => { dragHintSeen = true; setHintShown(false); }}
           onCropChange={setCrop} onZoomChange={setZoom} onCropComplete={(_, px) => setArea(px)} />
