@@ -302,6 +302,15 @@ export interface OverviewExtras {
     capacity?: number | null;
     /** ISO start, for the "starts in" tile. EVENTS ONLY. */
     startsAt?: string | null;
+    /**
+     * The interest list's size while the event's sign-up has not opened yet
+     * (Tickets soon, backend docs/features/tickets-soon.md). EVENTS ONLY.
+     *
+     * Set only while sign-up is closed: nobody can be going yet, so the row
+     * shows how many asked to be told instead of Attending. Undefined (sign-up
+     * open, or a host on an older pin) keeps Attending as before.
+     */
+    interested?: number;
 }
 
 /**

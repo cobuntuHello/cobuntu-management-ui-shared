@@ -273,6 +273,10 @@ export const LISTING_DETAIL_COPY: Record<string, string> = {
     /* The Overview's conversion card: of the people who opened a community's page for it. */
     overviewConversionRate: "Conversion",
     overviewConvertedSignedUp: "of visitors signed up",
+    overviewConvertedJoinedList: "of visitors joined the list",
+    overviewInterested: "Interested",
+    overviewInterestedSub: "On the interest list",
+    overviewSignupNotOpen: "Sign-up isn't open yet",
     overviewConvertedBought: "of visitors bought it",
     overviewConvertedEnrolled: "of visitors enrolled",
     overviewNoViewsYet: "Nobody has looked yet",

@@ -218,10 +218,20 @@ export function ManageOverview({
      *
      * Null while nobody has looked: "0%" would claim people looked and left.
      */
-    const rate = conversion(
-        listings.reduce((n, l) => n + converted(l), 0),
-        listings.reduce((n, l) => n + (l.views ?? 0), 0),
-    );
+    /*
+     * TICKETS SOON (backend docs/features/tickets-soon.md): while an event's
+     * sign-up has not opened, nobody can be going or signed up, so three cells
+     * answer the question that matters then: how many asked to be told
+     * (Interested, in Attending's place), a Sign-ups cell that says why it is
+     * empty, and Conversion as the share of visitors who joined the list.
+     */
+    const signupClosed = isEvent && extras?.interested !== undefined;
+    const rate = signupClosed
+        ? conversion(extras!.interested!, listings.reduce((n, l) => n + (l.views ?? 0), 0))
+        : conversion(
+            listings.reduce((n, l) => n + converted(l), 0),
+            listings.reduce((n, l) => n + (l.views ?? 0), 0),
+        );
     const soldSub = given
         ? t("overviewPlusGiven", { count: formatCount(given, locale) })
         : t("overviewInLastWeeks", { count: soldWindow.current });
@@ -247,7 +257,14 @@ export function ManageOverview({
         },
         ...(isEvent
             ? [
-                ...(extras?.going !== undefined
+                ...(signupClosed
+                    ? [{
+                        icon: "attending" as const,
+                        label: t("overviewInterested"),
+                        value: formatCount(extras!.interested!, locale),
+                        sub: t("overviewInterestedSub"),
+                    }]
+                    : extras?.going !== undefined
                     ? [{
                         icon: "attending" as const,
                         label: t("overviewAttending"),
@@ -261,7 +278,14 @@ export function ManageOverview({
                  * beside it. "Tickets sold: 0" over a free event's 64 sign-ups
                  * read as nobody coming. An older backend keeps paid tickets.
                  */
-                stats.signups !== undefined
+                signupClosed
+                    ? {
+                        icon: "tickets" as const,
+                        label: t("overviewSignups"),
+                        value: formatCount(stats.signups ?? stats.sold, locale),
+                        sub: t("overviewSignupNotOpen"),
+                    }
+                    : stats.signups !== undefined
                     ? {
                         icon: "tickets" as const,
                         label: t("overviewSignups"),
@@ -286,7 +310,7 @@ export function ManageOverview({
             value: rate == null ? "\u2013" : formatPercent(rate, locale, rate < 10 ? 1 : 0),
             sub: rate == null
                 ? t("overviewNoViewsYet")
-                : t(isEvent ? "overviewConvertedSignedUp" : item === "course" ? "overviewConvertedEnrolled" : "overviewConvertedBought"),
+                : t(signupClosed ? "overviewConvertedJoinedList" : isEvent ? "overviewConvertedSignedUp" : item === "course" ? "overviewConvertedEnrolled" : "overviewConvertedBought"),
         },
         { icon: "earnings" as const, label: t("overviewGrossEarnings"), ...earnings },
     ];
