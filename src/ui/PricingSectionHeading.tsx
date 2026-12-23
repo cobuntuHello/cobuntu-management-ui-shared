@@ -18,7 +18,9 @@ export function PricingSectionHeading({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="mb-4 flex items-start justify-between gap-3">
+    // Phones stack the action under the title: side by side, the buttons
+    // squeezed the description into a column a few words wide.
+    <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
       <div className="min-w-0">
         {/* Theme-aware: an event page can be dark. Falls back to the zinc the
             light pages already used. */}
