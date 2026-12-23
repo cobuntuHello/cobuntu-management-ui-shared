@@ -61,7 +61,7 @@ describe("the referral window and tab use the host's translations", () => {
     expect(screen.getByText("T:shared.managementUi.referrals.communitiesNote", { exact: false })).toBeTruthy();
     expect(screen.queryByText("Affiliate links")).toBeNull();
     expect(screen.queryByText("Active affiliates")).toBeNull();
-    expect(screen.queryByText(/see them in overview/i)).toBeNull();
+    expect(screen.queryByText(/^see overview$/i)).toBeNull();
     unmount();
 
     render(
@@ -89,7 +89,7 @@ describe("the referral window and tab use the host's translations", () => {
     expect(formatMessage(r.perUnitAmount, { unit: "enrolments", amount: "€4.50" })).toBe("€4.50 per enrolment");
     expect(formatMessage(r.splitOn, { unit: "tickets", price: "€30.00" })).toBe("On a €30.00 ticket");
     expect(formatMessage(r.emptyExample, { unit: "purchases", pct: "15%", price: "€30.00", amount: "€4.50" }))
-      .toBe("At 15% of a €30.00 purchase, an affiliate earns €4.50. The buyer pays the same price.");
+      .toBe("At 15%, an affiliate earns €4.50 on a €30.00 purchase.");
     expect(formatMessage(r.heldSub, { unit: "tickets" })).toBe("paid the day after the event");
     expect(formatMessage(r.heldSub, { unit: "purchases" })).toBe("in the refund window");
     expect(formatMessage(r.turnOffNote, { unit: "tickets", name: "Art" })).toBe("Art’s link stops recording new tickets. Commission they have already earned is not affected.");
