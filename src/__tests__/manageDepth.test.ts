@@ -39,4 +39,15 @@ describe("manage depth skin", () => {
   it("keeps the motion off for people who ask for none", () => {
     expect(MANAGE_DEPTH_CSS).toContain("prefers-reduced-motion:reduce");
   });
+
+  // A field drawn without a ground (bg-transparent) sits inside its own box, like the attendee search
+  // pill. The sunk-input rule painted a white box with a border inside that pill.
+  it("leaves fields marked bg-transparent without a sunk box", () => {
+    const css = MANAGE_DEPTH_CSS.replace(/\/\*[\s\S]*?\*\//g, "");
+    const sunk = css.split("}").find((r) => r.includes("var(--mg-sunk)") && /\binput\b/.test(r.split("{")[0]!));
+    expect(sunk).toBeTruthy();
+    const fields = splitSelectors(sunk!.split("{")[0]!).filter((p) => /\b(input|textarea|select)\b/.test(p));
+    expect(fields.length).toBe(3);
+    for (const f of fields) expect(f).toContain(":not(.bg-transparent)");
+  });
 });

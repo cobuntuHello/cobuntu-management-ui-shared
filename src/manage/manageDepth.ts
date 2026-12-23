@@ -39,8 +39,9 @@ export const MANAGE_DEPTH_CSS = `
 .mg-depth [class~="bg-white"][class*="rounded-"][class*="border"]:not(input):not(button):not(textarea):not(select),
 .mg-depth [class*="rounded-"][class*="border-black/"]:not(input):not(button):not(textarea):not(select):not([class*="border-dashed"]):not([class*="bg-zinc-"]):not([class*="bg-black"]),
 .mg-depth [class~="bg-white"][class*="rounded-"][class*="ring-"]:not(button){background:var(--mg-surf)!important;border:var(--mg-hair)!important;box-shadow:var(--mg-raised)!important;--tw-ring-shadow:0 0 #0000!important}
-/* Sunk inputs */
-.mg-depth input:not([type=checkbox]):not([type=radio]):not([type=range]),.mg-depth textarea,.mg-depth select{background:#fff!important;border:var(--mg-hair)!important;box-shadow:var(--mg-sunk)!important}
+/* Sunk inputs. Not a field marked bg-transparent: that one sits inside its own drawn box (the attendee
+   search pill) and must keep no ground, or it paints a white box inside the pill. */
+.mg-depth input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.bg-transparent),.mg-depth textarea:not(.bg-transparent),.mg-depth select:not(.bg-transparent){background:#fff!important;border:var(--mg-hair)!important;box-shadow:var(--mg-sunk)!important}
 /* Tinted chip buttons (bg-black/[.04]) become raised */
 .mg-depth button[class*="bg-black/[.04]"],.mg-depth button[class*="bg-black/[.05]"],.mg-depth button[class*="bg-zinc-100"]{background:var(--mg-surf)!important;border:var(--mg-hair)!important;box-shadow:var(--mg-raised)!important}
 .mg-depth button[class*="bg-black/[.04]"]:hover,.mg-depth button[class*="bg-zinc-100"]:hover{box-shadow:var(--mg-raised-h)!important}
