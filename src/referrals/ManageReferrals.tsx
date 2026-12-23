@@ -151,24 +151,25 @@ export function ManageReferrals({
 
     if (links.length === 0) {
         /*
-         * The worked example only for someone who can act on it, and only with
-         * a real price: an example on a made-up price is a promise nobody made.
+         * One line under the title. The worked example on the real price says it
+         * best; without a price (or for someone who cannot invite) a short line
+         * instead. Never an example on a made-up price: that is a promise nobody made.
          */
         const example = canManage && price != null
-            ? " " + t("emptyExample", {
+            ? t("emptyExample", {
                 unit,
                 pct: formatPct(EXAMPLE_PCT),
                 price: money(price),
                 amount: money(Math.round(price * EXAMPLE_PCT)),
             })
-            : "";
+            : null;
         return (
             <div data-testid="referrals">
                 {heading}
                 <EmptyState
                     icon={<LinkIcon />}
                     title={t("emptyTitle")}
-                    body={canManage ? t("emptyBody", { unit }) + example : t("emptyReadOnly")}
+                    body={canManage ? (example ?? t("emptyBody", { unit })) : t("emptyReadOnly")}
                 />
                 {communitiesNote}
             </div>

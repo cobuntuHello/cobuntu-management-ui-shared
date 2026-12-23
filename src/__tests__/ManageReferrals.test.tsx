@@ -84,8 +84,8 @@ describe("ManageReferrals", () => {
   it("explains the point of the feature when there is nothing yet", () => {
     render(<ManageReferrals links={[]} copy={copy} canManage onInvite={vi.fn()} />);
     expect(screen.getByText(/no affiliates yet/i)).toBeInTheDocument();
-    // The distinction an owner is actually worried about.
-    expect(screen.getByText(/you stay the seller and invoice the buyer/i)).toBeInTheDocument();
+    // One short line, not a paragraph.
+    expect(screen.getByText(/give a partner, a speaker or a member their own link\./i)).toBeInTheDocument();
   });
 
   it("keeps Invite an affiliate in the header, beside the title, even with no links, and never inside the empty card", () => {
@@ -185,7 +185,7 @@ describe("Afiliados: money, links and order", () => {
 
   it("gives a worked example in the empty state, on the real price, only to someone who can invite", () => {
     const { unmount } = render(<ManageReferrals links={[]} copy={copy} canManage onInvite={vi.fn()} priceCents={3000} />);
-    expect(screen.getByText(/at 15% of a €30\.00 ticket, an affiliate earns €4\.50\. the buyer pays the same price\./i)).toBeInTheDocument();
+    expect(screen.getByText(/^at 15%, an affiliate earns €4\.50 on a €30\.00 ticket\.$/i)).toBeInTheDocument();
     unmount();
 
     // No price: no example, rather than one on a made-up price.
@@ -200,8 +200,8 @@ describe("Afiliados: money, links and order", () => {
   it("says where communities that list the item live, and opens Overview", async () => {
     const onOpenOverview = vi.fn();
     render(<ManageReferrals links={[link()]} copy={copy} canManage onOpenOverview={onOpenOverview} />);
-    expect(screen.getByText(/communities that list this on their own marketplace are not affiliates/i)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: /see them in overview/i }));
+    expect(screen.getByText(/communities that list this earn their own commission instead/i)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /see overview/i }));
     expect(onOpenOverview).toHaveBeenCalled();
   });
 
