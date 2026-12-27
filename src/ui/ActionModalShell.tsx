@@ -79,7 +79,7 @@ function defaultUnsavedMessage(count: number, tChrome: (k: string, v?: Record<st
  * goes under the window's own title, whole.
  */
 export function splitUnsaved(text: string): { title?: string; message: string } {
-    const m = /^(.*[.\u3002])\s*([^.\u3002]+[?\uFF1F;])$/s.exec(text.trim());
+    const m = /^([\s\S]*[.\u3002])\s*([^.\u3002]+[?\uFF1F;])$/.exec(text.trim());
     return m ? { title: m[2].trim(), message: m[1].trim() } : { message: text };
 }
 
