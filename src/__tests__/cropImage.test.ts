@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import {
-  CROP_MAX_WIDTH, CROP_SHAPES, croppedName, formatBytes, isCroppable, outputSize, shapeAspect,
+  CROP_MAX_WIDTH, CROP_SHAPES, cropImage, croppedName, formatBytes, isCroppable, outputSize, shapeAspect,
 } from "../editor/cropImage";
 
 /*
@@ -61,5 +61,35 @@ describe("the saved file", () => {
     expect(formatBytes(3.1 * 1024 * 1024)).toBe("3.1 MB");
     expect(formatBytes(96 * 1024)).toBe("96 KB");
     expect(formatBytes(10)).toBe("1 KB");
+  });
+});
+
+describe("the file handed to the upload", () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+  /** A browser whose canvas writes `encodes`, whatever it is asked for. */
+  function browserThatEncodes(encodes: (asked: string) => string) {
+    vi.stubGlobal("Image", class { naturalWidth = 2400; naturalHeight = 1600; onload?: () => void; set src(_: string) { queueMicrotask(() => this.onload?.()); } });
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:x");
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    const real = document.createElement.bind(document);
+    vi.spyOn(document, "createElement").mockImplementation(((tag: string) => tag !== "canvas" ? real(tag) : {
+      getContext: () => ({ drawImage: () => {} }),
+      toBlob: (cb: (b: Blob) => void, asked: string) => cb(new Blob(["x"], { type: encodes(asked) })),
+    }) as never);
+  }
+  const webp = () => new File(["w"], "pic.webp", { type: "image/webp" });
+  const area = { x: 0, y: 0, width: 1000, height: 1000 };
+
+  it("keeps the format it was chosen in", async () => {
+    browserThatEncodes((asked) => asked);
+    const out = await cropImage(webp(), area);
+    expect([out.name, out.type]).toEqual(["pic.webp", "image/webp"]);
+  });
+
+  it("is labelled PNG in Safari, which cannot write WebP and hands back a PNG", async () => {
+    browserThatEncodes(() => "image/png");
+    const out = await cropImage(webp(), area);
+    expect([out.name, out.type]).toEqual(["pic.png", "image/png"]);
   });
 });

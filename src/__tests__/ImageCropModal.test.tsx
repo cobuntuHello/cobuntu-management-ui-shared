@@ -41,6 +41,8 @@ describe("the crop window", () => {
     expect(await screen.findByText(/2400 x 1600 px, 3 KB.*saved as 1600 x 900 px/)).toBeInTheDocument();
     // The app's cropper pattern: a hint with Choose another, one zoom row, the file name beside the buttons.
     expect(screen.getByText("Drag to move. Pinch or scroll to zoom.")).toBeInTheDocument();
+    // A phone gets the shorter line, so it stays beside Choose another.
+    expect(screen.getByText("Drag to move. Pinch to zoom.").className).toContain("sm:hidden");
     expect(screen.getByRole("button", { name: "Choose another" })).toBeInTheDocument();
     expect(screen.getByRole("slider", { name: "Zoom" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Reset" })).toBeInTheDocument();
