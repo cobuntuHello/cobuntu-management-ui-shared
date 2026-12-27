@@ -76,6 +76,20 @@ export interface CoverProduct extends CoverListingBase {
 
 export type CoverListing = CoverEvent | CoverProduct;
 
+/**
+ * One tile of the cover picker's "Your uploads": a picture the person already
+ * uses as the cover of another of their listings (backend
+ * GET /api/users/me/cover-uploads). Reusing it frames it as a new upload.
+ */
+export interface CoverUpload {
+    url: string;
+    listingId: string;
+    listingKind: "event" | "product" | "course";
+    listingName: string;
+    /** ISO date-time: when that listing was last saved. */
+    usedAt: string;
+}
+
 /** The mark a cover shows where an event shows its date. */
 export type CoverMark = "calendar" | "digital" | "physical" | "course";
 

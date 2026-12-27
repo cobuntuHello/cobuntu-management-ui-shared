@@ -21,6 +21,16 @@ describe("listingImage: one rule for which picture counts", () => {
         expect(listingImage(product({ media: [{ url: "m1" }, { url: "m2" }] }))).toBe("m1");
     });
 
+    it("a made cover the host chose wins over every picture, in every slot", () => {
+        expect(listingImage(event({ coverStyle: "seal-deep", cardImageUrl: "card", bannerUrl: "banner" }))).toBeNull();
+        expect(listingImage(event({ coverStyle: "seal-deep", bannerUrl: "banner" }), "wide")).toBeNull();
+        expect(listingImage(product({ coverStyle: "plate-page", media: ["m"] }))).toBeNull();
+    });
+
+    it("an unknown stored style is ignored, so a bad value never hides a picture", () => {
+        expect(listingImage(event({ coverStyle: "poster-brand", cardImageUrl: "card" }))).toBe("card");
+    });
+
     it("products in a wide slot: banner first", () => {
         expect(listingImage(product({ cardImageUrl: "card", bannerImageUrl: "banner" }), "wide")).toBe("banner");
     });
