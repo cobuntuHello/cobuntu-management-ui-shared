@@ -38,9 +38,14 @@ describe("the crop window", () => {
     expect(screen.getByRole("radio", { name: "16:9" })).toHaveAttribute("aria-checked", "true");
     expect(screen.getAllByRole("radio").map((r) => r.textContent)).toEqual(["Original", "16:9", "1:1", "4:5"]);
     expect(screen.getByTestId("cropper").dataset.aspect).toBe(String(16 / 9));
-    expect(await screen.findByText(/Original 2400 x 1600 px, 3 KB/)).toBeInTheDocument();
-    // The 2000 x 1125 cut is wider than 1600, so it is shrunk to 1600 x 900.
-    expect(screen.getByText("Saved as 1600 x 900 px")).toBeInTheDocument();
+    expect(await screen.findByText(/2400 x 1600 px, 3 KB.*saved as 1600 x 900 px/)).toBeInTheDocument();
+    // The app's cropper pattern: a hint with Choose another, one zoom row, the file name beside the buttons.
+    expect(screen.getByText("Drag to move. Pinch or scroll to zoom.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Choose another" })).toBeInTheDocument();
+    expect(screen.getByRole("slider", { name: "Zoom" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reset" })).toBeInTheDocument();
+    expect(screen.getByTitle("photo.png")).toBeInTheDocument();
+    // The 2000 x 1125 cut is wider than 1600, so it is saved at 1600 x 900.
   });
 
   it("changing the shape re-frames the picture", () => {
@@ -53,7 +58,7 @@ describe("the crop window", () => {
   it("Apply cuts the chosen area and hands the cut file back", async () => {
     const onApply = vi.fn();
     render(<ImageCropModal file={png()} onCancel={() => {}} onApply={onApply} />);
-    await screen.findByText(/Original 2400/);
+    await screen.findByText(/2400 x 1600/);
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
     await waitFor(() => expect(onApply).toHaveBeenCalledWith(cut));
     expect(cropImage).toHaveBeenCalledWith(expect.any(File), AREA);
@@ -64,8 +69,10 @@ describe("the crop window", () => {
     render(<ImageCropModal file={png()} onCancel={() => {}} onApply={onApply} />);
     fireEvent.click(screen.getByRole("radio", { name: "Original" }));
     expect(screen.getByTestId("cropper").dataset.grid).toBe("false");
-    expect(screen.getByText("Nothing is cut. Wider than 1600 px is shrunk to 1600.")).toBeInTheDocument();
-    expect(screen.queryByText("Zoom")).toBeNull();
+    expect(screen.getByText("Original keeps the whole image.")).toBeInTheDocument();
+    // Nothing to pull: no zoom row. A 2400px original is shrunk to the 1600 cap, and the line says so.
+    expect(screen.queryByRole("slider")).toBeNull();
+    expect(screen.getByText(/shrunk to 1600 x 1067 px/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
     await waitFor(() => expect(onApply).toHaveBeenCalled());
     expect(cropImage).toHaveBeenCalledWith(expect.any(File), null);
@@ -93,7 +100,7 @@ describe("the crop window", () => {
     cropImage.mockRejectedValueOnce(new Error("no canvas"));
     const onApply = vi.fn();
     render(<ImageCropModal file={png()} onCancel={() => {}} onApply={onApply} />);
-    await screen.findByText(/Original 2400/);
+    await screen.findByText(/2400 x 1600/);
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not crop this image. Try again, or choose Original to add it as it is.");
     expect(onApply).not.toHaveBeenCalled();
@@ -101,11 +108,58 @@ describe("the crop window", () => {
     await waitFor(() => expect(onApply).toHaveBeenCalledWith(cut));
   });
 
+  it("Choose another swaps the picture without closing, and cuts the new one", async () => {
+    const onApply = vi.fn();
+    const { container } = render(<ImageCropModal file={png()} onCancel={() => {}} onApply={onApply} />);
+    await screen.findByText(/2400 x 1600/);
+    fireEvent.click(screen.getByRole("radio", { name: "1:1" }));
+    const input = container.ownerDocument.querySelector('input[type="file"]') as HTMLInputElement;
+    const other = new File([new Uint8Array(10)], "other.png", { type: "image/png" });
+    fireEvent.change(input, { target: { files: [other] } });
+    // A fresh start for the new picture: back on 16:9, and the footer names it.
+    expect(screen.getByRole("radio", { name: "16:9" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByTitle("other.png")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await waitFor(() => expect(onApply).toHaveBeenCalled());
+    expect(cropImage).toHaveBeenCalledWith(other, AREA);
+  });
+
+  it("Choose another refuses an SVG and keeps the current picture", async () => {
+    const { container } = render(<ImageCropModal file={png()} onCancel={() => {}} onApply={() => {}} />);
+    await screen.findByText(/2400 x 1600/);
+    const input = container.ownerDocument.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [new File(["<svg/>"], "s.svg", { type: "image/svg+xml" })] } });
+    expect(await screen.findByRole("alert")).toHaveTextContent("Use a JPEG, PNG, WebP or GIF image.");
+    expect(screen.getByTitle("photo.png")).toBeInTheDocument();
+  });
+
+  it("Choose another can pick a GIF, which then skips the crop", async () => {
+    const { container } = render(<ImageCropModal file={png()} onCancel={() => {}} onApply={() => {}} />);
+    await screen.findByText(/2400 x 1600/);
+    const input = container.ownerDocument.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [new File([new Uint8Array(4)], "loop.gif", { type: "image/gif" })] } });
+    expect(await screen.findByText("Animated GIF", { selector: "h2" })).toBeInTheDocument();
+    expect(screen.queryByTestId("cropper")).toBeNull();
+  });
+
+  it("uploads nothing when it is closed while the cut is still being made", async () => {
+    let finish: (f: File) => void = () => {};
+    cropImage.mockReturnValueOnce(new Promise<File>((r) => { finish = r; }));
+    const onApply = vi.fn();
+    const { unmount } = render(<ImageCropModal file={png()} onCancel={() => {}} onApply={onApply} />);
+    await screen.findByText(/2400 x 1600/);
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    unmount();
+    finish(cut);
+    await Promise.resolve();
+    expect(onApply).not.toHaveBeenCalled();
+  });
+
   it("holds every control while it is applying", async () => {
     let finish: (f: File) => void = () => {};
     cropImage.mockReturnValueOnce(new Promise<File>((r) => { finish = r; }));
     render(<ImageCropModal file={png()} onCancel={() => {}} onApply={() => {}} />);
-    await screen.findByText(/Original 2400/);
+    await screen.findByText(/2400 x 1600/);
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
     expect(await screen.findByRole("button", { name: "Applying" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();

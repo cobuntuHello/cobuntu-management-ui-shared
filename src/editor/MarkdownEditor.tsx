@@ -6,6 +6,7 @@ import { useSharedT } from "../i18n";
 import type { PersonSearchResult } from "../lib/searchPeople";
 import { useRichTextServices, ImageUploadError } from "./RichTextServices";
 import { ImageCropModal } from "./ImageCropModal";
+import { useImageCropHost } from "./imageCropHost";
 import {
   mentionQueryAt, mentionLabel, insertImage, mentionsToDisplay, displayToMentions, displayMentionPattern,
   imagesToDisplay, displayToImages, removeImageAt, toMarkdownSource,
@@ -51,6 +52,11 @@ export interface MarkdownEditorProps {
   status?: React.ReactNode;
   /** The text field lost focus. An autosaving host saves right away on it. */
   onBlur?: () => void;
+  /**
+   * Told when an image is being stored (true) and when that ends (false), so a
+   * host can hold its Done button until the picture is in. The dialog uses it.
+   */
+  onBusyChange?: (busy: boolean) => void;
 }
 
 /**
@@ -225,6 +231,7 @@ export function MarkdownEditor({
   actions,
   status,
   onBlur,
+  onBusyChange,
 }: MarkdownEditorProps) {
   const t = useSharedT("shared.managementUi.markdownEditor");
   // A description saved by the old rich-text editor is HTML; edit it as the
@@ -295,6 +302,9 @@ export function MarkdownEditor({
   // The image just chosen, waiting in the crop window. Nothing uploads until Apply;
   // the caret is kept because focus leaves the textarea while the window is open.
   const [pendingImage, setPendingImage] = useState<{ file: File; caret: number } | null>(null);
+  // A window that hosts the editor (the description dialog) shows the crop in itself;
+  // with none, the crop opens as a window over the page (the manage pages).
+  const cropHost = useImageCropHost();
 
   // Grows with content up to MAX_GROW_PX (a nicer typing feel than a rigid
   // fixed-height box from the first keystroke), then stops and scrolls
@@ -438,7 +448,12 @@ export function MarkdownEditor({
       return;
     }
     setImageError(null);
-    setPendingImage({ file, caret: caretRef.current });
+    const caret = caretRef.current;
+    if (cropHost) {
+      cropHost.request({ file, onApply: (cut) => { void uploadImage(cut, caret); }, onCancel: () => {} });
+      return;
+    }
+    setPendingImage({ file, caret });
   };
 
   const uploadImage = async (file: File, caret: number) => {
@@ -461,6 +476,8 @@ export function MarkdownEditor({
       setUploading(false);
     }
   };
+
+  useEffect(() => { onBusyChange?.(uploading); }, [uploading, onBusyChange]);
 
   const imageFrom = (items: FileList | null | undefined): File | null => {
     if (!items) return null;
@@ -488,7 +505,7 @@ export function MarkdownEditor({
     : "bg-zinc-50 ring-1 ring-transparent hover:ring-zinc-100";
 
   const counter = (
-    <p className={`shrink-0 text-[11px] tabular-nums ${atLimit ? "text-red-500" : "text-zinc-400"}`}>
+    <p className={`shrink-0 whitespace-nowrap text-[11px] tabular-nums ${atLimit ? "text-red-500" : "text-zinc-400"}`}>
       {display.length} / {maxLength}
     </p>
   );
@@ -614,15 +631,17 @@ export function MarkdownEditor({
         </ul>
       )}
 
-      <div className={`${actions ? "mt-4" : "mt-1"} flex items-center justify-between gap-3`}>
-        <div className="flex min-w-0 items-center gap-2.5">
+      {/* With Cancel and Done beside them the row is too wide for a phone: the image tools sit above, the
+          buttons below, right-aligned (canvas: wizard description, phone). From 640px up it is one row. */}
+      <div className={`${actions ? "mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between" : "mt-1 flex items-center justify-between gap-3"}`}>
+        <div className={`flex min-w-0 items-center gap-2.5 ${actions ? "justify-between sm:justify-start" : ""}`}>
           {canImage && (
             <>
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
                 disabled={disabled || uploading}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-100 px-2.5 py-1 text-[12px] font-medium text-zinc-700 hover:bg-zinc-200 disabled:opacity-50 cursor-pointer"
+                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-zinc-100 px-2.5 py-1 text-[12px] font-medium text-zinc-700 hover:bg-zinc-200 disabled:opacity-50 cursor-pointer"
               >
                 <ImageIcon className="h-3.5 w-3.5" strokeWidth={2} />
                 {uploading ? t("uploadingImage") : t("addImage")}
@@ -641,7 +660,7 @@ export function MarkdownEditor({
           {imageError && <p role="alert" className="min-w-0 truncate text-[11.5px] text-red-500">{imageError}</p>}
         </div>
         {actions ? (
-          <div className="flex shrink-0 items-center gap-2">{actions}</div>
+          <div className="flex shrink-0 items-center justify-end gap-2">{actions}</div>
         ) : status ? (
           <div className="flex shrink-0 items-center gap-3">{status}{counter}</div>
         ) : (

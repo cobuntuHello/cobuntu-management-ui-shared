@@ -6,7 +6,9 @@ import { usePortalTarget } from "../ui/portalContainer";
 import { useScrollLock } from "../ui/useScrollLock";
 import { LAYERS } from "../ui/layers";
 import { MarkdownEditor } from "./MarkdownEditor";
-import { AlignLeft } from "lucide-react";
+import { ImageCropForm } from "./ImageCropModal";
+import { ImageCropHostContext, type ImageCropHost, type ImageCropRequest } from "./imageCropHost";
+import { AlignLeft, Crop } from "lucide-react";
 import { useSharedT } from "../i18n";
 import { ModalIconWell, ModalCloseButton, MODAL_BUTTON_PRIMARY, MODAL_BUTTON_PRIMARY_STYLE, MODAL_BUTTON_SECONDARY, MODAL_BUTTON_SECONDARY_STYLE } from "../ui/ModalShell";
 
@@ -24,6 +26,11 @@ import { ModalIconWell, ModalCloseButton, MODAL_BUTTON_PRIMARY, MODAL_BUTTON_PRI
  * keyboard shortens the sheet instead of covering the text being typed.
  *
  * The dialog edits a DRAFT. Done hands the draft to `onDone`; Cancel drops it.
+ * Adding an image opens the crop as a SECOND STEP OF THIS SAME WINDOW (not a window
+ * over it): the content swaps to the crop at the same size, the editor stays mounted
+ * underneath so the draft and the caret are untouched, and Cancel or the X on the
+ * crop step go back to writing. Apply uploads and goes back with the picture in.
+ *
  * Esc and a backdrop click also cancel, but only while nothing has been typed:
  * once the draft differs from `value`, a stray click outside the panel must not
  * throw the writing away (a host lost a whole registration form to exactly that
@@ -90,6 +97,10 @@ export function DescriptionDialog({
   const portalTarget = usePortalTarget();
   useScrollLock(open);
   const [draft, setDraft] = React.useState(value);
+  // The image being cropped, when the window is on its second step; and whether one is being stored.
+  const [crop, setCrop] = React.useState<ImageCropRequest | null>(null);
+  const [storing, setStoring] = React.useState(false);
+  const host = React.useMemo<ImageCropHost>(() => ({ request: (r) => setCrop((cur) => cur ?? r) }), []);
   const panelRef = React.useRef<HTMLDivElement>(null);
   const downOnBackdrop = React.useRef(false);
   const narrow = useNarrowVisualViewport(open);
@@ -97,7 +108,7 @@ export function DescriptionDialog({
 
   // Re-seed on every open, so a cancelled draft never comes back.
   React.useEffect(() => {
-    if (open) setDraft(value);
+    if (open) { setDraft(value); setCrop(null); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
@@ -121,11 +132,14 @@ export function DescriptionDialog({
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       // The mention picker handles its own Escape and stops there.
-      if (e.key === "Escape" && !e.defaultPrevented && !dirty) onCancel();
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      // On the crop step Esc goes back to writing, never out of the dialog.
+      if (crop) { e.preventDefault(); crop.onCancel(); setCrop(null); return; }
+      if (!dirty) onCancel();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, dirty, onCancel]);
+  }, [open, dirty, onCancel, crop]);
 
   if (!open || typeof document === "undefined" || !portalTarget) return null;
 
@@ -144,7 +158,8 @@ export function DescriptionDialog({
       onClick={(e) => {
         const startedHere = downOnBackdrop.current;
         downOnBackdrop.current = false;
-        if (startedHere && e.target === e.currentTarget && !dirty) onCancel();
+        // A stray click outside must not drop the crop step or the draft behind it.
+        if (startedHere && e.target === e.currentTarget && !dirty && !crop) onCancel();
       }}
     >
       <div
@@ -161,6 +176,7 @@ export function DescriptionDialog({
           color: "var(--text-color, #18181b)",
         }}
       >
+        {!crop && (
         <div className="flex shrink-0 items-start gap-3">
           <ModalIconWell><AlignLeft /></ModalIconWell>
           <div className="min-w-0 flex-1 self-center">
@@ -175,10 +191,41 @@ export function DescriptionDialog({
               so it drops the draft even when something has been typed. */}
           <ModalCloseButton onClose={onCancel} label={tChrome("close")} />
         </div>
+        )}
 
-        <div className="min-h-0 flex-1">
+        {/* Step 2: the crop, in this same window. It takes the header, the body and the footer
+            from the writing step, at the same size, so nothing jumps. */}
+        {crop && (
+          <ImageCropForm
+            key={`${crop.file.name}-${crop.file.size}-${crop.file.lastModified}`}
+            fill
+            file={crop.file}
+            onCancel={() => { crop.onCancel(); setCrop(null); }}
+            onApply={(cut) => { crop.onApply(cut); setCrop(null); }}
+          >
+            {(p) => (
+              <>
+                <div className="flex shrink-0 items-start gap-3">
+                  <ModalIconWell><Crop /></ModalIconWell>
+                  <div className="min-w-0 flex-1 self-center">
+                    <h2 id={titleId} className="text-[15px] font-semibold leading-tight">{p.title}</h2>
+                    <p className="mt-0.5 text-[13px] leading-snug" style={{ color: muted }}>{p.subtitle}</p>
+                  </div>
+                  <ModalCloseButton onClose={p.cancel} label={tChrome("close")} />
+                </div>
+                <div className="flex min-h-0 flex-1 flex-col">{p.body}</div>
+                <div className="shrink-0">{p.footer}</div>
+              </>
+            )}
+          </ImageCropForm>
+        )}
+
+        {/* The editor stays mounted while the crop shows, so the draft and the caret are exactly as they were. */}
+        <ImageCropHostContext.Provider value={host}>
+        <div className={crop ? "hidden" : "min-h-0 flex-1"}>
           <MarkdownEditor
             fill
+            onBusyChange={setStoring}
             value={draft}
             onChange={setDraft}
             placeholder={placeholder}
@@ -196,7 +243,7 @@ export function DescriptionDialog({
                 <button
                   type="button"
                   onClick={() => onDone(draft)}
-                  disabled={busy}
+                  disabled={busy || storing}
                   className={MODAL_BUTTON_PRIMARY}
                   style={{ ...MODAL_BUTTON_PRIMARY_STYLE, color: "var(--brand-contrast, #fff)" }}
                 >
@@ -206,6 +253,7 @@ export function DescriptionDialog({
             }
           />
         </div>
+        </ImageCropHostContext.Provider>
       </div>
     </div>,
     portalTarget,
