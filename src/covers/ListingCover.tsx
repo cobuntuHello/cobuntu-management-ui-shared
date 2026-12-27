@@ -55,7 +55,10 @@ export function MadeCover({ listing, size = "card", brand, alt, className, cover
             {...a11y(alt)}
             data-cover={`${composition}-${ground}`}
             className={className}
-            style={{ ...FILL, position: "relative", overflow: "hidden", containerType: "size", background: palette.ground }}
+            /* isolation: the composition's layers stack with z-index 1 and 2;
+               the cover keeps them to itself so a badge an app lays over the
+               cover (a status pill, a price) still shows above the artwork. */
+            style={{ ...FILL, position: "relative", overflow: "hidden", isolation: "isolate", containerType: "size", background: palette.ground }}
         >
             <Composition composition={composition} facts={facts} palette={palette} font={fontStack(theme.headingFont)} size={size} />
             <Paper />

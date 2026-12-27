@@ -70,6 +70,19 @@ describe("ListingCover", () => {
         expect(root.style.overflow).toBe("hidden");
     });
 
+    it("keeps its layers to itself, so a badge laid over it shows above the artwork", () => {
+        const { container } = render(
+            <div style={{ position: "relative" }}>
+                <MadeCover listing={event()} brand={brand} />
+                <span style={{ position: "absolute" }}>Published</span>
+            </div>,
+        );
+        const root = container.querySelector("[data-cover]") as HTMLElement;
+        expect(root.style.isolation).toBe("isolate");
+        // The layers inside it do stack with z-index: that is why it isolates.
+        expect(root.querySelector("[style*='z-index']")).not.toBeNull();
+    });
+
     it.each(["seal-brand", "masthead-deep", "plate-page"] as const)("%s prints the name and the facts", (style) => {
         const { container } = render(<MadeCover listing={event()} brand={brand} coverStyle={style} />);
         const text = container.textContent ?? "";
