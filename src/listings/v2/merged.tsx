@@ -222,6 +222,8 @@ export function trackSteps(say: Say, a: {
     kind: "event" | "product"; course: boolean; status: string | null; isHidden: boolean;
     createdAt: string | null; approvedAt: string | null; packageName: string | null;
     community: string; sold: number; capacity: number | null; startDate: string | null; tz?: string; now: number;
+    /** Whom the request waits on when it is not the community: the seller, once the community's own terms are out. */
+    waitingOn?: string | null;
 }): TrackStep[] {
     const live = a.status === "ACTIVE" || a.status === "PAUSED";
     const closed = a.status === "CANCELLED" || a.status === "REVOKED";
@@ -236,7 +238,7 @@ export function trackSteps(say: Say, a: {
         state: approvedDone ? "done" : "now",
         sub: approvedDone
             ? (a.packageName ? say("mtOn", { name: a.packageName }) : shortDate(a.approvedAt))
-            : closed ? closedLabel : say("mtWaiting", { who: a.community }),
+            : closed ? closedLabel : say("mtWaiting", { who: a.waitingOn || a.community }),
     });
     const paused = a.status === "PAUSED" || (a.status === "ACTIVE" && a.isHidden);
     const salesSub = a.kind === "event" && !a.course
