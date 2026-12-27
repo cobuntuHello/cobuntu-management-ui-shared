@@ -571,6 +571,33 @@ describe("Overview", () => {
         expect(within(top).getByText("Programmes › Missions abroad")).toBeTruthy();
         expect(within(top).getByText("startups, usa")).toBeTruthy();
     });
+
+    it("shows the item's made cover, not an empty frame, when it has no photo", async () => {
+        const t = transport("community");
+        const ev = eventListing().event;
+        (t.listing as any).mockImplementation(async () => ({ ...eventListing(), event: { ...ev, bannerUrl: null, images: [] } }));
+        mount(t, "community");
+        await screen.findByRole("heading", { level: 1 });
+        const photo = document.querySelector(".cbtl-ov-photo") as HTMLElement;
+        expect(photo.querySelector("[data-cover]")?.getAttribute("aria-label")).toBe("Slow Records: a vinyl listening evening");
+        expect(photo.querySelector("img")).toBeNull();
+    });
+});
+
+describe("Drawer head", () => {
+    it("shows the item's made cover when it has no picture of its own", async () => {
+        mount(transport("community"), "community", { layout: "drawer" });
+        await waitFor(() => expect(document.querySelector(".cbtl-dh-ph [data-cover]")).not.toBeNull());
+        expect(document.querySelector(".cbtl-dh-ph img")).toBeNull();
+    });
+
+    it("shows the item's own picture when it has one", async () => {
+        const t = transport("community");
+        const base = await (t.listing as any)();
+        (t.listing as any).mockImplementation(async () => ({ ...base, event: { ...base.event, cardImageUrl: "https://img/card.jpg" } }));
+        mount(t, "community", { layout: "drawer" });
+        await waitFor(() => expect(document.querySelector(".cbtl-dh-ph img")?.getAttribute("src")).toBe("https://img/card.jpg"));
+    });
 });
 
 describe("the ring's hole", () => {

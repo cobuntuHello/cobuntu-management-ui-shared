@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { BannerPlaceholder } from "../ui/BannerPlaceholder";
+import { ListingCover } from "../covers/ListingCover";
+import type { CoverListing } from "../covers/types";
 import { StarRating, type StarRatingCopy } from "./StarRating";
 
 /**
@@ -17,10 +18,8 @@ import { StarRating, type StarRatingCopy } from "./StarRating";
 export interface StorefrontCardData {
   /** Already-formatted title. */
   title: string;
-  /** Real image if present; otherwise the deterministic placeholder uses `seed`. */
-  imageUrl?: string | null;
-  /** Stable per listing (id or name) — drives the placeholder gradient. */
-  seed: string;
+  /** The listing, for its picture: its own image, or its made cover (covers/ListingCover). */
+  cover: CoverListing;
   /** "Design · UX" — caller joins category/sub-category. (product layout) */
   taxonomy?: string | null;
   /**
@@ -117,11 +116,9 @@ export function StorefrontCard({
   const inner = (
     <>
       <div className={`relative ${isEvent ? "aspect-[4/3]" : "aspect-[16/10]"}`}>
-        {data.imageUrl ? (
-          <img src={data.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
-        ) : (
-          <BannerPlaceholder seed={data.seed} className="absolute inset-0" />
-        )}
+        <div className="absolute inset-0">
+          <ListingCover listing={data.cover} />
+        </div>
         {mediaTopLeft && <div className="absolute left-2.5 top-2.5">{mediaTopLeft}</div>}
         {mediaTopRight && <div className="absolute right-2.5 top-2.5">{mediaTopRight}</div>}
         {mediaBottomLeft && <div className="absolute bottom-2.5 left-2.5">{mediaBottomLeft}</div>}
@@ -221,11 +218,9 @@ function MarketCard({
   const inner = (
     <>
       <div className="relative aspect-[4/3] w-full overflow-hidden" style={{ background: "rgba(128,128,128,0.04)" }}>
-        {data.imageUrl ? (
-          <img src={data.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
-        ) : (
-          <BannerPlaceholder seed={data.seed} className="absolute inset-0" />
-        )}
+        <div className="absolute inset-0">
+          <ListingCover listing={data.cover} />
+        </div>
         {mediaTopLeft && <div className="absolute left-2.5 top-2.5">{mediaTopLeft}</div>}
         {mediaTopRight && <div className="absolute right-2.5 top-2.5">{mediaTopRight}</div>}
         {mediaBottomLeft && <div className="absolute bottom-2.5 left-2.5">{mediaBottomLeft}</div>}

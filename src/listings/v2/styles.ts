@@ -535,7 +535,7 @@ a.cbtl-crumb-link:hover{opacity:.8}
 .cbtl-drw{display:flex;flex-direction:column;height:100%;min-height:0;background:var(--cbtl-page,#f7f8fa);border-left:1px solid var(--cbtl-line)}
 .cbtl-drw .cbtl-inner{padding:24px 16px}
 .cbtl-dh{display:flex;gap:14px;align-items:flex-start;padding:16px 16px 14px;background:var(--cbtl-card);border-bottom:1px solid var(--cbtl-line-soft)}
-.cbtl-dh-ph{width:60px;height:60px;flex:none;border-radius:14px;object-fit:cover;background:var(--cbtl-sand);box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.cbtl-dh-ph{display:block;width:60px;height:60px;flex:none;border-radius:14px;overflow:hidden;background:var(--cbtl-sand);box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .cbtl-dh-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
 .cbtl-dh-tt h2{margin:0;font-family:var(--cbtl-display);font-size:18px;font-weight:var(--cbtl-strong);letter-spacing:-.01em;line-height:1.2;text-wrap:balance}
 .cbtl-dh-who{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--cbtl-muted);min-width:0}

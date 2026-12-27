@@ -5,23 +5,29 @@ import { StorefrontCard, ListingReviewCard, type StorefrontCardData } from "../c
 
 const DATA: StorefrontCardData = {
   title: "Notion Productivity Template",
-  seed: "seed-1",
+  cover: { kind: "digital", id: "p-1", name: "Notion Productivity Template" },
   taxonomy: "Design · UX",
   priceLabel: "€25.00",
   meta: "Digital product",
 };
 
 describe("StorefrontCard", () => {
-  it("renders title, taxonomy, price and falls back to the placeholder with no image", () => {
+  it("renders title, taxonomy, price, and the made cover when the listing has no picture", () => {
     const { container } = render(<StorefrontCard data={DATA} />);
-    expect(screen.getByText("Notion Productivity Template")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Notion Productivity Template" })).toBeInTheDocument();
     expect(screen.getByText("Design · UX")).toBeInTheDocument();
     expect(screen.getByText("€25.00")).toBeInTheDocument();
-    expect(container.querySelector("img")).toBeNull(); // no imageUrl → placeholder, not <img>
+    expect(container.querySelector("[data-cover]")).not.toBeNull();
+    expect(container.querySelector("img")).toBeNull();
   });
-  it("uses the real image when given", () => {
-    const { container } = render(<StorefrontCard data={{ ...DATA, imageUrl: "https://x/i.jpg" }} />);
-    expect(container.querySelector("img")).not.toBeNull();
+  it("uses the listing's own picture when it has one", () => {
+    const { container } = render(<StorefrontCard data={{ ...DATA, cover: { ...DATA.cover, cardImageUrl: "https://x/i.jpg" } }} />);
+    expect(container.querySelector("img")?.getAttribute("src")).toBe("https://x/i.jpg");
+    expect(container.querySelector("[data-cover]")).toBeNull();
+  });
+  it("draws the made cover in the event layout too", () => {
+    const { container } = render(<StorefrontCard variant="event" data={{ ...DATA, cover: { kind: "event", id: "e-1", name: "Supper club", startDate: null } }} />);
+    expect(container.querySelector("[data-cover]")).not.toBeNull();
   });
 });
 
@@ -58,7 +64,7 @@ describe("ListingReviewCard (the /marketplace card with the reviewer's layer)", 
 
   it("makes the WHOLE card the link when given an href (title is inside the <a>)", () => {
     render(<ListingReviewCard {...base} reviewHref="/community/learning/requests/abc" />);
-    const cardLink = screen.getByText(DATA.title).closest("a");
+    const cardLink = screen.getByRole("heading", { name: DATA.title }).closest("a");
     expect(cardLink).toHaveAttribute("href", "/community/learning/requests/abc");
     // The footer action is illustrative, not its own link — it resolves to the SAME
     // card link, i.e. there is no nested anchor.
@@ -68,7 +74,7 @@ describe("ListingReviewCard (the /marketplace card with the reviewer's layer)", 
   it("renders a static card (no link) in button mode, firing onReview", async () => {
     const onReview = vi.fn();
     render(<ListingReviewCard {...base} onReview={onReview} />);
-    expect(screen.getByText(DATA.title).closest("a")).toBeNull(); // not a link
+    expect(screen.getByRole("heading", { name: DATA.title }).closest("a")).toBeNull(); // not a link
     await userEvent.click(screen.getByText("Review request"));
     expect(onReview).toHaveBeenCalledOnce();
   });

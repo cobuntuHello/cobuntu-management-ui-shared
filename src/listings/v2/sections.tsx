@@ -33,6 +33,8 @@ import type { ListingTransport } from "./transport";
 import type { BookingView, ListingMoney, MoneyLine, Package, Proposal, Seat, Topic } from "./types";
 import { Avatar, FallbackImg, ICON, Icon, StripeGlyph, personAvatarCandidates } from "./ui";
 import { useListingSheet } from "./useListingSheet";
+import { ListingCover } from "../../covers/ListingCover";
+import type { CoverListing } from "../../covers/types";
 
 export type SectionId = "overview" | "earnings" | "negotiation";
 export const SECTIONS: SectionId[] = ["overview", "earnings", "negotiation"];
@@ -793,7 +795,7 @@ function InfoRow({ icon, label, children, muted }: { icon: string; label?: strin
     );
 }
 
-export function OverviewSection({ say, kind, item, m, listingPrice, owner, createdAt, tz, booking, room, facts, onChangeRequest }: {
+export function OverviewSection({ say, kind, item, m, listingPrice, owner, cover, createdAt, tz, booking, room, facts, onChangeRequest }: {
     say: Say; kind: "event" | "product"; item: any; m: ListingMoney | null;
     listingPrice?: { amount: number; currency: string } | null;
     /**
@@ -802,6 +804,8 @@ export function OverviewSection({ say, kind, item, m, listingPrice, owner, creat
      * request (seen live: "Buntu" on Finance Social Club's own event).
      */
     owner: null | { community: boolean; name: string; id?: string | null; usertag?: string | null; image?: string | null };
+    /** Shown when the item has no photo of its own: its made cover. */
+    cover: CoverListing | null;
     createdAt?: string | null; tz?: string; booking: BookingView | null; room: string | null;
     /** What the seller told the venue, grouped: [title, [label, value][]][]. */
     facts: Array<{ title: string; rows: Array<[string, unknown]> }>;
@@ -852,7 +856,7 @@ export function OverviewSection({ say, kind, item, m, listingPrice, owner, creat
             <div className="cbtl-ov-top">
                 <div className="cbtl-ov-media">
                     <div className="cbtl-ov-photo">
-                        {images.length > 0 ? <img src={images[at] ?? images[0]} alt={item?.name ?? ""} /> : <Icon d={ICON.request} size={40} stroke={1.3} />}
+                        {images.length > 0 ? <img src={images[at] ?? images[0]} alt={item?.name ?? ""} /> : cover ? <ListingCover listing={cover} alt={item?.name ?? undefined} /> : <Icon d={ICON.request} size={40} stroke={1.3} />}
                         {images.length > 1 && (
                             <>
                                 <span className="cbtl-ov-count"><Icon d="M3 3h18v18H3zM8.5 7a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM21 15l-5-5L5 21" size={12} stroke={2} />{say("ovPhotoCount", { n: at + 1, count: images.length })}</span>
