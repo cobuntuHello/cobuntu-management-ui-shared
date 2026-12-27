@@ -14,47 +14,12 @@
  *   stampAlpha    which parts of a logo become ink when it is printed
  */
 
-export type Rgb = [number, number, number];
+import { contrast, hexToRgb, type Rgb } from "../../lib/color";
 
 /** The banner's inks, in order of preference. Gold is the one today's banner already uses. */
 export const INK_GOLD = "#e0a94e";
 export const INK_CREAM = "#f6efe3";
 export const INK_DARK = "#191714";
-
-export function hexToRgb(hex: string): Rgb | null {
-    const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
-    if (!m) return null;
-    const h = m[1].length === 3 ? m[1].split("").map((c) => c + c).join("") : m[1];
-    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
-}
-
-/**
- * A computed CSS colour ("rgb(107, 35, 22)", "rgba(0, 0, 0, 0)", "#6b2316")
- * as RGB; null when it is see-through or not a colour we can read (then the
- * banner keeps its default ink).
- */
-export function parseCssColor(value: string | null | undefined): Rgb | null {
-    if (!value) return null;
-    const v = value.trim();
-    if (v.startsWith("#")) return hexToRgb(v);
-    const m = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+([\d.]+%?))?\s*\)$/i.exec(v);
-    if (!m) return null;
-    if (m[4] != null) {
-        const a = m[4].endsWith("%") ? parseFloat(m[4]) / 100 : parseFloat(m[4]);
-        if (a < 0.5) return null;
-    }
-    return [Math.round(+m[1]), Math.round(+m[2]), Math.round(+m[3])];
-}
-
-function luminance([r, g, b]: Rgb): number {
-    const ch = (c: number) => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
-    return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b);
-}
-
-export function contrast(a: Rgb, b: Rgb): number {
-    const la = luminance(a), lb = luminance(b);
-    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
-}
 
 /**
  * The one ink for a ground: gold whenever it reads (4.5:1, body-text

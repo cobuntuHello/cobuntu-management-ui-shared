@@ -28,7 +28,7 @@
  */
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useScrollLock } from "../../ui/useScrollLock";
-import { contrast, parseCssColor } from "./bannerInk";
+import { contrast, parseCssColor } from "../../lib/color";
 import type { Say } from "./copy";
 import { money, percent } from "./format";
 import type { Parties } from "./MoneyStep";

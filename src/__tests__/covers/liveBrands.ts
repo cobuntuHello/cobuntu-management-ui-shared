@@ -1,0 +1,45 @@
+import type { CoverBrand } from "../../covers";
+
+/**
+ * The colours of every community live on 27 Dec 2026 (themeConfig). Covers
+ * must print readable ink on all of them, light pages and dark ones.
+ */
+export const LIVE_BRANDS: readonly CoverBrand[] = [
+    { brandColor: "#e09a4e", accentColor: "#e09a4e", bgColor: "#0d0d0d", textColor: "#f2f2ef" },
+    { brandColor: "#D4AF37", accentColor: "#F2D47E", bgColor: "#0A0A0A", textColor: "#E0E0E0" },
+    { brandColor: "#ce8147" },
+    { brandColor: "#0e80f6", bgColor: "#ffffff", textColor: "#22303f" },
+    { brandColor: "#00dbdb", accentColor: "#b688fe", bgColor: "#040e1a", textColor: "#edf3f7" },
+    { brandColor: "#9288ff", accentColor: "#e85d4e", bgColor: "#fcf7f3", textColor: "#030d32" },
+    { brandColor: "#F598FF", accentColor: "#94ABF9", bgColor: "#171D3A", textColor: "#F2F4FB" },
+    { brandColor: "#1e1b18", accentColor: "#e4572e", bgColor: "#f4efe6", textColor: "#1e1b18" },
+    { brandColor: "#0f3d3e", accentColor: "#e8a33d", bgColor: "#f6f3ee", textColor: "#1f2a2a" },
+    { brandColor: "#f26b4f", accentColor: "#f26b4f", bgColor: "#0f1626", textColor: "#f2efe9" },
+    { brandColor: "#2f4a3e", accentColor: "#c9785b", bgColor: "#f4f1ea", textColor: "#23302a" },
+    { brandColor: "#003a1f", bgColor: "#ffffff", textColor: "#1e293b" },
+    { brandColor: "#8a0ce6", accentColor: "#c8323e", bgColor: "#fffaf5", textColor: "#24102e" },
+    { brandColor: "#9E5BF1", accentColor: "#F7BE6E", bgColor: "#FFFFFF", textColor: "#301A4D" },
+    { brandColor: "#6B2316", accentColor: "#6B2316", bgColor: "#FFFFFF", textColor: "#0A0A0A" },
+    { brandColor: "#1a1a1a", accentColor: "#a855f7", bgColor: "#ffffff", textColor: "#111827" },
+    { brandColor: "#ffff00", accentColor: "#9966ff", bgColor: "#000000", textColor: "#ffffff" },
+    { brandColor: "#ffff00", accentColor: "#9966ff", bgColor: "#000000", textColor: "#ffffff" },
+    { brandColor: "#812926", accentColor: "#FFD546", bgColor: "#FFFFFF", textColor: "#111111" },
+    { brandColor: "#c2856b", accentColor: "#9b6973", bgColor: "#f4efeb", textColor: "#3b3535" },
+    { brandColor: "#060633", accentColor: "#FFB522", bgColor: "#F9F9F9", textColor: "#1C1C3A" },
+    { brandColor: "#f2f0ea", accentColor: "#d9d6cf", bgColor: "#0b0b0c", textColor: "#e9e7e2" },
+    { brandColor: "#8a6236", accentColor: "#b08d57", bgColor: "#faf6ef", textColor: "#2a2320" },
+    { brandColor: "#2E6D4F", accentColor: "#D789CA", bgColor: "#F1ECDA", textColor: "#292929" },
+    { brandColor: "#FFD018", accentColor: "#FFD018", bgColor: "#1A1A1A", textColor: "#F5F5F5" },
+    { brandColor: "#4169e1", bgColor: "#ffffff", textColor: "#10203b" },
+    { brandColor: "#000520", accentColor: "#fb2c36", bgColor: "#f8f6f4", textColor: "#000520" },
+    { brandColor: "#3d5c48", accentColor: "#ef8234", bgColor: "#fff8f1", textColor: "#081e08" },
+    { brandColor: "#1b2939", accentColor: "#5dadea", bgColor: "#f8f9fa", textColor: "#333333" },
+    { brandColor: "#ffa01a", bgColor: "#ffffff", textColor: "#323232" },
+    { brandColor: "#b92764", bgColor: "#faf7f0", textColor: "#1a202c" },
+    { brandColor: "#068c8a", bgColor: "#f6f7f8", textColor: "#003133" },
+    { brandColor: "#6E1A2B", accentColor: "#6E1A2B", bgColor: "#F4F4F2", textColor: "#0A0A0B" },
+    { brandColor: "#3d5c48", accentColor: "#ef8234", bgColor: "#fff8f1", textColor: "#081e08" },
+    { brandColor: "#178784", accentColor: "#ffba3f", bgColor: "#fcfbf6", textColor: "#193e4e" },
+    { brandColor: "#9E1B32", accentColor: "#c05070", bgColor: "#FBECEE", textColor: "#0D0D0D" },
+    { brandColor: "#212121", bgColor: "#ffffff", textColor: "#383b3d" },
+];
