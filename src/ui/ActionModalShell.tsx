@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { usePortalTarget } from "./portalContainer";
 import { ModalIconWell, ModalCloseButton } from "./ModalShell";
 import { useSheet } from "./useSheet";
+import { DiscardPrompt } from "./DiscardPrompt";
 
 /**
  * The full-bleed-on-mobile action modal used by every "do something to people"
@@ -41,8 +42,9 @@ import { useSheet } from "./useSheet";
  *   - Outside-click on backdrop (desktop only)
  *   - Drag-down past 80px on mobile (handled inside the shell)
  *   - Unsaved-changes guard via `unsavedCount` — when > 0, any dismiss path
- *     confirms first, using `unsavedMessage` so the wording can name whatever
- *     the consumer actually has staged.
+ *     asks first in `DiscardPrompt`, using `unsavedMessage` so the wording can
+ *     name whatever the consumer actually has staged. Never the browser's own
+ *     confirm (`__tests__/no-browser-dialogs.test.ts`).
  */
 export interface ActionModalShellProps {
     title: string;
@@ -71,6 +73,16 @@ function defaultUnsavedMessage(count: number, tChrome: (k: string, v?: Record<st
     return tChrome("unsavedRecipients", { count });
 }
 
+/**
+ * "You have 2 recipients staged. Discard and close?" in the window's two parts:
+ * the question is the title and what comes before it explains it. Anything else
+ * goes under the window's own title, whole.
+ */
+export function splitUnsaved(text: string): { title?: string; message: string } {
+    const m = /^(.*[.\u3002])\s*([^.\u3002]+[?\uFF1F;])$/s.exec(text.trim());
+    return m ? { title: m[2].trim(), message: m[1].trim() } : { message: text };
+}
+
 export function ActionModalShell({
     title,
     subtitle,
@@ -85,15 +97,22 @@ export function ActionModalShell({
     const portalTarget = usePortalTarget();
     const tChrome = useSharedT("shared.managementUi.modalChrome");
     const unsavedMessage = unsavedMessageProp ?? ((count: number) => defaultUnsavedMessage(count, tChrome));
+    const [asking, setAsking] = React.useState(false);
     const sheet = useSheet({
         open: isOpen,
         onClose,
-        canDismiss: () => unsavedCount === 0 || window.confirm(unsavedMessage(unsavedCount)),
+        canDismiss: () => {
+            // Escape while the question is up lands here too, and means "keep editing".
+            if (unsavedCount > 0) setAsking((was) => !was);
+            return unsavedCount === 0;
+        },
     });
+    // Closed or emptied underneath the question: there is nothing left to ask.
+    if (asking && (!isOpen || unsavedCount === 0)) setAsking(false);
 
     if (!sheet.mounted || typeof document === "undefined" || !portalTarget) return null;
 
-    return createPortal(
+    const shell = createPortal(
         <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center" aria-modal="true" role="dialog">
             {/* Backdrop */}
             <div ref={sheet.scrimRef} onClick={sheet.dismiss} className="absolute inset-0 bg-black/40 sm:backdrop-blur-md" />
@@ -136,5 +155,16 @@ export function ActionModalShell({
             </div>
         </div>,
         portalTarget,
+    );
+    return (
+        <>
+            {shell}
+            <DiscardPrompt
+                open={asking}
+                {...splitUnsaved(unsavedMessage(unsavedCount))}
+                onCancel={() => setAsking(false)}
+                onConfirm={() => { setAsking(false); sheet.leave(); }}
+            />
+        </>
     );
 }
