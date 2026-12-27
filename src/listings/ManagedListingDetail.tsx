@@ -19,6 +19,7 @@ import {
   type ListingState,
 } from "./manageListingRows";
 import { isAwaitingReview, ownerListingActions, reviewerListingActions } from "./listingTransitions";
+import { useSheet } from "../ui/useSheet";
 
 /**
  * One listing, in full: its terms, its thread, and the levers its owner holds.
@@ -1586,24 +1587,25 @@ function ConfirmAction({
   onClose: () => void;
   t: (key: string, vars?: Record<string, unknown>) => string;
 }) {
-  useScrollLock(true);
+  const sheet = useSheet({ open: true, onClose, busy });
   return createPortal(
-    <div
-      className="fixed inset-0 z-[120] flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4"
-      onClick={onClose}
-    >
+    <div className="fixed inset-0 z-[120] flex items-end justify-center p-0 sm:items-center sm:p-4">
+      <div ref={sheet.scrimRef} className="absolute inset-0 bg-black/40" onClick={sheet.dismiss} aria-hidden />
       {/*
         * Bottom sheet on a phone, centred card above it. A centred dialog on a
         * small screen puts the confirm button under the thumb's reach and the
         * cancel above it, which is the wrong way round for the one that undoes.
         */}
       <div
-        className="w-full overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:w-[420px] sm:rounded-2xl"
-        onClick={(e) => e.stopPropagation()}
+        ref={sheet.panelRef}
+        className="relative w-full overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:w-[420px] sm:rounded-2xl"
         role="dialog"
         aria-modal="true"
       >
-        <div className="px-5 pb-4 pt-5 sm:px-6 sm:pt-6">
+        <div className="flex justify-center pt-2.5 sm:hidden" aria-hidden>
+          <span className="h-1 w-9 rounded-full bg-zinc-300" />
+        </div>
+        <div className="px-5 pb-4 pt-3 sm:px-6 sm:pt-6">
           <div className="flex items-center gap-3">
             <ModalIconWell>{danger ? <TriangleAlert /> : <CircleHelp />}</ModalIconWell>
             <h3 className="min-w-0 text-[15px] font-semibold text-zinc-900">{title}</h3>
@@ -1627,7 +1629,7 @@ function ConfirmAction({
             */}
           <button
             type="button"
-            onClick={onClose}
+            onClick={sheet.dismiss}
             className="w-full cursor-pointer rounded-lg bg-zinc-100 px-4 py-2.5 text-[13px] font-semibold text-zinc-700 hover:bg-zinc-200"
           >
             {t("counterCancel")}

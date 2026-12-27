@@ -3,7 +3,6 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { usePortalTarget } from "../ui/portalContainer";
-import { useScrollLock } from "../ui/useScrollLock";
 import { LAYERS } from "../ui/layers";
 import { MarkdownEditor } from "./MarkdownEditor";
 import { ImageCropForm } from "./ImageCropModal";
@@ -11,6 +10,7 @@ import { ImageCropHostContext, type ImageCropHost, type ImageCropRequest } from 
 import { AlignLeft, Crop } from "lucide-react";
 import { useSharedT } from "../i18n";
 import { ModalIconWell, ModalCloseButton, MODAL_BUTTON_PRIMARY, MODAL_BUTTON_PRIMARY_STYLE, MODAL_BUTTON_SECONDARY, MODAL_BUTTON_SECONDARY_STYLE } from "../ui/ModalShell";
+import { useSheet } from "../ui/useSheet";
 
 /**
  * The one "write a description" dialog for events, products and courses.
@@ -95,7 +95,6 @@ export function DescriptionDialog({
 }: DescriptionDialogProps) {
   const tChrome = useSharedT("shared.managementUi.modalChrome");
   const portalTarget = usePortalTarget();
-  useScrollLock(open);
   const [draft, setDraft] = React.useState(value);
   // The image being cropped, when the window is on its second step; and whether one is being stored.
   const [crop, setCrop] = React.useState<ImageCropRequest | null>(null);
@@ -119,7 +118,8 @@ export function DescriptionDialog({
     const id = requestAnimationFrame(() => {
       const ta = panelRef.current?.querySelector("textarea");
       if (!ta) return;
-      ta.focus();
+      // The panel is still sliding up: scrolling to it now would shift the whole window.
+      ta.focus({ preventScroll: true });
       const end = ta.value.length;
       ta.setSelectionRange(end, end);
     });
@@ -128,6 +128,14 @@ export function DescriptionDialog({
 
   const dirty = draft !== value;
 
+  // A stray tap or pull must not drop the crop step or typed text; Cancel and the X do.
+  const sheet = useSheet({ open, onClose: onCancel, busy, canDismiss: () => !dirty && !crop, escape: false });
+  const { panelRef: sheetRef, dismiss, leave } = sheet;
+  const setPanel = React.useCallback((el: HTMLDivElement | null) => {
+    panelRef.current = el;
+    return sheetRef(el);
+  }, [sheetRef]);
+
   React.useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -135,20 +143,20 @@ export function DescriptionDialog({
       if (e.key !== "Escape" || e.defaultPrevented) return;
       // On the crop step Esc goes back to writing, never out of the dialog.
       if (crop) { e.preventDefault(); crop.onCancel(); setCrop(null); return; }
-      if (!dirty) onCancel();
+      dismiss();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, dirty, onCancel, crop]);
+  }, [open, crop, dismiss]);
 
-  if (!open || typeof document === "undefined" || !portalTarget) return null;
+  if (!sheet.mounted || typeof document === "undefined" || !portalTarget) return null;
 
   const muted = "color-mix(in srgb, var(--text-color, #18181b) 55%, transparent)";
 
   return createPortal(
     <div
       data-testid="description-dialog-backdrop"
-      className="fixed inset-x-0 flex items-end justify-center bg-black/40 sm:inset-y-0 sm:items-center sm:p-4"
+      className="fixed inset-x-0 flex items-end justify-center sm:inset-y-0 sm:items-center sm:p-4"
       style={{
         zIndex: LAYERS.modal,
         ...(narrow ? { top: narrow.top, height: narrow.height } : { top: 0, bottom: 0 }),
@@ -158,17 +166,17 @@ export function DescriptionDialog({
       onClick={(e) => {
         const startedHere = downOnBackdrop.current;
         downOnBackdrop.current = false;
-        // A stray click outside must not drop the crop step or the draft behind it.
-        if (startedHere && e.target === e.currentTarget && !dirty && !crop) onCancel();
+        if (startedHere && e.target === e.currentTarget) dismiss();
       }}
     >
+      <div ref={sheet.scrimRef} aria-hidden className="pointer-events-none absolute inset-0 bg-black/40" />
       <div
-        ref={panelRef}
+        ref={setPanel}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         onClick={(e) => e.stopPropagation()}
-        className="flex w-full flex-col gap-4 rounded-t-2xl px-5 pt-5 shadow-xl sm:w-[720px] sm:max-w-full sm:rounded-2xl sm:px-6"
+        className="relative flex w-full flex-col gap-4 rounded-t-2xl px-5 pt-5 shadow-xl sm:w-[720px] sm:max-w-full sm:rounded-2xl sm:px-6"
         style={{
           height: narrow ? Math.max(0, narrow.height - 12) : "min(640px, 85vh)",
           paddingBottom: "max(1.25rem, env(safe-area-inset-bottom, 0px))",
@@ -176,6 +184,9 @@ export function DescriptionDialog({
           color: "var(--text-color, #18181b)",
         }}
       >
+        <div className="-mb-2 -mt-2.5 flex shrink-0 justify-center sm:hidden" aria-hidden>
+          <span className="h-1 w-9 rounded-full" style={{ background: "color-mix(in srgb, var(--text-color, #18181b) 18%, transparent)" }} />
+        </div>
         {!crop && (
         <div className="flex shrink-0 items-start gap-3">
           <ModalIconWell><AlignLeft /></ModalIconWell>
@@ -189,7 +200,7 @@ export function DescriptionDialog({
           </div>
           {/* The X every window has. Like Cancel it is a deliberate way out,
               so it drops the draft even when something has been typed. */}
-          <ModalCloseButton onClose={onCancel} label={tChrome("close")} />
+          <ModalCloseButton onClose={leave} label={tChrome("close")} />
         </div>
         )}
 
@@ -234,7 +245,7 @@ export function DescriptionDialog({
               <>
                 <button
                   type="button"
-                  onClick={onCancel}
+                  onClick={leave}
                   className={MODAL_BUTTON_SECONDARY}
                   style={MODAL_BUTTON_SECONDARY_STYLE}
                 >
