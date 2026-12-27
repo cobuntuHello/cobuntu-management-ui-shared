@@ -4,10 +4,10 @@
  * The listing page v2's small parts: icons, party marks, the sheet and the
  * confirmation every lever goes through.
  */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { CobuntuMark } from "../ui/marks";
-import { useScrollLock } from "../../ui/useScrollLock";
 import { initials } from "./format";
+import { useListingSheet } from "./useListingSheet";
 
 export const ICON = {
     request: "M4 4h16v16H4zM4 9h16M9 4v5",
@@ -136,18 +136,11 @@ export function Avatar({ image, name, size = 28, person }: { image?: string | nu
  * Escape and the backdrop close it, unless it is busy.
  */
 export function Sheet({ title, onClose, busy, children, label }: { title: string; onClose: () => void; busy?: boolean; children: ReactNode; label?: string }) {
-    const ref = useRef<HTMLDivElement>(null);
-    useScrollLock(true);
-    useEffect(() => {
-        const prev = document.activeElement as HTMLElement | null;
-        ref.current?.focus();
-        const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !busy) onClose(); };
-        window.addEventListener("keydown", onKey);
-        return () => { window.removeEventListener("keydown", onKey); prev?.focus?.(); };
-    }, [busy, onClose]);
+    const sheet = useListingSheet(onClose, busy);
     return (
-        <div className="cbtl-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
-            <div className="cbtl-sheet" role="dialog" aria-modal="true" aria-label={label ?? title} tabIndex={-1} ref={ref}>
+        <div className="cbtl-backdrop">
+            <div className="cbtl-scrim" ref={sheet.scrimRef} onClick={sheet.dismiss} aria-hidden="true" />
+            <div className="cbtl-sheet" role="dialog" aria-modal="true" aria-label={label ?? title} tabIndex={-1} ref={sheet.ref}>
                 <h3>{title}</h3>
                 {children}
             </div>

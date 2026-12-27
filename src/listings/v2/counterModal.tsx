@@ -26,8 +26,8 @@
  * A picked card's leading icon becomes the check (Diogo's rule: no corner
  * badges); its title stays the package's name.
  */
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { useScrollLock } from "../../ui/useScrollLock";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useSheet } from "../../ui/useSheet";
 import { contrast, parseCssColor } from "../../lib/color";
 import type { Say } from "./copy";
 import { money, percent } from "./format";
@@ -105,19 +105,17 @@ export function CounterModal({
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
     const ref = useRef<HTMLDivElement>(null);
-    useScrollLock(true);
+    const { panelRef, scrimRef, dismiss } = useSheet({ open: true, onClose, busy });
+    const setPanel = useCallback((el: HTMLDivElement | null) => {
+        ref.current = el;
+        return panelRef(el);
+    }, [panelRef]);
 
-    // Focus the window, Escape closes, focus goes back: as every sheet here.
-    // Once, on open: the host passes a new onClose every render, and re-running
-    // this on each one would pull focus out of the commission field mid-typing.
-    const live = useRef({ busy, onClose });
-    live.current = { busy, onClose };
+    // Focus the window on open, and what opened it on close.
     useEffect(() => {
         const prev = document.activeElement as HTMLElement | null;
-        ref.current?.focus();
-        const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !live.current.busy) live.current.onClose(); };
-        window.addEventListener("keydown", onKey);
-        return () => { window.removeEventListener("keydown", onKey); prev?.focus?.(); };
+        ref.current?.focus({ preventScroll: true });
+        return () => { prev?.focus?.(); };
     }, []);
 
     // Where one sale goes at the picked terms. A rate waits for a pause in the
@@ -164,9 +162,10 @@ export function CounterModal({
     const preview = shown?.m ?? null;
     const style = { "--cbtk-c": accent, "--cbtk-on": accentOn } as CSSProperties;
     return (
-        <div className="cbtk-back" style={style} onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
+        <div className="cbtk-back" style={style}>
             <style>{COUNTER_CSS}</style>
-            <div className="cbtk" role="dialog" aria-modal="true" aria-labelledby="cbtk-t" tabIndex={-1} ref={ref}>
+            <div className="cbtk-scrim" ref={scrimRef} onClick={dismiss} aria-hidden="true" />
+            <div className="cbtk" role="dialog" aria-modal="true" aria-labelledby="cbtk-t" tabIndex={-1} ref={setPanel}>
                 <span className="cbtk-aura" aria-hidden="true" />
                 <span className="cbtk-grab" aria-hidden="true" />
                 <div className="cbtk-body">
@@ -176,7 +175,7 @@ export function CounterModal({
                             <h2 id="cbtk-t">{seat === "seller" ? say("cmTitleSeller", { who }) : say("cmTitle", { who })}</h2>
                             <p>{say("cmSub", { who, now: nowLabel })}</p>
                         </span>
-                        <button type="button" className="cbtk-x" aria-label={say("cancel")} onClick={onClose} disabled={busy}>
+                        <button type="button" className="cbtk-x" aria-label={say("cancel")} onClick={dismiss} disabled={busy}>
                             <span><Icon d="M18 6L6 18M6 6l12 12" size={15} stroke={2} /></span>
                         </button>
                     </div>
@@ -248,7 +247,7 @@ export function CounterModal({
                     {error && <span className="cbtk-err" role="alert">{error}</span>}
                 </div>
                 <div className="cbtk-foot">
-                    <button type="button" className="cbtk-btn" onClick={onClose} disabled={busy}>{say("cancel")}</button>
+                    <button type="button" className="cbtk-btn" onClick={dismiss} disabled={busy}>{say("cancel")}</button>
                     <button type="button" className="cbtk-btn" data-kind="primary" disabled={!ready || busy} onClick={() => void send()}>
                         <Icon d={SEND} size={16} stroke={2} />{sendLabel}
                     </button>
@@ -264,8 +263,9 @@ export function CounterModal({
  * Motion is decoration: reduced motion leaves the same window, still.
  */
 export const COUNTER_CSS = `
-.cbtk-back{position:fixed;inset:0;z-index:130;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.4);backdrop-filter:blur(8px);--cbtk-edge:color-mix(in srgb,var(--cbtk-c) 78%,#000);--cbtk-wash:color-mix(in srgb,var(--cbtk-c) 9%,#fff);--cbtk-line:#efe6dd}
-.cbtk{position:relative;width:600px;max-width:100%;max-height:min(90vh,900px);display:flex;flex-direction:column;overflow:hidden;background:#fff;border-radius:16px;border:1px solid rgba(21,21,21,.08);box-shadow:0 1px 3px #00000005,0 2px 7px #00000008,0 3px 14px #0000000a,0 7px 29px #0000000d,0 20px 80px #0000000f;color:#151515;outline:none;animation:cbtk-rise .3s cubic-bezier(.2,.8,.2,1) both;font-family:var(--cbtl-body,inherit)}
+.cbtk-back{position:fixed;inset:0;z-index:130;display:flex;align-items:center;justify-content:center;padding:24px;--cbtk-edge:color-mix(in srgb,var(--cbtk-c) 78%,#000);--cbtk-wash:color-mix(in srgb,var(--cbtk-c) 9%,#fff);--cbtk-line:#efe6dd}
+.cbtk-scrim{position:absolute;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(8px)}
+.cbtk{position:relative;width:600px;max-width:100%;max-height:min(90vh,900px);display:flex;flex-direction:column;overflow:hidden;background:#fff;border-radius:16px;border:1px solid rgba(21,21,21,.08);box-shadow:0 1px 3px #00000005,0 2px 7px #00000008,0 3px 14px #0000000a,0 7px 29px #0000000d,0 20px 80px #0000000f;color:#151515;outline:none;font-family:var(--cbtl-body,inherit)}
 .cbtk-aura{position:absolute;left:-90px;top:-130px;width:460px;height:320px;pointer-events:none;filter:blur(36px);display:none}
 .cbtk-grab{display:none}
 .cbtk-body{position:relative;flex:1;min-height:0;overflow-y:auto;padding:28px 28px 22px;display:flex;flex-direction:column;gap:14px}
@@ -323,7 +323,7 @@ export const COUNTER_CSS = `
    container of its own. */
 @media (max-width:639px){
 .cbtk-back{padding:0;align-items:stretch}
-.cbtk{width:100%;max-height:none;height:100%;border-radius:0;animation-name:cbtk-up}
+.cbtk{width:100%;max-height:none;height:100%;border-radius:0}
 .cbtk-grab{display:block;position:relative;align-self:center;margin-top:8px;width:48px;height:4px;border-radius:2px;background:#d4d4d8}
 .cbtk-body{padding:8px 16px 18px}
 .cbtk-rate{padding:0 14px 14px}
@@ -333,6 +333,5 @@ export const COUNTER_CSS = `
 .cbtk-foot{flex-direction:column-reverse;padding:14px 16px max(22px,env(safe-area-inset-bottom))}
 .cbtk-btn{width:100%}
 }
-@keyframes cbtk-up{from{transform:translateY(100%)}}
 @media (prefers-reduced-motion:reduce){.cbtk,.cbtk *{animation:none!important;transition:none!important}}
 `;
