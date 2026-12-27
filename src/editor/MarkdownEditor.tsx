@@ -5,6 +5,7 @@ import { Image as ImageIcon, X } from "lucide-react";
 import { useSharedT } from "../i18n";
 import type { PersonSearchResult } from "../lib/searchPeople";
 import { useRichTextServices, ImageUploadError } from "./RichTextServices";
+import { ImageCropModal } from "./ImageCropModal";
 import {
   mentionQueryAt, mentionLabel, insertImage, mentionsToDisplay, displayToMentions, displayMentionPattern,
   imagesToDisplay, displayToImages, removeImageAt, toMarkdownSource,
@@ -291,6 +292,9 @@ export function MarkdownEditor({
   // ── Image state ──
   const [uploading, setUploading] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
+  // The image just chosen, waiting in the crop window. Nothing uploads until Apply;
+  // the caret is kept because focus leaves the textarea while the window is open.
+  const [pendingImage, setPendingImage] = useState<{ file: File; caret: number } | null>(null);
 
   // Grows with content up to MAX_GROW_PX (a nicer typing feel than a rigid
   // fixed-height box from the first keystroke), then stops and scrolls
@@ -424,17 +428,25 @@ export function MarkdownEditor({
     if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); pick(people[active]); }
   };
 
-  const addImage = async (file: File | null | undefined) => {
-    if (!file || !canImage || uploading) return;
+  // Choosing, pasting and dropping all end here. The type check stays first, so a
+  // refused file never opens the window; an accepted one opens it (the crop step,
+  // decided 2026-12-27: right after choosing, before anything uploads).
+  const addImage = (file: File | null | undefined) => {
+    if (!file || !canImage || uploading || pendingImage) return;
     if (!ACCEPTED_IMAGES.split(",").includes(file.type)) {
       setImageError(t("unsupportedImage"));
       return;
     }
     setImageError(null);
+    setPendingImage({ file, caret: caretRef.current });
+  };
+
+  const uploadImage = async (file: File, caret: number) => {
+    setImageError(null);
     setUploading(true);
     try {
       const url = await services.uploadImage!(file);
-      const next = insertImage(display, caretRef.current, url);
+      const next = insertImage(display, caret, url);
       if (!commit(next.text)) {
         setImageError(t("noRoomForImage"));
         return;
@@ -517,12 +529,12 @@ export function MarkdownEditor({
           onBlur={() => { setFocused(false); setTimeout(() => setMentionAt(null), 150); onBlur?.(); }}
           onPaste={(e) => {
             const img = canImage ? imageFrom(e.clipboardData?.files) : null;
-            if (img) { e.preventDefault(); void addImage(img); }
+            if (img) { e.preventDefault(); addImage(img); }
           }}
           onDragOver={(e) => { if (canImage && e.dataTransfer?.types?.includes("Files")) e.preventDefault(); }}
           onDrop={(e) => {
             const img = canImage ? imageFrom(e.dataTransfer?.files) : null;
-            if (img) { e.preventDefault(); void addImage(img); }
+            if (img) { e.preventDefault(); addImage(img); }
           }}
           placeholder={placeholder}
           disabled={disabled}
@@ -620,7 +632,7 @@ export function MarkdownEditor({
                 type="file"
                 accept={ACCEPTED_IMAGES}
                 className="hidden"
-                onChange={(e) => { void addImage(e.target.files?.[0]); e.target.value = ""; }}
+                onChange={(e) => { addImage(e.target.files?.[0]); e.target.value = ""; }}
               />
             </>
           )}
@@ -636,6 +648,18 @@ export function MarkdownEditor({
           counter
         )}
       </div>
+
+      {pendingImage && (
+        <ImageCropModal
+          file={pendingImage.file}
+          onCancel={() => setPendingImage(null)}
+          onApply={(cut) => {
+            const { caret } = pendingImage;
+            setPendingImage(null);
+            void uploadImage(cut, caret);
+          }}
+        />
+      )}
     </div>
   );
 }

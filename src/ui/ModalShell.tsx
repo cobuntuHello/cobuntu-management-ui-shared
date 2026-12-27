@@ -55,6 +55,14 @@ export interface ModalShellProps {
    *  title; everywhere else it sits in a grey well to the left of the title, so
    *  every window says at a glance what it is about. */
   icon?: React.ReactNode;
+  /**
+   * On a phone (under 640px) the window rises from the bottom edge as a
+   * drawer, full width with rounded top corners, instead of floating in the
+   * middle. From 640px up it is the centered window it always was. Off by
+   * default so every existing dialog looks exactly as before; the image crop
+   * window opts in (pair it with a `width` like "w-full sm:w-[640px]").
+   */
+  sheetOnPhone?: boolean;
 }
 
 /**
@@ -134,6 +142,7 @@ export function ModalShell({
   className,
   plain = false,
   icon,
+  sheetOnPhone = false,
 }: ModalShellProps) {
   // Inside a v2 create wizard every window takes the playful look.
   const v2 = useV2Window();
@@ -173,7 +182,10 @@ export function ModalShell({
        * to. The numbers now live together in ui/layers.ts -- LAYERS.modal is
        * this one, LAYERS.popoverInModal is what a calendar takes.
        */
-      className="fixed inset-0 bg-black/40 flex items-center justify-center z-[120] p-4"
+      className={cn(
+        "fixed inset-0 bg-black/40 flex justify-center z-[120]",
+        sheetOnPhone ? "items-end p-0 sm:items-center sm:p-4" : "items-center p-4",
+      )}
       data-testid="modal-backdrop"
       /*
        * Dismiss only on a click that STARTED and ended on the backdrop.
@@ -197,7 +209,11 @@ export function ModalShell({
     >
       <div
         className={cn(
-          v2 ? "rounded-[22px] shadow-2xl flex flex-col cw2-shell" : "rounded-xl shadow-xl flex flex-col",
+          v2
+            ? "rounded-[22px] shadow-2xl flex flex-col cw2-shell"
+            : sheetOnPhone
+              ? "rounded-t-2xl sm:rounded-xl shadow-xl flex flex-col"
+              : "rounded-xl shadow-xl flex flex-col",
           widthClass,
           className,
         )}
@@ -257,7 +273,10 @@ export function ModalShell({
 
         {footer && (
           <footer
-            className={v2 ? "px-7 py-4 rounded-b-[22px] border-t border-[#ececee] bg-white" : `px-6 py-4 rounded-b-xl ${plain ? "pt-2" : "border-t"}`}
+            className={v2
+              ? "px-7 py-4 rounded-b-[22px] border-t border-[#ececee] bg-white"
+              // A drawer sits on the screen's bottom edge: square corners there, and clear of the home indicator.
+              : `px-6 py-4 ${sheetOnPhone ? "sm:rounded-b-xl pb-[max(1rem,env(safe-area-inset-bottom))]" : "rounded-b-xl"} ${plain ? "pt-2" : "border-t"}`}
             style={plain || v2 ? undefined : {
               borderColor: "color-mix(in srgb, var(--text-color, #18181b) 10%, transparent)",
               background: "color-mix(in srgb, var(--text-color, #18181b) 3%, transparent)",
