@@ -664,6 +664,8 @@ export const LISTING_PAGE_COPY = {
     // the strip
     msPackage: "Your package",
     msTerms: "Your terms",
+    /** The terms tile while this seat's own new terms wait for an answer. */
+    msAskedNow: "{now}, you asked {terms}",
     msNotAgreed: "Not agreed yet",
     // In place of "Not agreed yet" where there is nothing to agree.
     msOwnNoCommission: "No commission, your own listing",

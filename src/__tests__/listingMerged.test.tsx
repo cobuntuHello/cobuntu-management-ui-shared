@@ -411,6 +411,54 @@ describe("the community's seat beside the chat", () => {
     });
 });
 
+/*
+ * Pathseekers, 27 Dec 2026: the leader asked a member's pending product for
+ * 7%. The footer said "Waiting for Jamie Joana", but the banner still said
+ * "Waiting for Pathseekers" and the terms "0%", so she sent it six times.
+ */
+describe("the community's own terms, waiting on the seller", () => {
+    const pending = (t: ReturnType<typeof pbn>) => {
+        const base = t.listing;
+        t.listing = vi.fn(async () => ({ ...(await base()), status: "PENDING", approvedAt: null, commissionRate: 0, packageId: null, package: null }));
+        return t;
+    };
+    const mine = { id: "p2", status: "PENDING", commissionRate: "7.00", createdAt: "2026-12-26T11:10:46Z", package: null, proposedByUserId: "leader" };
+    const theirs = { id: "p1", status: "SUPERSEDED", commissionRate: "0.00", createdAt: "2026-12-03T13:26:02Z", package: null, proposedByUserId: "hub" };
+
+    it("says on the tracker whom it waits on", () => {
+        const steps = trackSteps(say, {
+            kind: "product", course: false, status: "PENDING", isHidden: false, createdAt: "2026-12-03T13:26:02Z", approvedAt: null,
+            packageName: null, community: "Pathseekers", sold: 0, capacity: null, startDate: null, now: Date.parse("2026-12-27T12:00:00Z"),
+            waitingOn: "Jamie Joana",
+        });
+        expect(steps.find((x) => x.key === "approved")?.sub).toBe("Waiting for Jamie Joana");
+        const before = trackSteps(say, {
+            kind: "product", course: false, status: "PENDING", isHidden: false, createdAt: "2026-12-03T13:26:02Z", approvedAt: null,
+            packageName: null, community: "Pathseekers", sold: 0, capacity: null, startDate: null, now: Date.parse("2026-12-27T12:00:00Z"),
+        });
+        expect(before.find((x) => x.key === "approved")?.sub).toBe("Waiting for Pathseekers");
+    });
+
+    it("reads as sent everywhere on the reviewer's page, not only in the footer", async () => {
+        const t = pending(pbn("community", { proposals: [mine, theirs] }));
+        render(<ListingPageV2 transport={t} seat="community" kind="event" backHref="/back" design="merged" />);
+        await screen.findByRole("heading", { level: 1, name: "Food for Thought #2" });
+        await waitFor(() => expect(screen.getAllByText("Waiting for Impact Hub Porto").length).toBeGreaterThanOrEqual(2));
+        expect(screen.queryByText("Waiting for PBN")).toBeNull();
+        expect(screen.getByText("0%, you asked 7%")).toBeTruthy();
+        expect(screen.getByText(/^7% a /)).toBeTruthy();
+    });
+
+    it("still waits on the community while the seller's own ask is open", async () => {
+        const t = pending(pbn("community", { proposals: [{ ...theirs, status: "PENDING" }] }));
+        render(<ListingPageV2 transport={t} seat="community" kind="event" backHref="/back" design="merged" />);
+        await screen.findByRole("heading", { level: 1, name: "Food for Thought #2" });
+        await waitFor(() => expect(screen.getAllByText("Waiting for PBN").length).toBeGreaterThanOrEqual(1));
+        // The terms tile keeps today's terms alone ("What you asked for" is the card's own title).
+        expect(screen.queryByText(/, you asked /)).toBeNull();
+    });
+});
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Your booking (board 14d): a venue booking's guests, logistics and marketing
 // ─────────────────────────────────────────────────────────────────────────────

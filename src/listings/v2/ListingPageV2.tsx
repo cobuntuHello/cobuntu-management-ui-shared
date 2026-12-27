@@ -543,6 +543,25 @@ export function ListingPageV2(props: ListingPageV2Props) {
     const packageName: string | null = accepted?.package?.name ?? (listing as any).package?.name ?? null;
     const agreedAt: string | null = (accepted as any)?.respondedAt ?? accepted?.createdAt ?? listing.approvedAt ?? null;
     const theirOffer = d.offer && d.offer.by !== seat ? d.offer.proposal : null;
+    /*
+     * YOUR OWN TERMS ARE OUT (Pathseekers, 27 Dec 2026). On a request still
+     * pending, an offer of this seat's own means the page now waits on the
+     * other side. Only the footer bar said so: the banner, "Where it is now"
+     * and the terms tile still read as if nothing had been sent ("Waiting for
+     * Pathseekers", "Your terms 0%"), so the community's leader sent the same
+     * 7% six times. They say it here too.
+     */
+    const ownOfferOut = status === "PENDING" && d.offer && d.offer.by === seat ? d.offer.proposal : null;
+    /** The terms tile's value, with the terms this seat asked for while they wait. */
+    const stripTerms = (base: string) => ownOfferOut
+        ? say("msAskedNow", { now: base, terms: offerTermsPct(Number(ownOfferOut.commissionRate ?? 0), ownOfferOut.package?.name ?? null) })
+        : base;
+    /** "What you asked for", once this seat's own new terms are out: those terms, not the ones on the listing. */
+    const askedHeadline = (unit: string) => {
+        if (!ownOfferOut) return "";
+        const r = percent(Number(ownOfferOut.commissionRate ?? 0));
+        return ownOfferOut.package?.name ? say("mtHeadline", { name: ownOfferOut.package.name, rate: r, unit }) : say("mtHeadlineRate", { rate: r, unit });
+    };
     const terms = termsLabel(say, rate, packageName, kind);
     const one = m?.oneSale ?? null;
     const shownRate = rate ?? (one && one.rateSource !== "none" ? one.commissionRate : null);
@@ -1048,7 +1067,8 @@ export function ListingPageV2(props: ListingPageV2Props) {
         const hiddenLive = status === "ACTIVE" && !!listing.isHidden;
         const closed = status === "CANCELLED" || status === "REVOKED";
         const tone = status === "ACTIVE" && !hiddenLive ? "live" : status === "PENDING" ? "wait" : closed ? "closed" : "paused";
-        const badge = tone === "live" ? say("mbLive", { community }) : tone === "wait" ? say("mbWaiting", { community })
+        const badge = tone === "live" ? say("mbLive", { community })
+            : tone === "wait" ? (ownOfferOut ? say("stateWaitingFor", { who: other }) : say("mbWaiting", { community }))
             : tone === "paused" ? say("statePaused") : status === "REVOKED" ? say("stateClosedRevoked") : say("stateClosedWithdrawn");
         const days = startIso ? Math.ceil((Date.parse(startIso) - Date.now()) / 86_400_000) : null;
         const countdown = (kind === "event" || isCourse) && days != null && days >= 0 && !closed
@@ -1097,7 +1117,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
             offered: say("msOffered", { count: summary.count }), none: say("msNone"),
         }[summary.key];
         const strip = [
-            { key: "pkg", icon: MICON.tag, label: packageName ? say("msPackage") : say("msTerms"), value: packageName && rateText ? `${packageName} · ${rateText}` : rateText ?? say(noTermsKey) },
+            { key: "pkg", icon: MICON.tag, label: packageName ? say("msPackage") : say("msTerms"), value: stripTerms(packageName && rateText ? `${packageName} · ${rateText}` : rateText ?? say(noTermsKey)) },
             {
                 key: "sales", icon: kind === "event" ? MICON.ticket : isCourse ? MICON.cap : MICON.box, tone: "green" as const,
                 label: kind === "event" ? say("msTickets") : isCourse ? say("msSeats") : say("msSales"),
@@ -1240,6 +1260,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
                         <Tracker say={say} steps={trackSteps(say, {
                             kind, course: isCourse, status, isHidden: !!listing.isHidden, createdAt: listing.createdAt ?? null, approvedAt: listing.approvedAt ?? null,
                             packageName, community, sold: soldCount, capacity, startDate: startIso, tz, now: Date.now(),
+                            waitingOn: ownOfferOut ? other : null,
                         })} />
                         <SummaryStrip items={strip} />
                     </div>
@@ -1329,7 +1350,8 @@ export function ListingPageV2(props: ListingPageV2Props) {
                     <section className="cbtm-sec">
                         <SectionHead icon={MICON.hand} title={say("mtTitle", { community })} sub={say("mtSub")} />
                         <TermsDeal say={say} title={status === "PENDING" ? say("mtAskedFor") : say("mtAgreed")}
-                            headline={packageName && rateText ? say("mtHeadline", { name: packageName, rate: rateText, unit: unitWord }) : rateText ? say("mtHeadlineRate", { rate: rateText, unit: unitWord }) : say(noTermsKey)}
+                            headline={ownOfferOut ? askedHeadline(unitWord)
+                                : packageName && rateText ? say("mtHeadline", { name: packageName, rate: rateText, unit: unitWord }) : rateText ? say("mtHeadlineRate", { rate: rateText, unit: unitWord }) : say(noTermsKey)}
                             since={agreedAt && status !== "PENDING" ? say("mtSince", { community, date: shortDate(agreedAt) }) : status === "PENDING" ? say("mtWaiting", { who: community }) : ""}
                             community={parties.community} facts={facts} moments={moments} />
                     </section>
@@ -1485,7 +1507,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
         // ── the strip ──
         const summary = addonsSummary(cards);
         const strip = [
-            { key: "pkg", icon: MICON.tag, label: packageName ? say("msPackage") : say("msTerms"), value: packageName && rateText ? `${packageName} · ${rateText}` : rateText ?? say(noTermsKey) },
+            { key: "pkg", icon: MICON.tag, label: packageName ? say("msPackage") : say("msTerms"), value: stripTerms(packageName && rateText ? `${packageName} · ${rateText}` : rateText ?? say(noTermsKey)) },
             {
                 key: "sales", icon: kind === "event" ? MICON.ticket : isCourse ? MICON.cap : MICON.box, tone: "green" as const,
                 label: kind === "event" ? say("msTickets") : isCourse ? say("msSeats") : say("msSales"),
@@ -1586,6 +1608,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
                         <Tracker say={say} steps={trackSteps(say, {
                             kind, course: isCourse, status, isHidden: !!listing.isHidden, createdAt: listing.createdAt ?? null, approvedAt: listing.approvedAt ?? null,
                             packageName, community, sold: soldCount, capacity, startDate: startIso, tz, now: Date.now(),
+                            waitingOn: ownOfferOut ? other : null,
                         })} />
                         <SummaryStrip items={strip} />
                     </div>
@@ -1647,7 +1670,8 @@ export function ListingPageV2(props: ListingPageV2Props) {
                     <section className="cbtm-sec">
                         <SectionHead icon={MICON.hand} title={say("mrTermsTitle", { who: seller })} sub={say("mtSub")} />
                         <TermsDeal say={say} title={status === "PENDING" ? say("mtAskedFor") : say("mtAgreed")}
-                            headline={packageName && rateText ? say("mtHeadline", { name: packageName, rate: rateText, unit: unitWord }) : rateText ? say("mtHeadlineRate", { rate: rateText, unit: unitWord }) : say(noTermsKey)}
+                            headline={ownOfferOut ? askedHeadline(unitWord)
+                                : packageName && rateText ? say("mtHeadline", { name: packageName, rate: rateText, unit: unitWord }) : rateText ? say("mtHeadlineRate", { rate: rateText, unit: unitWord }) : say(noTermsKey)}
                             since={agreedAt && status !== "PENDING" ? say("mtSince", { community: seller, date: shortDate(agreedAt) }) : ""}
                             community={{ name: seller, icon: owner.image ?? null }} facts={facts} moments={moments} />
                     </section>
