@@ -30,6 +30,8 @@ import type { PackagePoint } from "./packagePoints";
 import { ICON, Icon, addonIcon } from "./ui";
 import { hexToRgb, parseCssColor } from "../../lib/color";
 import { INK_GOLD, pickInk, stampAlpha } from "./bannerInk";
+import { ListingCover } from "../../covers/ListingCover";
+import type { CoverListing } from "../../covers/types";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Icons and the real platform marks
@@ -410,8 +412,8 @@ export function PackagesEmpty({ say, community, rateText, onAsk }: { say: Say; c
 
 export function AddonCardView({ say, card, cur, community, cover, onToggle, onCancel, onConfirmPrice, delay = 0 }: {
     say: Say; card: AddonCard; cur: string; community: string;
-    /** The item's own cover: a platform add-on with no photo of its own shows it, framed by the platform. */
-    cover: string | null;
+    /** The item's cover: a platform add-on with no photo of its own shows it, framed by the platform. */
+    cover: CoverListing | null;
     onToggle?: () => void; onCancel?: () => void; onConfirmPrice?: () => void; delay?: number;
 }) {
     const pickable = (card.state === "add" || card.state === "picked") && !!onToggle && card.priceCents != null;
@@ -419,7 +421,7 @@ export function AddonCardView({ say, card, cur, community, cover, onToggle, onCa
     const stage = card.image
         ? <img className="cbtm-ao-img" src={card.image} alt="" />
         : card.mark && cover
-            ? <span className="cbtm-ao-frame" data-mark={card.mark}><img src={cover} alt="" /></span>
+            ? <span className="cbtm-ao-frame" data-mark={card.mark}><ListingCover listing={cover} /></span>
             : <span className="cbtm-ao-glyph"><AddonMark card={card} size={56} /></span>;
     let action: ReactNode = null;
     if (card.state === "add" || card.state === "picked") {
@@ -711,12 +713,12 @@ export function TermsAsk({ say, nowName, nowRate, nowCut, askName, askRate, askC
 }
 
 export function AddonAsk({ say, card, cur, cover, value, onPick }: {
-    say: Say; card: AddonCard; cur: string; cover: string | null; value: AnswerChoice | null; onPick: (v: AnswerChoice) => void;
+    say: Say; card: AddonCard; cur: string; cover: CoverListing | null; value: AnswerChoice | null; onPick: (v: AnswerChoice) => void;
 }) {
     return (
         <div className="cbtm-rq" data-addon="">
             <span className="cbtm-rq-stage">
-                {card.image ? <img src={card.image} alt="" /> : card.mark && cover ? <span className="cbtm-ao-frame" data-mark={card.mark}><img src={cover} alt="" /></span> : <AddonMark card={card} size={44} />}
+                {card.image ? <img src={card.image} alt="" /> : card.mark && cover ? <span className="cbtm-ao-frame" data-mark={card.mark}><ListingCover listing={cover} /></span> : <AddonMark card={card} size={44} />}
             </span>
             <span className="cbtm-kicker">{say("mcAddon", { amount: money(card.priceCents ?? 0, cur) })}</span>
             <b className="cbtm-rq-title">{card.name}</b>

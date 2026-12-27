@@ -38,14 +38,16 @@ import type { Parties } from "./MoneyStep";
 import { EmptyRing, Ring, keepOf, metaOf, pricesOf, cheapestPaid, rowsFor, zeroLines } from "./sections";
 import type { ListingMoney, ListingStatus, Seat } from "./types";
 import { Avatar, Icon } from "./ui";
+import { ListingCover } from "../../covers/ListingCover";
+import type { CoverListing } from "../../covers/types";
 
 /** Moves that end or pause the listing: the drawer's footer, never its decision card. */
 export const FOOTER_MOVES: MoveId[] = ["withdraw", "pause", "remove"];
 /** Moves about the terms: the terms card's, unless the decision card already has them. */
 export const TERMS_MOVES: MoveId[] = ["changePackage", "changeTerms", "pickPackage"];
 
-export function DrawerHead({ say, image, name, parties, status, statusLabel, terms, onClose, fullPageHref }: {
-    say: Say; image: string | null; name: string; parties: Parties;
+export function DrawerHead({ say, cover, name, parties, status, statusLabel, terms, onClose, fullPageHref }: {
+    say: Say; cover: CoverListing | null; name: string; parties: Parties;
     status: ListingStatus | null; statusLabel: string; terms: string; onClose?: () => void;
     /** The full listing page: an expand button beside the close. */
     fullPageHref?: string;
@@ -53,7 +55,7 @@ export function DrawerHead({ say, image, name, parties, status, statusLabel, ter
     const tone = status === "ACTIVE" ? "live" : status === "PAUSED" ? "paused" : status === "PENDING" ? "pending" : "closed";
     return (
         <header className="cbtl-dh">
-            {image ? <img className="cbtl-dh-ph" src={image} alt="" /> : <span className="cbtl-dh-ph" aria-hidden="true" />}
+            <span className="cbtl-dh-ph" aria-hidden="true">{cover && <ListingCover listing={cover} size="tiny" />}</span>
             <span className="cbtl-dh-tt">
                 <h2>{name}</h2>
                 <span className="cbtl-dh-who">

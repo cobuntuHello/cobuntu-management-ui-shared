@@ -17,6 +17,7 @@ export { COVER_COMPOSITIONS, COVER_GROUNDS, COVER_STYLES, coverStyleFor, isCover
 export { listingImage, type CoverSlot } from "./image";
 export { coverPalette, type CoverPalette } from "./palette";
 export { coverFacts } from "./facts";
+export { coverFromEvent, coverFromProduct, type EventForCover, type ProductForCover } from "./adapters";
 export { CoverBrandProvider, NEUTRAL_COVER_BRAND, useCoverBrand } from "./brand";
 export { useCoverCopy } from "./copy";
 export type { CoverSize } from "./compositions";

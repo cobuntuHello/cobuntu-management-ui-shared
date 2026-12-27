@@ -52,8 +52,10 @@ import { Avatar, Confirm, ICON, Icon, type ConfirmSpec } from "./ui";
 import { AcceptDialog, AskCard, AskCompare, ChangeTermsSheet, PremiumCard, PremiumSheet, cheapestSale, type PremiumCheckout } from "./terms";
 import { PackageSwitchSheet, packagePoints } from "./packageSwitch";
 import { DrawerDecision, DrawerDetails, DrawerFooter, DrawerHead, DrawerMoney, DrawerTerms, FOOTER_MOVES, TERMS_MOVES } from "./drawer";
-import { imagesOf, pricesOf, cheapestPaid, keepOf, metaOf, OneSalePanel, SoFar } from "./sections";
+import { pricesOf, cheapestPaid, keepOf, metaOf, OneSalePanel, SoFar } from "./sections";
 import { normalizeListingState } from "../manageListingRows";
+import { coverFromEvent, coverFromProduct } from "../../covers/adapters";
+import type { CoverListing } from "../../covers/types";
 import { ownerListingActions, reviewerListingActions } from "../listingTransitions";
 
 export interface ListingPageV2Props {
@@ -530,6 +532,9 @@ export function ListingPageV2(props: ListingPageV2Props) {
             usertag: item?.owner?.usertag ?? listing.requestedBy?.usertag ?? null,
             image: item?.owner?.profileImage ?? listing.requestedBy?.profileImage ?? null,
         };
+    /** The item's cover (its picture or its made cover): the drawer head, the overview and the add-on previews. */
+    const cover: CoverListing | null = !item ? null
+        : kind === "event" ? coverFromEvent(item) : coverFromProduct(item, { sellerName: owner.name || null });
     /** The seller's @usertag, beside their name in the community's header. */
     const sellerTag: string | null = listing.requestedBy?.usertag ?? null;
     const toolsNode = typeof props.tools === "function"
@@ -795,7 +800,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
         const canChange = seat === "seller" && booking && d.bookingLive && eventId && (transport.setGuests || transport.setDetails || transport.dateOptions);
         section = (
             <OverviewSection say={say} kind={kind} item={item} m={m} listingPrice={listing.listingPrice ?? null}
-                owner={owner.name ? owner : null} createdAt={listing.createdAt ?? null} tz={tz}
+                owner={owner.name ? owner : null} cover={cover} createdAt={listing.createdAt ?? null} tz={tz}
                 booking={booking} room={m?.upfront?.room ?? null} facts={facts}
                 onChangeRequest={canChange ? () => setSheet("request") : undefined} />
         );
@@ -882,7 +887,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
         return (
             <div className="cbtl cbtl-drw" style={rootStyle} data-seat={seat}>
                 <style>{LISTING_PAGE_CSS}</style>
-                <DrawerHead say={say} image={imagesOf(item)[0] ?? null} name={itemName} parties={parties}
+                <DrawerHead say={say} cover={cover} name={itemName} parties={parties}
                     fullPageHref={props.fullPageHref}
                     status={shownStatus} statusLabel={statusLabel}
                     terms={asking ? termsLabel(say, rate ?? 0, packageName, kind) : liveOffer ? `${terms} · ${say("ltProposed")}` : terms}
@@ -998,7 +1003,6 @@ export function ListingPageV2(props: ListingPageV2Props) {
     const soldCount = m?.soldSoFar?.count ?? 0;
     const capacity: number | null = item?.capacity ?? item?.maxAttendees ?? item?.maxStudents ?? item?.maxParticipants ?? null;
     const startIso: string | null = item?.startDate ?? null;
-    const coverUrl = imagesOf(item)[0] ?? null;
 
     /*
      * THE PRICE PICKER (boards 17a to 17d): one price of the item at a time,
@@ -1324,7 +1328,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
                                     <span className="cbtm-ao-k"><span className="cbtm-kicker">{say("maKicker")}</span><small>{say("maEach", { community })}</small></span>
                                     <div className="cbtm-aos">
                                         {offered.map((c, i) => (
-                                            <AddonCardView key={c.addonId} say={say} card={c} cur={addonSource.currency} community={community} cover={coverUrl} delay={i * 60}
+                                            <AddonCardView key={c.addonId} say={say} card={c} cur={addonSource.currency} community={community} cover={cover} delay={i * 60}
                                                 onToggle={canPick ? () => toggle(c.addonId) : undefined}
                                                 onCancel={c.selectionId && (c.state === "requested" || (c.state === "due" && c.failed && !addonSource.viaBooking)) ? (() => {
                                                     // Asked and not answered yet, or confirmed with a
@@ -1619,7 +1623,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
                             <div className="cbtm-asks2">
                                 {review && <ReviewTermsAsk {...review.askProps} />}
                                 {asked.map((c) => (
-                                    <AddonAsk key={c.selectionId} say={say} card={c} cur={addonSource.currency} cover={coverUrl}
+                                    <AddonAsk key={c.selectionId} say={say} card={c} cur={addonSource.currency} cover={cover}
                                         value={answers[c.selectionId!] ?? null} onPick={pick(c.selectionId!)} />
                                 ))}
                             </div>
@@ -1736,7 +1740,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
                         <SectionHead icon={MICON.hand} title={say("mcAsks", { who: seller })} sub={count === 1 ? say("mcOneThing") : say("mcThings", { count })} />
                         {sellerOffer && review && <ReviewTermsAsk {...review.askProps} compact />}
                         {asked.map((c) => (
-                            <AddonAsk key={c.selectionId} say={say} card={c} cur={addonSource.currency} cover={coverUrl}
+                            <AddonAsk key={c.selectionId} say={say} card={c} cur={addonSource.currency} cover={cover}
                                 value={answers[c.selectionId!] ?? null} onPick={pick(c.selectionId!)} />
                         ))}
                     </div>}
