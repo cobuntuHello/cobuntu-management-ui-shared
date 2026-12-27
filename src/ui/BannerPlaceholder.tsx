@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../lib/cn";
+import { stableHash } from "../lib/stableHash";
 
 /**
  * The designed banner fallback for a listing (product or event) with no image.
@@ -47,16 +48,8 @@ const OVERLAYS = [
   ["linear-gradient(140deg, transparent 35%, rgba(255,255,255,0.09) 35%, rgba(255,255,255,0.09) 48%, transparent 48%)", "linear-gradient(165deg, transparent 45%, rgba(0,0,0,0.05) 45%, rgba(0,0,0,0.05) 65%, transparent 65%)"],
 ];
 
-/**
- * Stable across processes and releases, unlike a hash that could vary by
- * runtime — the same listing must keep the same artwork, so this cannot change
- * without every existing listing's fallback changing with it.
- */
-export function bannerPlaceholderHash(str: string): number {
-  let h = 0;
-  for (let i = 0; i < str.length; i++) h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
-  return h >>> 0;
-}
+/** The listing hash (lib/stableHash.ts), under the name this module has always exported. */
+export const bannerPlaceholderHash = stableHash;
 
 /** The composed CSS `background-image` for a seed. Exported for tests. */
 export function bannerPlaceholderGradient(seed: string): string {

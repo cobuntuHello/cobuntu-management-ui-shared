@@ -130,6 +130,8 @@ export type {
 
 export { BannerPlaceholder, bannerPlaceholderGradient, bannerPlaceholderHash } from "./ui/BannerPlaceholder";
 export type { BannerPlaceholderProps } from "./ui/BannerPlaceholder";
+// Listing covers: a listing's picture, or its made cover (backend docs/features/listing-covers.md).
+export * from "./covers";
 export { PolicyRow, PolicyIcon, AudienceMeter } from "./ui/PolicyRow";
 export {
   RefundPolicyField,

@@ -28,7 +28,8 @@ import { initials, money, percent, shortDate } from "./format";
 import type { AddonCard, FooterAddons, PlatformMark } from "./addons";
 import type { PackagePoint } from "./packagePoints";
 import { ICON, Icon, addonIcon } from "./ui";
-import { INK_GOLD, hexToRgb, parseCssColor, pickInk, stampAlpha } from "./bannerInk";
+import { hexToRgb, parseCssColor } from "../../lib/color";
+import { INK_GOLD, pickInk, stampAlpha } from "./bannerInk";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Icons and the real platform marks

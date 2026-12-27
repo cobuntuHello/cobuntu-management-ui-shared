@@ -19,6 +19,14 @@ export const MANAGEMENT_UI_MESSAGES_EN = {
       // The reader's locale for numbers and money (Intl), e.g. "pt-PT". The app
       // sets it in each messages/<locale>.json; a host with no provider keeps en-GB.
       locale: "en-GB",
+      // The words printed on a made listing cover (covers/, backend docs/features/listing-covers.md).
+      cover: {
+        dateTba: "Date to be announced",
+        online: "Online",
+        venueAndOnline: "{venue} and online",
+        by: "by {name}",
+        modules: "{count, plural, one {# module} other {# modules}}",
+      },
       // Discount codes on an item's Pricing tab (backend docs/features/discount-codes.md, Phase 3).
       discountCodes: {
         title: "Discount codes",

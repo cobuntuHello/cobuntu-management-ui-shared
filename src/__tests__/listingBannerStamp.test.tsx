@@ -1,6 +1,7 @@
 import { render } from "@testing-library/react";
 import { describe, it, expect } from "vitest";
-import { INK_CREAM, INK_DARK, INK_GOLD, contrast, hexToRgb, parseCssColor, pickInk, stampAlpha } from "../listings/v2/bannerInk";
+import { contrast, hexToRgb, parseCssColor } from "../lib/color";
+import { INK_CREAM, INK_DARK, INK_GOLD, pickInk, stampAlpha } from "../listings/v2/bannerInk";
 import { Banner } from "../listings/v2/merged";
 import { bannerFontCss, themeVars } from "../listings/v2/styles";
 
