@@ -10,6 +10,11 @@ import { CSS } from "@dnd-kit/utilities";
 import { Check, Crop, Image as ImageIcon, Loader2, Move, Minus, Plus, RefreshCw, RotateCcw, Star, TriangleAlert, Upload, X } from "lucide-react";
 import { ModalShell, MODAL_BUTTON_PRIMARY, MODAL_BUTTON_PRIMARY_STYLE, MODAL_BUTTON_SECONDARY, MODAL_BUTTON_SECONDARY_STYLE } from "../ui/ModalShell";
 import { useSharedT } from "../i18n";
+import { CoverPicker } from "../covers/CoverPicker";
+import { MadeCover } from "../covers/ListingCover";
+import { isCoverStyle } from "../covers/style";
+import { useCoverPickerServices } from "../covers/pickerContext";
+import type { CoverListing, CoverStyleId, CoverUpload } from "../covers/types";
 import {
   bestSize, dataUrlToFile, edgeColour, fileHasAiGeneratedLabel, fitZoom, frameShape, frameToDataUrl, framedSize, previewImageStyle, readAsDataUrl, type FrameArea, type FrameKind,
 } from "./mediaFrame";
@@ -36,6 +41,14 @@ import {
  * Re-framing starts from the photo's original when this browser still has it
  * (`source`), else from what is saved, so a saved photo can be re-framed but
  * not widened past its saved frame.
+ *
+ * THE COVER (`cover`, backend docs/features/listing-covers.md). Given, the
+ * listing always has a cover: the first photo, or a cover made from its facts
+ * when it has no photo or the host chose one (`cover.style`). A made cover
+ * takes the cover's place in the grid and the photos stay a gallery after it.
+ * "Change cover" opens the picker: a made cover sets the style; a photo from
+ * "Your uploads" or the device is framed and becomes the first photo, and
+ * clears the style. Left out, nothing about the grid changes.
  */
 
 export interface ManagedMedia {
@@ -98,6 +111,21 @@ export interface MediaManagerProps<T extends ManagedMedia> {
    * no previews. The host app passes only shapes it knows.
    */
   previews?: { label: string; aspect: number }[];
+  /** The listing's cover and the picker. Left out: the first photo is the cover, as before. */
+  cover?: MediaCover | null;
+}
+
+export interface MediaCover {
+  /** The listing's facts, as the host app maps them (coverFromEvent / coverFromProduct). */
+  listing: CoverListing;
+  /** The stored `coverStyle`: a made cover the host chose, or null for the first photo. */
+  style: string | null;
+  /** A made cover picked (a style), or a photo made the cover (null). The host saves it with the listing. */
+  onStyleChange: (style: CoverStyleId | null) => void;
+  /** "Your uploads" in the picker. Left out: the app's CoverPickerProvider's, if any. */
+  loadUploads?: () => Promise<CoverUpload[]>;
+  /** The community, named in the picker's intro. Left out: the app's CoverPickerProvider's. */
+  communityName?: string | null;
 }
 
 /**
@@ -140,14 +168,15 @@ export function MediaWholePhotoProvider({ enabled = true, opens = "whole", child
   );
 }
 
-type Mode = { kind: "add" } | { kind: "replace"; id: string } | { kind: "reframe"; id: string };
+/** "cover": one photo that goes first, from the cover picker. */
+type Mode = { kind: "add" } | { kind: "cover" } | { kind: "replace"; id: string } | { kind: "reframe"; id: string };
 type Queued = { key: string; name: string; src: string };
 
 let seq = 0;
 const nextKey = () => `m${Date.now().toString(36)}${(seq++).toString(36)}`;
 
 export function MediaManager<T extends ManagedMedia>(props: MediaManagerProps<T>) {
-  const { items, onChange, aspect, maxItems, commit, addVideo, rules, hint, disabled, previews } = props;
+  const { items, onChange, aspect, maxItems, commit, addVideo, rules, hint, disabled, previews, cover } = props;
   const t = useSharedT("shared.managementUi.mediaManager");
   const [mode, setMode] = React.useState<Mode | null>(null);
   const [dropped, setDropped] = React.useState<File[] | null>(null);
@@ -164,6 +193,10 @@ export function MediaManager<T extends ManagedMedia>(props: MediaManagerProps<T>
 
   const needsTick = !!rules?.requireConfirmation;
   const room = maxItems - items.length;
+  const [picking, setPicking] = React.useState(false);
+  const services = useCoverPickerServices();
+  // The made cover is the cover when the host chose one, or there is no photo to be it.
+  const madeIsCover = !!cover && (isCoverStyle(cover.style) || items.length === 0);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -191,15 +224,17 @@ export function MediaManager<T extends ManagedMedia>(props: MediaManagerProps<T>
 
   /** Commit one framed photo: a placeholder at once, the host's item when it lands. */
   async function place(photo: FramedPhoto, target: Mode) {
-    const replacing = target.kind === "add" ? undefined : latest.current.find((i) => i.id === target.id);
+    const replacing = target.kind === "add" || target.kind === "cover" ? undefined : latest.current.find((i) => i.id === target.id);
     const tempId = nextKey();
     const placeholder = { id: tempId, preview: photo.dataUrl, type: "image", source: photo.source, uploading: true } as T;
     apply(replacing
       ? latest.current.map((i) => (i.id === replacing.id ? placeholder : i))
-      : [...latest.current, placeholder]);
+      : target.kind === "cover" ? [placeholder, ...latest.current] : [...latest.current, placeholder]);
     try {
       const item = await commit(photo, replacing);
       apply(latest.current.map((i) => (i.id === tempId ? ({ ...item, source: item.source ?? photo.source } as T) : i)));
+      // The photo is the cover now: a made cover chosen before no longer is.
+      if (target.kind === "cover" && cover && cover.style !== null) cover.onStyleChange(null);
     } catch (err) {
       // Put back what was there, or drop the new one.
       apply(replacing
@@ -216,6 +251,36 @@ export function MediaManager<T extends ManagedMedia>(props: MediaManagerProps<T>
     setMode({ kind: "add" });
   }
 
+  /** A photo the picker hands over (a device file, or one of "Your uploads") is framed, then goes first. */
+  function openCover(files: File[]) {
+    setPicking(false);
+    if (disabled) return;
+    if (room <= 0) { setError(t("coverNoRoom", { max: maxItems })); return; }
+    setError(null);
+    setDropped(files);
+    setMode({ kind: "cover" });
+  }
+
+  async function frameUpload(url: string) {
+    try {
+      // The bucket serves reads to any origin, so the picture can be framed
+      // like a file from the device: a new upload, never the old URL reused.
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(String(res.status));
+      const blob = await res.blob();
+      openCover([new File([blob], "cover", { type: blob.type || "image/jpeg" })]);
+    } catch {
+      setPicking(false);
+      setError(t("coverLoadFailed"));
+    }
+  }
+
+  /** A gallery photo made the cover: it goes first, and a chosen made cover gives way. */
+  function makeCover(id: string) {
+    move(id, 0);
+    if (cover && cover.style !== null) cover.onStyleChange(null);
+  }
+
   const dropProps = {
     onDragOver: (e: React.DragEvent) => { e.preventDefault(); if (!disabled && room > 0) setOver(true); },
     onDragLeave: () => setOver(false),
@@ -227,11 +292,11 @@ export function MediaManager<T extends ManagedMedia>(props: MediaManagerProps<T>
     },
   };
 
-  const target = mode && mode.kind !== "add" ? items.find((i) => i.id === mode.id) : undefined;
+  const target = mode && (mode.kind === "replace" || mode.kind === "reframe") ? items.find((i) => i.id === mode.id) : undefined;
 
   return (
     <div className="space-y-3" data-media-manager="">
-      {items.length === 0 ? (
+      {items.length === 0 && !cover ? (
         <button
           type="button"
           disabled={disabled}
@@ -249,18 +314,23 @@ export function MediaManager<T extends ManagedMedia>(props: MediaManagerProps<T>
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={items.map((i) => i.id)} strategy={rectSortingStrategy}>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5" {...dropProps}>
+              {cover && madeIsCover && (
+                <MadeCoverSlot cover={cover} aspect={aspect} disabled={disabled} onChange={() => { setError(null); setPicking(true); }} />
+              )}
               {items.map((item, index) => (
                 <Tile
                   key={item.id}
                   item={item}
                   index={index}
-                  count={items.length}
                   aspect={aspect}
                   disabled={disabled}
+                  isCover={index === 0 && !madeIsCover}
+                  big={index === 0 && !madeIsCover && items.length > 1}
+                  onChangeCover={cover && index === 0 && !madeIsCover ? () => { setError(null); setPicking(true); } : undefined}
                   onReframe={() => { setError(null); setMode({ kind: "reframe", id: item.id }); }}
                   onReplace={() => { setError(null); setDropped(null); setMode({ kind: "replace", id: item.id }); }}
                   onRemove={() => remove(item.id)}
-                  onMove={(to) => move(item.id, to)}
+                  onMakeCover={() => makeCover(item.id)}
                 />
               ))}
               {room > 0 && (
@@ -272,7 +342,7 @@ export function MediaManager<T extends ManagedMedia>(props: MediaManagerProps<T>
                   style={{ aspectRatio: String(aspect) }}
                 >
                   <Upload className="h-5 w-5" aria-hidden="true" />
-                  <span className="text-[13px] font-semibold">{t("addMore")}</span>
+                  <span className="text-[13px] font-semibold">{items.length === 0 ? t("addTitle") : t("addMore")}</span>
                   <span className="text-[11px] text-zinc-400">{t("count", { count: items.length, max: maxItems })}</span>
                 </button>
               )}
@@ -281,12 +351,25 @@ export function MediaManager<T extends ManagedMedia>(props: MediaManagerProps<T>
         </DndContext>
       )}
 
-      {items.length > 1 && <p className="text-[12px] text-zinc-400">{t("reorderHint")}</p>}
+      {items.length > 1 && <p className="text-[12px] text-zinc-400">{madeIsCover ? t("reorderHintGallery") : t("reorderHint")}</p>}
       {error && <p role="alert" className="text-[13px] text-red-600">{error}</p>}
+
+      {cover && picking && (
+        <CoverPicker
+          listing={{ ...cover.listing, coverStyle: cover.style }}
+          aspect={aspect}
+          communityName={cover.communityName ?? services.communityName}
+          loadUploads={cover.loadUploads ?? services.loadUploads}
+          onUseStyle={(style) => { setPicking(false); setError(null); cover.onStyleChange(style); }}
+          onFrameUpload={(url) => { void frameUpload(url); }}
+          onUpload={openCover}
+          onClose={() => setPicking(false)}
+        />
+      )}
 
       {mode && (
         <UploadModal
-          key={mode.kind === "add" ? "add" : `${mode.kind}-${mode.id}`}
+          key={mode.kind === "add" || mode.kind === "cover" ? mode.kind : `${mode.kind}-${mode.id}`}
           mode={mode}
           room={mode.kind === "add" ? room : 1}
           aspect={aspect}
@@ -312,14 +395,21 @@ export function MediaManager<T extends ManagedMedia>(props: MediaManagerProps<T>
 /* ── one photo in the grid ─────────────────────────────────────────────── */
 
 function Tile<T extends ManagedMedia>({
-  item, index, count, aspect, disabled, onReframe, onReplace, onRemove, onMove,
+  item, index, aspect, disabled, isCover, big, onChangeCover, onReframe, onReplace, onRemove, onMakeCover,
 }: {
-  item: T; index: number; count: number; aspect: number; disabled?: boolean;
-  onReframe: () => void; onReplace: () => void; onRemove: () => void; onMove: (to: number) => void;
+  item: T; index: number; aspect: number; disabled?: boolean;
+  /** The listing's cover: the first photo, unless a made cover is. */
+  isCover: boolean;
+  /** Drawn two by two, ahead of the rest. */
+  big: boolean;
+  /** "Change cover" on the cover, when the host offers the picker. */
+  onChangeCover?: () => void;
+  onReframe: () => void; onReplace: () => void; onRemove: () => void;
+  onMakeCover: () => void;
 }) {
   const t = useSharedT("shared.managementUi.mediaManager");
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id, disabled: disabled || item.uploading });
-  const cover = index === 0;
+  const cover = isCover;
   const style: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -332,7 +422,7 @@ function Tile<T extends ManagedMedia>({
     <div
       ref={setNodeRef}
       style={style}
-      className={`group relative overflow-hidden rounded-xl bg-zinc-100 ring-1 ring-zinc-200 ${cover && count > 1 ? "col-span-2 row-span-2" : ""}`}
+      className={`group relative overflow-hidden rounded-xl bg-zinc-100 ring-1 ring-zinc-200 ${big ? "col-span-2 row-span-2" : ""}`}
     >
       <div {...attributes} {...listeners} className="absolute inset-0 cursor-grab active:cursor-grabbing touch-none" aria-label={`${t("actions")} ${index + 1}`}>
         {item.type === "video" ? (
@@ -350,7 +440,8 @@ function Tile<T extends ManagedMedia>({
           <Loader2 className="h-6 w-6 animate-spin text-white" aria-hidden="true" />
         </span>
       ) : !disabled && (
-        <div className="absolute inset-x-2 bottom-2 flex flex-wrap justify-end gap-1.5">
+        <div className="absolute inset-x-2 bottom-2 flex flex-wrap items-end justify-end gap-1.5">
+          {onChangeCover && <ChangeCoverButton onClick={onChangeCover} className="mr-auto" />}
           {item.type === "image" && (
             <button type="button" className={btn} onClick={onReframe} aria-label={t("recrop")} title={t("recrop")}>
               <Crop className="h-4 w-4" aria-hidden="true" />
@@ -360,7 +451,7 @@ function Tile<T extends ManagedMedia>({
             <RefreshCw className="h-4 w-4" aria-hidden="true" />
           </button>
           {!cover && (
-            <button type="button" className={btn} onClick={() => onMove(0)} aria-label={t("makeCover")} title={t("makeCover")}>
+            <button type="button" className={btn} onClick={onMakeCover} aria-label={t("makeCover")} title={t("makeCover")}>
               <Star className="h-4 w-4" aria-hidden="true" />
             </button>
           )}
@@ -373,6 +464,32 @@ function Tile<T extends ManagedMedia>({
   );
 }
 
+
+/* ── the made cover, in the cover's place ──────────────────────────────── */
+
+function MadeCoverSlot({ cover, aspect, disabled, onChange }: {
+  cover: MediaCover; aspect: number; disabled?: boolean; onChange: () => void;
+}) {
+  const t = useSharedT("shared.managementUi.mediaManager");
+  return (
+    <div className="relative col-span-2 row-span-2 overflow-hidden rounded-xl ring-1 ring-zinc-200" style={{ aspectRatio: String(aspect) }} data-made-cover="">
+      <MadeCover listing={{ ...cover.listing, coverStyle: cover.style }} />
+      <span className="pointer-events-none absolute left-2 top-2 z-10 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-zinc-800">{t("madeCoverBadge")}</span>
+      {!disabled && <ChangeCoverButton onClick={onChange} className="absolute bottom-2 right-2 z-10" />}
+    </div>
+  );
+}
+
+function ChangeCoverButton({ onClick, className = "" }: { onClick: () => void; className?: string }) {
+  const t = useSharedT("shared.managementUi.mediaManager");
+  return (
+    <button type="button" onClick={onClick}
+      className={`flex h-11 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] font-semibold text-zinc-900 shadow-[0_1px_4px_rgba(0,0,0,0.15)] cursor-pointer hover:bg-zinc-50 ${className}`}>
+      <ImageIcon className="h-4 w-4" aria-hidden="true" />
+      {t("changeCover")}
+    </button>
+  );
+}
 
 /* ── the shape, said before a file is picked ───────────────────────────── */
 
@@ -462,7 +579,7 @@ function UploadModal({
   const [over, setOver] = React.useState(false);
   const single = mode.kind !== "add";
 
-  const accept = React.useCallback(async (files: File[]) => {
+  const accept = React.useCallback(async (files: File[]): Promise<number> => {
     const notes: string[] = [];
     const picked: Queued[] = [];
     let videos = 0;
@@ -484,10 +601,19 @@ function UploadModal({
     setQueue((q) => [...q, ...picked]);
     // Videos only: nothing to frame.
     if (videos && !picked.length && !queue.length && !notes.length) onClose();
+    return picked.length;
   }, [room, queue.length, allowVideo, onVideo, needsTick, confirmed, rules, maxItems, t, onClose]);
 
   // Files dropped straight on the form arrive with the modal.
-  React.useEffect(() => { if (initialFiles?.length) void accept(initialFiles); /* once */ }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  React.useEffect(() => {
+    if (!initialFiles?.length) return;
+    void accept(initialFiles).then((n) => {
+      // The cover picker already chose the photo: straight to framing, unless
+      // the community's tick still has to be given.
+      if (mode.kind === "cover" && n > 0 && (!needsTick || confirmed)) { setAt(0); setStage("frame"); }
+    });
+    /* once */
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const tickOk = !needsTick || confirmed;
   const title = mode.kind === "replace" ? t("replaceTitle") : stage === "frame" ? t("frameTitle") : t("modalTitle");

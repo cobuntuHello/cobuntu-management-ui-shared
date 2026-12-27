@@ -513,6 +513,7 @@ export {
   type FramedPhoto,
   type MediaRules,
   type MediaManagerProps,
+  type MediaCover,
 } from "./media/MediaManager";
 export {
   hasAiGeneratedLabel,

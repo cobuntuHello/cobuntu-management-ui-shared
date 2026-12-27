@@ -1,3 +1,4 @@
+import { isCoverStyle } from "./style";
 import type { CoverListing, CoverMediaItem } from "./types";
 
 /**
@@ -25,12 +26,15 @@ function firstImage(media: ReadonlyArray<CoverMediaItem> | null | undefined): st
 /**
  * The listing's own picture, or null when it has none (then the made cover
  * shows). The one rule every screen uses, so "has a picture" means the same
- * thing everywhere:
+ * thing everywhere (the backend's twin: core shared/listings/listingCoverImage.ts):
+ *   made cover chosen none: the host picked a made cover (`coverStyle`) over
+ *                     its pictures, which stay in the gallery
  *   events            card image, then banner (wide slots: banner first)
  *   products/courses  card image, then banner, then the first gallery image
  *                     (wide slots: banner first)
  */
 export function listingImage(listing: CoverListing, slot: CoverSlot = "card"): string | null {
+    if (isCoverStyle(listing.coverStyle)) return null;
     if (listing.kind === "event") {
         const card = clean(listing.cardImageUrl), banner = clean(listing.bannerUrl);
         return slot === "wide" ? banner ?? card : card ?? banner;
