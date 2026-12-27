@@ -121,6 +121,7 @@ export const MANAGEMENT_UI_MESSAGES_EN = {
         shapeLabel: "Image shape",
         original: "Original",
         hint: "Drag to move. Pinch or scroll to zoom.",
+        hintPhone: "Drag to move. Pinch to zoom.",
         hintOriginal: "Original keeps the whole image.",
         chooseAnother: "Choose another",
         zoom: "Zoom",

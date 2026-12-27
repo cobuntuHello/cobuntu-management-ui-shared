@@ -170,7 +170,10 @@ function CropFormInner({ file, refused, onChooseAnother, onCancel, onApply, fill
   const body = (
     <div className={`flex flex-col gap-3 ${fill ? "min-h-0 flex-1" : ""}`}>
       <div className="flex shrink-0 items-center justify-between gap-3">
-        <span className="text-[13px] leading-[18px]" style={{ color: MUTED }}>{original ? t("hintOriginal") : t("hint")}</span>
+        <span className="text-[13px] leading-[18px]" style={{ color: MUTED }}>{original ? t("hintOriginal") : (
+          // A phone has no scroll wheel, and the longer line would wrap beside the button.
+          <><span className="hidden sm:inline">{t("hint")}</span><span className="sm:hidden">{t("hintPhone")}</span></>
+        )}</span>
         <button
           type="button"
           onClick={() => inputRef.current?.click()}

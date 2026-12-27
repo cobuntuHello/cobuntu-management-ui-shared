@@ -102,8 +102,12 @@ export async function cropImage(file: File, area: PixelArea | null): Promise<Fil
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(image, x, y, w, h, 0, 0, out.width, out.height);
-    const type = isCroppable(file) ? file.type : "image/jpeg";
-    const blob = await toBlob(canvas, type);
+    const wanted = isCroppable(file) ? file.type : "image/jpeg";
+    const blob = await toBlob(canvas, wanted);
+    // Label the file with what the browser ACTUALLY encoded. Safari cannot write
+    // WebP and quietly hands back a PNG (transparency intact); named and stored as
+    // WebP, its content type would be a lie to everything that reads it later.
+    const type = blob.type || wanted;
     return new File([blob], croppedName(file.name, type), { type });
   } finally {
     URL.revokeObjectURL(url);
