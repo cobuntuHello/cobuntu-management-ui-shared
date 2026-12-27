@@ -22,7 +22,6 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CobuntuMark } from "../ui/marks";
-import { useScrollLock } from "../../ui/useScrollLock";
 import type { Say } from "./copy";
 import { clockOf, initials, money, percent, shortDate } from "./format";
 import type { Decision, MoveId } from "./decision";
@@ -33,6 +32,7 @@ import type { Parties } from "./MoneyStep";
 import type { ListingTransport } from "./transport";
 import type { BookingView, ListingMoney, MoneyLine, Package, Proposal, Seat, Topic } from "./types";
 import { Avatar, FallbackImg, ICON, Icon, StripeGlyph, personAvatarCandidates } from "./ui";
+import { useListingSheet } from "./useListingSheet";
 
 export type SectionId = "overview" | "earnings" | "negotiation";
 export const SECTIONS: SectionId[] = ["overview", "earnings", "negotiation"];
@@ -1064,17 +1064,9 @@ export function PackageSheet({ say, seat, kind, transport, names, parties, offer
     const [previews, setPreviews] = useState<Record<string, ListingMoney | null | "loading">>({});
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
-    const ref = useRef<HTMLDivElement>(null);
-    useScrollLock(true);
+    const sheet = useListingSheet(onClose, busy);
 
     useEffect(() => { transport.packages().then(setPackages).catch(() => setPackages([])); }, [transport]);
-    useEffect(() => {
-        const prev = document.activeElement as HTMLElement | null;
-        ref.current?.focus();
-        const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !busy) onClose(); };
-        window.addEventListener("keydown", onKey);
-        return () => { window.removeEventListener("keydown", onKey); prev?.focus?.(); };
-    }, [busy, onClose]);
     useEffect(() => {
         if (!picked || previews[picked] !== undefined) return;
         setPreviews((p) => ({ ...p, [picked]: "loading" }));
@@ -1106,14 +1098,15 @@ export function PackageSheet({ say, seat, kind, transport, names, parties, offer
     };
 
     return (
-        <div className="cbtl-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
-            <div className="cbtl-sheet cbtl-wide" role="dialog" aria-modal="true" aria-label={seat === "community" ? say("pkTitleFor", { seller: names.seller }) : say("pkTitle")} tabIndex={-1} ref={ref}>
+        <div className="cbtl-backdrop">
+            <div className="cbtl-scrim" ref={sheet.scrimRef} onClick={sheet.dismiss} aria-hidden="true" />
+            <div className="cbtl-sheet cbtl-wide" role="dialog" aria-modal="true" aria-label={seat === "community" ? say("pkTitleFor", { seller: names.seller }) : say("pkTitle")} tabIndex={-1} ref={sheet.ref}>
                 <span className="cbtl-wide-head">
                     <span>
                         <h3>{seat === "community" ? say("pkTitleFor", { seller: names.seller }) : say("pkTitle")}</h3>
                         <p>{seat === "community" ? say("pkSubCommunity", { seller: names.seller }) : say("pkSubSeller", { community: names.community })}</p>
                     </span>
-                    <button type="button" className="cbtl-x" aria-label={say("cancel")} onClick={onClose} disabled={busy}><Icon d="M18 6L6 18M6 6l12 12" size={16} stroke={2} /></button>
+                    <button type="button" className="cbtl-x" aria-label={say("cancel")} onClick={sheet.dismiss} disabled={busy}><Icon d="M18 6L6 18M6 6l12 12" size={16} stroke={2} /></button>
                 </span>
 
                 {packages === null ? <p className="cbtl-wide-pad">{say("loading")}</p> : packages.length === 0 ? (
@@ -1144,7 +1137,7 @@ export function PackageSheet({ say, seat, kind, transport, names, parties, offer
                     <span className="cbtl-wide-sum">
                         {pkg && <><b>{say("pkPicked", { terms: termsLabel(say, Number(pkg.rate), pkg.name, kind) })}</b>{range && <> · {seat === "community" ? say("pkKeepsRange", { who: names.community, range }) : say("pkYouKeepRange", { range })}</>}</>}
                     </span>
-                    <button type="button" className="cbtl-hbtn" onClick={onClose} disabled={busy}>{say("cancel")}</button>
+                    <button type="button" className="cbtl-hbtn" onClick={sheet.dismiss} disabled={busy}>{say("cancel")}</button>
                     <button type="button" className="cbtl-hbtn" data-kind="primary" disabled={busy || !pkg} onClick={submit}>
                         {pkg ? (accepting ? say("pkAccept", { name: pkg.name }) : say("pkSendTo", { name: pkg.name, who: to })) : say("barPickPackage")}
                     </button>

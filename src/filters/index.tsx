@@ -5,8 +5,8 @@
  * community-app (categoryFacets, sortProducts); ListingFilterBar is a clean,
  * next-intl-free bar (copy via props) both surfaces can render.
  */
-import { useEffect, useId, useMemo, useState } from "react";
-import { useScrollLock } from "../ui/useScrollLock";
+import { useId, useMemo, useState } from "react";
+import { useSheet } from "../ui/useSheet";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 export interface CategoryOption {
@@ -213,6 +213,7 @@ export function ListingFilterBar({
   const t = { ...DEFAULT_COPY, ...copy };
   const searchId = useId();
   const [open, setOpen] = useState(false);
+  const sheet = useSheet({ open, onClose: () => setOpen(false) });
 
   /* The badge counts the MODAL facets only, so the Filters button never claims
      credit for a category the row above it already shows. Clear resets all. */
@@ -220,13 +221,6 @@ export function ListingFilterBar({
   const allFacets = useMemo(() => [...inlineFacets, ...facets], [inlineFacets, facets]);
   const nAll = activeCount(allFacets, value);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
-  useScrollLock(open);
 
   function pick(f: Facet, option: string) {
     const neutral = f.neutral ?? "";
@@ -376,17 +370,17 @@ export function ListingFilterBar({
         </div>
       )}
 
-      {open && (
+      {sheet.mounted && (
         <div
           className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-5"
-          style={{ background: "rgba(0,0,0,0.45)" }}
-          onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}
         >
+          <div ref={sheet.scrimRef} className="absolute inset-0" style={{ background: "rgba(0,0,0,0.45)" }} onClick={sheet.dismiss} aria-hidden="true" />
           <div
+            ref={sheet.panelRef}
             role="dialog"
             aria-modal="true"
             aria-label={t.filters}
-            className="flex max-h-[88vh] w-full flex-col overflow-hidden rounded-t-[18px] bg-white text-zinc-900 sm:max-h-[82vh] sm:max-w-[440px] sm:rounded-2xl"
+            className="relative flex max-h-[88vh] w-full flex-col overflow-hidden rounded-t-[18px] bg-white text-zinc-900 sm:max-h-[82vh] sm:max-w-[440px] sm:rounded-2xl"
             style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
           >
             <div className="mx-auto mt-2.5 h-1 w-9 rounded-full bg-zinc-300 sm:hidden" />
@@ -394,7 +388,7 @@ export function ListingFilterBar({
               <span className="text-[16px] font-semibold">{t.filters}</span>
               <button
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={sheet.dismiss}
                 aria-label={t.close}
                 className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-zinc-100 text-zinc-700"
               >
@@ -458,7 +452,7 @@ export function ListingFilterBar({
               </button>
               <button
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={sheet.dismiss}
                 className="min-h-[44px] flex-1 cursor-pointer rounded-[11px] border-0 text-[14px] font-semibold"
                 style={{ background: ACCENT, color: "var(--brand-contrast, #fff)" }}
               >

@@ -4,8 +4,8 @@ import * as React from "react";
 import { useSharedT } from "../i18n";
 import { createPortal } from "react-dom";
 import { usePortalTarget } from "./portalContainer";
-import { useScrollLock } from "./useScrollLock";
 import { ModalIconWell, ModalCloseButton } from "./ModalShell";
+import { useSheet } from "./useSheet";
 
 /**
  * The full-bleed-on-mobile action modal used by every "do something to people"
@@ -66,9 +66,6 @@ export interface ActionModalShellProps {
     children: React.ReactNode;
 }
 
-const REDUCED_MOTION = typeof window !== "undefined"
-    && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 /* The default text; the host can still replace it with `unsavedMessage`. */
 function defaultUnsavedMessage(count: number, tChrome: (k: string, v?: Record<string, number>) => string): string {
     return tChrome("unsavedRecipients", { count });
@@ -85,108 +82,26 @@ export function ActionModalShell({
     footer,
     children,
 }: ActionModalShellProps) {
-    const [mounted, setMounted] = React.useState(false);
     const portalTarget = usePortalTarget();
     const tChrome = useSharedT("shared.managementUi.modalChrome");
     const unsavedMessage = unsavedMessageProp ?? ((count: number) => defaultUnsavedMessage(count, tChrome));
-    const [animating, setAnimating] = React.useState(false);
-    const cardRef = React.useRef<HTMLDivElement>(null);
-    // Mobile swipe-to-dismiss tracking. Touch start Y is captured at
-    // touchstart; the card translates by (currentY - startY) when the
-    // user drags; release past SWIPE_DISMISS_PX commits to close.
-    const dragStartY = React.useRef<number | null>(null);
-    const [dragOffsetY, setDragOffsetY] = React.useState(0);
-    const SWIPE_DISMISS_PX = 80;
+    const sheet = useSheet({
+        open: isOpen,
+        onClose,
+        canDismiss: () => unsavedCount === 0 || window.confirm(unsavedMessage(unsavedCount)),
+    });
 
-    React.useEffect(() => {
-        if (isOpen) {
-            setMounted(true);
-            // Two RAFs so the browser commits the "hidden" frame before
-            // the animate-in transition starts. Without this the card
-            // appears already in its final position.
-            requestAnimationFrame(() => requestAnimationFrame(() => setAnimating(true)));
-        } else {
-            setAnimating(false);
-            const t = setTimeout(() => setMounted(false), REDUCED_MOTION ? 0 : 240);
-            return () => clearTimeout(t);
-        }
-    }, [isOpen]);
-
-    function requestClose() {
-        if (unsavedCount > 0) {
-            const ok = window.confirm(unsavedMessage(unsavedCount));
-            if (!ok) return;
-        }
-        onClose();
-    }
-
-    React.useEffect(() => {
-        if (!isOpen) return;
-        function onKey(e: KeyboardEvent) {
-            if (e.key === "Escape") {
-                e.preventDefault();
-                requestClose();
-            }
-        }
-        window.addEventListener("keydown", onKey);
-        return () => window.removeEventListener("keydown", onKey);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isOpen, unsavedCount]);
-
-    // The page behind does not scroll while open (iOS too; nests safely).
-    useScrollLock(isOpen);
-
-    function onTouchStart(e: React.TouchEvent) {
-        dragStartY.current = e.touches[0]?.clientY ?? null;
-    }
-    function onTouchMove(e: React.TouchEvent) {
-        if (dragStartY.current === null) return;
-        const delta = (e.touches[0]?.clientY ?? 0) - dragStartY.current;
-        if (delta > 0) setDragOffsetY(delta);
-    }
-    function onTouchEnd() {
-        if (dragOffsetY > SWIPE_DISMISS_PX) {
-            requestClose();
-        }
-        setDragOffsetY(0);
-        dragStartY.current = null;
-    }
-
-    if (!mounted) return null;
-    if (typeof document === "undefined" || !portalTarget) return null;
-
-    const reduceMotion = REDUCED_MOTION;
+    if (!sheet.mounted || typeof document === "undefined" || !portalTarget) return null;
 
     return createPortal(
         <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center" aria-modal="true" role="dialog">
             {/* Backdrop */}
-            <div
-                onClick={requestClose}
-                className={[
-                    "absolute inset-0 transition-opacity",
-                    reduceMotion ? "" : "duration-300",
-                    animating ? "bg-black/40 sm:backdrop-blur-md" : "bg-black/0",
-                ].join(" ")}
-            />
+            <div ref={sheet.scrimRef} onClick={sheet.dismiss} className="absolute inset-0 bg-black/40 sm:backdrop-blur-md" />
 
             {/* Card */}
             <div
-                ref={cardRef}
-                onTouchStart={onTouchStart}
-                onTouchMove={onTouchMove}
-                onTouchEnd={onTouchEnd}
-                style={dragOffsetY > 0 ? { transform: `translateY(${dragOffsetY}px)` } : undefined}
-                className={[
-                    "relative w-full h-full sm:h-auto sm:w-[560px] sm:max-h-[min(80vh,720px)]",
-                    "bg-white shadow-2xl flex flex-col overflow-hidden",
-                    "sm:rounded-2xl",
-                    "transition-all",
-                    reduceMotion ? "" : "duration-300 ease-out",
-                    animating
-                        ? "translate-y-0 opacity-100 sm:scale-100"
-                        : "translate-y-full opacity-0 sm:translate-y-0 sm:scale-95",
-                    // Safe-area aware bottom padding on mobile (handled by footer)
-                ].join(" ")}
+                ref={sheet.panelRef}
+                className="relative w-full h-full sm:h-auto sm:w-[560px] sm:max-h-[min(80vh,720px)] bg-white shadow-2xl flex flex-col overflow-hidden sm:rounded-2xl"
             >
                 {/* Drag handle (mobile only) */}
                 <div className="sm:hidden flex justify-center pt-2 pb-1 shrink-0">
@@ -205,7 +120,7 @@ export function ActionModalShell({
                             <p className="text-[13px] text-zinc-500 mt-0.5 line-clamp-2">{subtitle}</p>
                         )}
                     </div>
-                    <ModalCloseButton onClose={requestClose} label={tChrome("close")} />
+                    <ModalCloseButton onClose={sheet.dismiss} label={tChrome("close")} />
                 </div>
 
                 {/* Body */}

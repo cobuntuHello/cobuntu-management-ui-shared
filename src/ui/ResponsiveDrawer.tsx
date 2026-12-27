@@ -6,9 +6,9 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { usePortalTarget } from "./portalContainer";
-import { useScrollLock } from "./useScrollLock";
 import { LAYERS } from "./layers";
 import { ModalIconWell } from "./ModalShell";
+import { useSheet } from "./useSheet";
 
 /**
  * A detail panel that slides in from the side on md+ and up from the bottom
@@ -74,47 +74,17 @@ export function ResponsiveDrawer({
   className,
 }: ResponsiveDrawerProps) {
   const portalTarget = usePortalTarget();
-  useScrollLock(open);
   const tChrome = useSharedT("shared.managementUi.modalChrome");
 
-  /*
-   * Mount/unmount is staggered from `open` by one transition, the same
-   * pattern AttendeeDetailDrawer already uses: `visible` keeps the panel in
-   * the DOM long enough for the close transition to play, `animating` is
-   * flipped a frame after mount so the initial "off-screen" position is
-   * what actually paints first (otherwise the panel opens already in place,
-   * with no slide).
-   */
-  const [visible, setVisible] = React.useState(open);
-  const [animating, setAnimating] = React.useState(false);
+  const sheet = useSheet({ open, onClose, docked: "below-md", undocked: "side" });
+  const { panelRef } = sheet;
+  // Both edges are in the DOM; the hook moves the one this viewport shows.
+  const shownRef = React.useCallback(
+    (el: HTMLDivElement | null) => (el && getComputedStyle(el).display !== "none" ? panelRef(el) : undefined),
+    [panelRef],
+  );
 
-  React.useEffect(() => {
-    if (open) {
-      setVisible(true);
-      const raf = requestAnimationFrame(() => requestAnimationFrame(() => setAnimating(true)));
-      return () => cancelAnimationFrame(raf);
-    }
-    setAnimating(false);
-    const t = setTimeout(() => setVisible(false), 300);
-    return () => clearTimeout(t);
-  }, [open]);
-
-  React.useEffect(() => {
-    if (!open) return;
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") handleClose();
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
-
-  function handleClose() {
-    setAnimating(false);
-    setTimeout(onClose, 300);
-  }
-
-  if (typeof document === "undefined" || !visible || !portalTarget) return null;
+  if (typeof document === "undefined" || !sheet.mounted || !portalTarget) return null;
 
   const panelStyle: React.CSSProperties = {
     background: "var(--bg-color, #ffffff)",
@@ -136,7 +106,7 @@ export function ResponsiveDrawer({
       </div>
       <button
         type="button"
-        onClick={handleClose}
+        onClick={sheet.dismiss}
         aria-label={tChrome("close")}
         className="shrink-0 -mr-1 -mt-1 p-1.5 rounded-lg cursor-pointer transition-colors"
         style={{ color: "color-mix(in srgb, var(--text-color, #18181b) 45%, transparent)" }}
@@ -160,19 +130,20 @@ export function ResponsiveDrawer({
   return createPortal(
     <>
       <div
-        className="fixed inset-0 transition-opacity duration-300"
-        style={{ zIndex: LAYERS.modal, background: animating ? "rgba(0,0,0,0.4)" : "rgba(0,0,0,0)" }}
-        onClick={dismissOnBackdrop ? handleClose : undefined}
+        ref={sheet.scrimRef}
+        className="fixed inset-0 bg-black/40"
+        style={{ zIndex: LAYERS.modal }}
+        onClick={dismissOnBackdrop ? sheet.dismiss : undefined}
       />
 
       {/* md+: side panel, slides in from the right. */}
       <div
+        ref={shownRef}
         role="dialog"
         aria-modal="true"
         className={cn(
-          "hidden md:flex fixed inset-y-0 right-0 w-full flex-col rounded-l-2xl shadow-2xl overflow-hidden transition-transform duration-300 ease-out",
+          "hidden md:flex fixed inset-y-0 right-0 w-full flex-col rounded-l-2xl shadow-2xl overflow-hidden",
           width,
-          animating ? "translate-x-0" : "translate-x-full",
           className,
         )}
         style={{ zIndex: LAYERS.modal, ...panelStyle }}
@@ -187,18 +158,17 @@ export function ResponsiveDrawer({
           panel scrolls inside the sheet rather than the sheet covering the
           whole screen edge to edge. */}
       <div
+        ref={shownRef}
         role="dialog"
         aria-modal="true"
         className={cn(
-          "flex md:hidden fixed inset-x-0 bottom-0 flex-col rounded-t-2xl shadow-2xl overflow-hidden transition-transform duration-300 ease-out max-h-[85vh]",
-          animating ? "translate-y-0" : "translate-y-full",
+          "flex md:hidden fixed inset-x-0 bottom-0 flex-col rounded-t-2xl shadow-2xl overflow-hidden max-h-[85vh]",
           className,
         )}
         style={{ zIndex: LAYERS.modal, ...panelStyle }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Grab-handle affordance. Decorative only -- backdrop tap and the
-            close button both already dismiss, this just signals "sheet". */}
+        {/* Grab handle. */}
         <div className="flex justify-center pt-2.5 pb-1 shrink-0" aria-hidden="true">
           <span className="h-1 w-9 rounded-full" style={{ background: "color-mix(in srgb, var(--text-color, #18181b) 18%, transparent)" }} />
         </div>

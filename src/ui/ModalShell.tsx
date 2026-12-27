@@ -8,6 +8,7 @@ import { cn } from "../lib/cn";
 import { usePortalTarget } from "./portalContainer";
 import { useScrollLock } from "./useScrollLock";
 import { useV2Window } from "../create/v2/window";
+import { useSheet } from "./useSheet";
 
 /**
  * Fixed-height modal with header/body/footer slots.
@@ -153,8 +154,11 @@ export function ModalShell({
   const tChrome = useSharedT("shared.managementUi.modalChrome");
   // Did the current press START on the backdrop? See the backdrop's onClick.
   const downOnBackdrop = React.useRef(false);
+  // Only the drawer variant moves; a plain dialog opens in place, as it always has.
+  const sheet = useSheet({ open: open && sheetOnPhone, onClose, escape: false });
+  const close = sheetOnPhone ? sheet.dismiss : onClose;
   // SSR guard: createPortal needs document.
-  if (typeof document === "undefined" || !open || !portalTarget) return null;
+  if (typeof document === "undefined" || !(open || sheet.mounted) || !portalTarget) return null;
 
   const widthClass =
     width === "sm" || width === "md" || width === "lg"
@@ -183,8 +187,8 @@ export function ModalShell({
        * this one, LAYERS.popoverInModal is what a calendar takes.
        */
       className={cn(
-        "fixed inset-0 bg-black/40 flex justify-center z-[120]",
-        sheetOnPhone ? "items-end p-0 sm:items-center sm:p-4" : "items-center p-4",
+        "fixed inset-0 flex justify-center z-[120]",
+        sheetOnPhone ? "items-end p-0 sm:items-center sm:p-4" : "bg-black/40 items-center p-4",
       )}
       data-testid="modal-backdrop"
       /*
@@ -204,11 +208,15 @@ export function ModalShell({
       onClick={(e) => {
         const startedHere = downOnBackdrop.current;
         downOnBackdrop.current = false;
-        if (dismissOnBackdrop && startedHere && e.target === e.currentTarget) onClose();
+        if (dismissOnBackdrop && startedHere && e.target === e.currentTarget) close();
       }}
     >
+      {/* Its own layer, so it can fade while the panel slides. Clicks go to the backdrop itself. */}
+      {sheetOnPhone && <div ref={sheet.scrimRef} aria-hidden className="pointer-events-none absolute inset-0 bg-black/40" />}
       <div
+        ref={sheetOnPhone ? sheet.panelRef : undefined}
         className={cn(
+          sheetOnPhone && "relative",
           v2
             ? "rounded-[22px] shadow-2xl flex flex-col cw2-shell"
             : sheetOnPhone
@@ -225,6 +233,11 @@ export function ModalShell({
         role="dialog"
         aria-modal="true"
       >
+        {sheetOnPhone && (
+          <div className="flex shrink-0 justify-center pt-2.5 sm:hidden" aria-hidden>
+            <span className="h-1 w-9 rounded-full" style={{ background: "color-mix(in srgb, var(--text-color, #18181b) 18%, transparent)" }} />
+          </div>
+        )}
         {(title || headerExtra || !hideCloseButton) && (
           <header
             className={v2 ? "flex items-start gap-3 px-7 pt-7 pb-1" : `flex items-start gap-3 px-6 pt-5 ${plain ? "pb-1" : "pb-4 border-b"}`}
@@ -248,7 +261,7 @@ export function ModalShell({
             {!hideCloseButton && (
               <button
                 type="button"
-                onClick={onClose}
+                onClick={close}
                 aria-label={tChrome("close")}
                 // Muted circular chip, matching every other dismissible
                 // surface's close control (ActionModalShell, the wizard's

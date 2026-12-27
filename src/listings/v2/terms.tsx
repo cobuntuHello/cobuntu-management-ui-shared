@@ -22,7 +22,6 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { CobuntuMark } from "../ui/marks";
-import { useScrollLock } from "../../ui/useScrollLock";
 import type { Say } from "./copy";
 import { money, percent, shortDate } from "./format";
 import { useGlide } from "./glide";
@@ -31,6 +30,7 @@ import { OneSalePanel, metaOf, keepOf } from "./sections";
 import type { ListingTransport } from "./transport";
 import type { ListingMoney, MoneyLine, Proposal } from "./types";
 import { Icon } from "./ui";
+import { useListingSheet } from "./useListingSheet";
 
 const amountOf = (lines: MoneyLine[] | undefined, key: MoneyLine["key"]) => lines?.find((l) => l.key === key)?.amount ?? 0;
 
@@ -62,20 +62,6 @@ export interface PremiumCheckout {
     yearly: string;
     /** The monthly price in minor units, for "pays for itself on this sale". Optional: without it the line is not shown. */
     monthlyAmount?: { minor: number; currency: string };
-}
-
-/** Focus the dialog, close on Escape, give focus back: what every sheet here does. */
-function useDialog(onClose: () => void, busy: boolean) {
-    const ref = useRef<HTMLDivElement>(null);
-    useScrollLock(true);
-    useEffect(() => {
-        const prev = document.activeElement as HTMLElement | null;
-        ref.current?.focus();
-        const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !busy) onClose(); };
-        window.addEventListener("keydown", onKey);
-        return () => { window.removeEventListener("keydown", onKey); prev?.focus?.(); };
-    }, [busy, onClose]);
-    return ref;
 }
 
 /**
@@ -166,7 +152,7 @@ export function ChangeTermsSheet({ say, kind, transport, names, parties, now, ba
     const [working, setWorking] = useState(true);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
-    const ref = useDialog(onClose, busy);
+    const sheet = useListingSheet(onClose, busy);
     // A click asks straight away; typing waits for a pause.
     const delay = useRef(0);
 
@@ -220,8 +206,9 @@ export function ChangeTermsSheet({ say, kind, transport, names, parties, now, ba
     };
 
     return (
-        <div className="cbtl-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
-            <div className="cbtl-sheet cbtl-wide cbtl-ct" role="dialog" aria-modal="true" aria-label={seat === "seller" ? say("ltAskTitle", { community: names.community }) : say("ctTitle")} tabIndex={-1} ref={ref}>
+        <div className="cbtl-backdrop">
+            <div className="cbtl-scrim" ref={sheet.scrimRef} onClick={sheet.dismiss} aria-hidden="true" />
+            <div className="cbtl-sheet cbtl-wide cbtl-ct" role="dialog" aria-modal="true" aria-label={seat === "seller" ? say("ltAskTitle", { community: names.community }) : say("ctTitle")} tabIndex={-1} ref={sheet.ref}>
                 <span className="cbtl-wide-head">
                     <span>
                         <h3>{seat === "seller" ? say("ltAskTitle", { community: names.community }) : say("ctTitle")}</h3>
@@ -229,7 +216,7 @@ export function ChangeTermsSheet({ say, kind, transport, names, parties, now, ba
                             : standing ? say("ltTermsSub", { seller: names.seller, now: percent(start) })
                                 : say("ctSub", { community: names.community, seller: names.seller })}</p>
                     </span>
-                    <button type="button" className="cbtl-x" aria-label={say("cancel")} onClick={onClose} disabled={busy}><Icon d="M18 6L6 18M6 6l12 12" size={16} stroke={2} /></button>
+                    <button type="button" className="cbtl-x" aria-label={say("cancel")} onClick={sheet.dismiss} disabled={busy}><Icon d="M18 6L6 18M6 6l12 12" size={16} stroke={2} /></button>
                 </span>
 
                 <div className="cbtl-ct-body">
@@ -280,7 +267,7 @@ export function ChangeTermsSheet({ say, kind, transport, names, parties, now, ba
                             ? say("ltYouKeep", { amount: money(glided.keep, cur) })
                             : say("ctKeeps", { who: names.community, amount: money(glided.keep, cur) })}</>}
                     </span>
-                    <button type="button" className="cbtl-hbtn" onClick={onClose} disabled={busy}>{say("cancel")}</button>
+                    <button type="button" className="cbtl-hbtn" onClick={sheet.dismiss} disabled={busy}>{say("cancel")}</button>
                     <button type="button" className="cbtl-hbtn" data-kind="primary" disabled={busy || same} onClick={send}>
                         {say("ctSend", { rate: percent(rate), seller: who })}
                     </button>
@@ -416,7 +403,7 @@ export function AcceptDialog({ say, item, names, parties, offer, ask, now, premi
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
     const [step, setStep] = useState<"main" | "premium">("main");
-    const ref = useDialog(onClose, busy);
+    const sheet = useListingSheet(onClose, busy);
     const rate = percent(Number(offer.commissionRate ?? 0));
     const sale = cheapestSale(ask);
     const cur = ask?.currency ?? "EUR";
@@ -437,8 +424,9 @@ export function AcceptDialog({ say, item, names, parties, offer, ask, now, premi
     );
 
     return (
-        <div className="cbtl-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
-            <div className="cbtl-sheet cbtl-wide cbtl-acc" role="dialog" aria-modal="true" aria-label={say("accTitle", { rate })} tabIndex={-1} ref={ref}>
+        <div className="cbtl-backdrop">
+            <div className="cbtl-scrim" ref={sheet.scrimRef} onClick={sheet.dismiss} aria-hidden="true" />
+            <div className="cbtl-sheet cbtl-wide cbtl-acc" role="dialog" aria-modal="true" aria-label={say("accTitle", { rate })} tabIndex={-1} ref={sheet.ref}>
                 <span className="cbtl-acc-head">
                     <h3>{say("accTitle", { rate })}</h3>
                     <p>{say("accBody", { item, community: names.community, rate, now: percent(now) })}</p>
@@ -476,7 +464,7 @@ export function AcceptDialog({ say, item, names, parties, offer, ask, now, premi
                 {error && <span className="cbtl-error cbtl-wide-pad" role="alert">{error}</span>}
                 <span className="cbtl-wide-foot">
                     <span className="cbtl-wide-sum" />
-                    <button type="button" className="cbtl-hbtn" onClick={onClose} disabled={busy}>{say("cancel")}</button>
+                    <button type="button" className="cbtl-hbtn" onClick={sheet.dismiss} disabled={busy}>{say("cancel")}</button>
                     <button type="button" className="cbtl-hbtn" data-kind="primary" onClick={accept} disabled={busy || !sale}>{say("askAccept", { rate })}</button>
                 </span>
             </div>
@@ -488,14 +476,15 @@ export function AcceptDialog({ say, item, names, parties, offer, ask, now, premi
 export function PremiumSheet({ say, premium, returnPath, onClose }: {
     say: Say; premium: PremiumCheckout; returnPath: string; onClose: () => void;
 }) {
-    const ref = useDialog(onClose, false);
+    const sheet = useListingSheet(onClose, false);
     return (
-        <div className="cbtl-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-            <div className="cbtl-sheet cbtl-prem cbtl-prem-in cbtl-prem-sheet" role="dialog" aria-modal="true" aria-label={say("premKicker")} tabIndex={-1} ref={ref}>
+        <div className="cbtl-backdrop">
+            <div className="cbtl-scrim" ref={sheet.scrimRef} onClick={sheet.dismiss} aria-hidden="true" />
+            <div className="cbtl-sheet cbtl-prem cbtl-prem-in cbtl-prem-sheet" role="dialog" aria-modal="true" aria-label={say("premKicker")} tabIndex={-1} ref={sheet.ref}>
                 <PremiumLockup say={say} />
                 <small className="cbtl-prem-lede">{say("premBody")}</small>
                 <PremiumStep say={say} premium={premium} returnPath={returnPath} />
-                <button type="button" className="cbtl-prem-later" onClick={onClose}>{say("cancel")}</button>
+                <button type="button" className="cbtl-prem-later" onClick={sheet.dismiss}>{say("cancel")}</button>
             </div>
         </div>
     );

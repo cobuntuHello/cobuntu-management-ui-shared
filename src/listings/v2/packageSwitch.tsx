@@ -23,9 +23,8 @@
  * The backend rule lives in core shared/listings/switchPackage.ts.
  */
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { CobuntuMark } from "../ui/marks";
-import { useScrollLock } from "../../ui/useScrollLock";
 import type { Say } from "./copy";
 import { money, percent } from "./format";
 import { useGlide } from "./glide";
@@ -34,6 +33,7 @@ import { cheapestSale } from "./terms";
 import type { ListingTransport } from "./transport";
 import type { ListingMoney, MoneyLine, Package } from "./types";
 import { FallbackImg, Icon, StripeGlyph, personAvatarCandidates } from "./ui";
+import { useListingSheet } from "./useListingSheet";
 import { PackagePoints, packagePoints } from "./packagePoints";
 
 export { PackagePoints, packagePoints, type PackagePoint } from "./packagePoints";
@@ -135,8 +135,9 @@ export function PackageSwitchSheet({ say, transport, names, parties, currentId, 
     const [confirming, setConfirming] = useState(false);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
-    const ref = useRef<HTMLDivElement>(null);
-    useScrollLock(true);
+    // Escape is below: it backs out of the confirm step first.
+    const sheet = useListingSheet(onClose, busy, { escape: false });
+    const { dismiss } = sheet;
 
     // Every package's split up front: each card says what you keep on it.
     useEffect(() => {
@@ -157,12 +158,10 @@ export function PackageSwitchSheet({ say, transport, names, parties, currentId, 
     }, [transport, currentId]);
 
     useEffect(() => {
-        const prev = document.activeElement as HTMLElement | null;
-        ref.current?.focus();
-        const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !busy) { if (confirming) setConfirming(false); else onClose(); } };
+        const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !busy) { if (confirming) setConfirming(false); else dismiss(); } };
         window.addEventListener("keydown", onKey);
-        return () => { window.removeEventListener("keydown", onKey); prev?.focus?.(); };
-    }, [busy, confirming, onClose]);
+        return () => { window.removeEventListener("keydown", onKey); };
+    }, [busy, confirming, dismiss]);
 
     const pkg = packages?.find((p) => p.id === picked) ?? null;
     const current = packages?.find((p) => p.id === currentId) ?? null;
@@ -203,15 +202,16 @@ export function PackageSwitchSheet({ say, transport, names, parties, currentId, 
     const now = currentId ? keepOn(currentId) : null;
 
     return (
-        <div className="cbtl-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
-            <div className="cbtl-sheet cbtl-wide cbtl-chg" role="dialog" aria-modal="true" aria-label={propose ? say("ltAskTitle", { community: names.community }) : say("chgTitle", { community: names.community })} tabIndex={-1} ref={ref}>
+        <div className="cbtl-backdrop">
+            <div className="cbtl-scrim" ref={sheet.scrimRef} onClick={sheet.dismiss} aria-hidden="true" />
+            <div className="cbtl-sheet cbtl-wide cbtl-chg" role="dialog" aria-modal="true" aria-label={propose ? say("ltAskTitle", { community: names.community }) : say("chgTitle", { community: names.community })} tabIndex={-1} ref={sheet.ref}>
                 <span className="cbtl-wide-head">
                     {parties.community.icon && <img className="cbtl-chg-logo" src={parties.community.icon} alt="" />}
                     <span>
                         <h3>{propose ? say("ltAskTitle", { community: names.community }) : say("chgTitle", { community: names.community })}</h3>
                         <p>{propose ? say("ltAskSub", { community: names.community }) : say("chgSub", { community: names.community })}</p>
                     </span>
-                    <button type="button" className="cbtl-x" aria-label={say("cancel")} onClick={onClose} disabled={busy}><Icon d="M18 6L6 18M6 6l12 12" size={16} stroke={2} /></button>
+                    <button type="button" className="cbtl-x" aria-label={say("cancel")} onClick={dismiss} disabled={busy}><Icon d="M18 6L6 18M6 6l12 12" size={16} stroke={2} /></button>
                 </span>
 
                 {packages === null ? <p className="cbtl-wide-pad">{say("loading")}</p> : packages.length === 0 ? (
@@ -257,7 +257,7 @@ export function PackageSwitchSheet({ say, transport, names, parties, currentId, 
                         <span className="cbtl-chg-clock" aria-hidden="true"><Icon d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2" size={17} stroke={2} /></span>
                         {propose ? say("ltAskNote", { community: names.community, now: nowTerms }) : say("chgReviewNote", { community: names.community })}
                     </span>
-                    <button type="button" className="cbtl-hbtn" onClick={onClose} disabled={busy}>{say("cancel")}</button>
+                    <button type="button" className="cbtl-hbtn" onClick={dismiss} disabled={busy}>{say("cancel")}</button>
                     <button type="button" className="cbtl-hbtn" data-kind="primary" disabled={busy || !pkg || isCurrent} onClick={submit}>
                         {!pkg ? say("chgMove") : isCurrent ? say("chgYourNow") : propose ? say("ltSendTo", { community: names.community }) : say("chgSwitchTo", { name: pkg.name })}
                     </button>

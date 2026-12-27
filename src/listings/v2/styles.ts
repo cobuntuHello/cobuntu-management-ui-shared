@@ -278,8 +278,9 @@ a.cbtl-crumb-link:hover{opacity:.8}
 .cbtl-check i{flex:none;width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:700;font-style:normal;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--cbtl-amber)}
 .cbtl-check[data-ok] i{background:var(--cbtl-green)}
 .cbtl-check span{flex:1 1 auto}.cbtl-check small{font-size:12px;color:var(--cbtl-faint);white-space:nowrap}
-.cbtl-backdrop{position:fixed;inset:0;z-index:120;background:rgba(25,23,20,.42);display:flex;align-items:center;justify-content:center;padding:16px}
-.cbtl-sheet{width:100%;max-width:520px;max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 50px rgba(25,23,20,.25)}
+.cbtl-backdrop{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:16px}
+.cbtl-scrim{position:absolute;inset:0;background:rgba(25,23,20,.42)}
+.cbtl-sheet{position:relative;width:100%;max-width:520px;max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 50px rgba(25,23,20,.25)}
 .cbtl-sheet h3{margin:0;font-family:var(--cbtl-display);font-size:21px;font-weight:var(--cbtl-strong)}
 .cbtl-sheet p{margin:0;font-size:13.5px;color:var(--cbtl-muted);line-height:1.5}
 .cbtl-sheet-foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
@@ -753,6 +754,7 @@ a.cbtl-crumb-link:hover{opacity:.8}
 .cbtl-tile b{font-size:24px}.cbtl-row{padding:12px}.cbtl-group{padding:8px 12px 6px}.cbtl-dtile,.cbtl-dash{width:42px}
 .cbtl-result>strong{font-size:24px}.cbtl-trow[data-k=keep] .cbtl-amt[data-big]{font-size:19px}
 .cbtl-backdrop{align-items:flex-end;padding:0}.cbtl-sheet{border-radius:18px 18px 0 0;max-height:92vh}
+.cbtl-sheet::before{content:"";flex:none;align-self:center;width:36px;height:4px;margin:-10px 0 -4px;border-radius:2px;background:rgba(128,128,128,.35)}.cbtl-wide::before{margin:8px 0 0}
 }
 @media (prefers-reduced-motion: no-preference){.cbtl-node-btn,.cbtl-btn,.cbtl-chip{transition:box-shadow .15s ease,background .15s ease}.cbtl-sec{transition:box-shadow .15s ease,background .15s ease,transform .15s ease}.cbtl-sec-ic{transition:background .15s ease}}
 `;
