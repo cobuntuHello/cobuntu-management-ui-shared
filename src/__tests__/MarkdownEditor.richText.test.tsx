@@ -8,14 +8,28 @@
  * the immutable id) and `![](https://...)` on its own line.
  */
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
-import { useState } from "react";
+import { render, screen, fireEvent, waitFor, act, within } from "@testing-library/react";
+import { useEffect, useState } from "react";
 import {
   mentionQueryAt, mentionToken, insertMention, insertImage, mentionUrlTransform, MENTION_PATTERN,
   mentionsToDisplay, displayToMentions, imagesToDisplay, displayToImages, removeImageAt,
 } from "../editor/richText";
 import { MarkdownEditor, renderEditorOverlay } from "../editor/MarkdownEditor";
 import { RichTextServicesProvider, ImageUploadError, type RichTextServices } from "../editor/RichTextServices";
+
+/*
+ * Every image now passes the crop window first (decided 2026-12-27), so these
+ * tests choose the image and then press Apply. The cropper and the canvas are
+ * stubbed (happy-dom has neither); the stub hands the chosen file straight back.
+ */
+vi.mock("react-easy-crop", () => ({
+  default: (p: any) => {
+    useEffect(() => { p.onMediaLoaded?.({ width: 340, height: 227, naturalWidth: 2400, naturalHeight: 1600 }); p.onCropComplete?.({}, { x: 0, y: 0, width: 2400, height: 1350 }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    return <div data-testid="cropper" />;
+  },
+}));
+vi.mock("../editor/cropImage", async (orig) => ({ ...(await orig<typeof import("../editor/cropImage")>()), cropImage: async (f: File) => f }));
+const apply = () => fireEvent.click(screen.getByRole("button", { name: "Apply" }));
 
 const ana = { id: "u_ana-1", name: "Ana Costa", usertag: "anacosta", profileImage: null };
 
@@ -237,6 +251,9 @@ describe("MarkdownEditor with services", () => {
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     const file = new File([new Uint8Array([1, 2, 3])], "photo.png", { type: "image/png" });
     await act(async () => { fireEvent.change(input, { target: { files: [file] } }); });
+    // Nothing uploads until the crop window is applied.
+    expect(uploadImage).not.toHaveBeenCalled();
+    await act(async () => { apply(); });
 
     await waitFor(() => expect(screen.getByTestId("value").textContent)
       .toBe("Lunch\n![](https://storage.googleapis.com/b/descriptions/u/1.png)\n"));
@@ -270,6 +287,7 @@ describe("MarkdownEditor with services", () => {
     await act(async () => {
       fireEvent.paste(screen.getByRole("textbox"), { clipboardData: { files: [file] } });
     });
+    await act(async () => { apply(); });
     await waitFor(() => expect(screen.getByTestId("value").textContent).toBe("![](https://x.test/p.png)\n"));
   });
 
@@ -280,8 +298,48 @@ describe("MarkdownEditor with services", () => {
     await act(async () => {
       fireEvent.change(input, { target: { files: [new File([new Uint8Array([1])], "b.jpg", { type: "image/jpeg" })] } });
     });
+    await act(async () => { apply(); });
     expect(await screen.findByRole("alert")).toHaveTextContent("That image is larger than 10 MB.");
     expect(screen.getByTestId("value").textContent).toBe("x");
+  });
+
+  it("Cancel in the crop window adds nothing and uploads nothing", async () => {
+    const uploadImage = vi.fn(async () => "https://x.test/c.png");
+    const { container } = render(<Harness services={{ uploadImage }} initial="x" />);
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    await act(async () => {
+      fireEvent.change(input, { target: { files: [new File([new Uint8Array([1])], "c.png", { type: "image/png" })] } });
+    });
+    expect(screen.getByText("Crop image")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByText("Crop image")).toBeNull();
+    expect(uploadImage).not.toHaveBeenCalled();
+    expect(screen.getByTestId("value").textContent).toBe("x");
+  });
+
+  it("an animated GIF skips the crop and is uploaded as it is", async () => {
+    const uploadImage = vi.fn(async () => "https://x.test/loop.gif");
+    const { container } = render(<Harness services={{ uploadImage }} />);
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const gif = new File([new Uint8Array([1])], "loop.gif", { type: "image/gif" });
+    await act(async () => { fireEvent.change(input, { target: { files: [gif] } }); });
+    expect(screen.queryByTestId("cropper")).toBeNull();
+    // The editor has its own "Add image" button: this one is inside the window.
+    await act(async () => { fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Add image" })); });
+    await waitFor(() => expect(uploadImage).toHaveBeenCalledWith(gif));
+  });
+
+  it("puts the image where the caret was when it was chosen", async () => {
+    const uploadImage = vi.fn(async () => "https://x.test/mid.png");
+    const { container } = render(<Harness services={{ uploadImage }} initial={"A\nB"} />);
+    const box = screen.getByRole("textbox") as HTMLTextAreaElement;
+    fireEvent.select(box, { target: { selectionStart: 2 } });
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    await act(async () => {
+      fireEvent.change(input, { target: { files: [new File([new Uint8Array([1])], "m.png", { type: "image/png" })] } });
+    });
+    await act(async () => { apply(); });
+    await waitFor(() => expect(screen.getByTestId("value").textContent).toBe("A\n![](https://x.test/mid.png)\nB"));
   });
 
   it("refuses an SVG before uploading it", async () => {
