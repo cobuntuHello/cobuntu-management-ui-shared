@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coverFromEvent, coverFromProduct } from "../../covers/adapters";
+import { coverFromArticle, coverFromEvent, coverFromProduct } from "../../covers/adapters";
 
 describe("coverFromEvent", () => {
     const row = {
@@ -84,5 +84,23 @@ describe("coverFromProduct", () => {
 
     it("carries what the caller knows about the seller", () => {
         expect(coverFromProduct(row, { sellerName: "BARDAC", moduleCount: 2 })).toMatchObject({ sellerName: "BARDAC", moduleCount: 2 });
+    });
+});
+
+describe("coverFromArticle", () => {
+    it("maps the blog's article: title, image, author and read time", () => {
+        expect(coverFromArticle({
+            id: "a1", title: "Welcome!", bannerUrl: null, readTimeMinutes: 2,
+            author: { name: "Stella Marie Viereck", profileImage: "s.jpg" },
+        })).toEqual({
+            kind: "article", id: "a1", name: "Welcome!", bannerUrl: null,
+            authorName: "Stella Marie Viereck", authorAvatarUrl: "s.jpg", readTimeMinutes: 2,
+        });
+    });
+
+    it("copes with an article with no author", () => {
+        const c = coverFromArticle({ id: "a2", title: "Notes", author: null });
+        expect(c.authorName).toBeNull();
+        expect(c.authorAvatarUrl).toBeNull();
     });
 });

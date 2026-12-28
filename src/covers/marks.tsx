@@ -2,12 +2,12 @@ import * as React from "react";
 import type { CoverMark } from "./types";
 
 /*
- * The four marks a cover shows where an event shows its date, as plain SVG so
+ * The marks a cover shows where an event shows its date, as plain SVG so
  * one drawing serves the browser cover and the server-drawn image (Satori
  * renders plain SVG elements but not icon components).
  *
  * Paths from Lucide (ISC licence, https://lucide.dev): calendar-days,
- * file-text, package and graduation-cap, on Lucide's 24-unit grid.
+ * file-text, package, graduation-cap and newspaper, on Lucide's 24-unit grid.
  */
 type MarkNode =
     | ["path", { d: string }]
@@ -44,6 +44,12 @@ const MARK_NODES: Record<CoverMark, readonly MarkNode[]> = {
         ["path", { d: "M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" }],
         ["path", { d: "M22 10v6" }],
         ["path", { d: "M6 12.5V16a6 3 0 0 0 12 0v-3.5" }],
+    ],
+    article: [
+        ["path", { d: "M15 18h-5" }],
+        ["path", { d: "M18 14h-8" }],
+        ["path", { d: "M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2" }],
+        ["rect", { x: 10, y: 6, width: 8, height: 4, rx: 1 }],
     ],
 };
 

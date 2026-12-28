@@ -26,6 +26,7 @@ export const MANAGEMENT_UI_MESSAGES_EN = {
         venueAndOnline: "{venue} and online",
         by: "by {name}",
         modules: "{count, plural, one {# module} other {# modules}}",
+        minRead: "{count} min read",
       },
       // The cover picker: "Change cover" in the photos of a listing (covers/CoverPicker.tsx).
       coverPicker: {

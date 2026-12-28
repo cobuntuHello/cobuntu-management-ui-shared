@@ -74,7 +74,20 @@ export interface CoverProduct extends CoverListingBase {
     detail?: string | null;
 }
 
-export type CoverListing = CoverEvent | CoverProduct;
+/**
+ * A blog article. It prints what a product prints, from its own facts: "by"
+ * its author (with the author's picture where there is room) and its read
+ * time. Articles have no picker, so no chosen style: the article's id picks.
+ */
+export interface CoverArticle extends CoverListingBase {
+    kind: "article";
+    bannerUrl?: string | null;
+    authorName?: string | null;
+    authorAvatarUrl?: string | null;
+    readTimeMinutes?: number | null;
+}
+
+export type CoverListing = CoverEvent | CoverProduct | CoverArticle;
 
 /**
  * One tile of the cover picker's "Your uploads": a picture the person already
@@ -91,7 +104,7 @@ export interface CoverUpload {
 }
 
 /** The mark a cover shows where an event shows its date. */
-export type CoverMark = "calendar" | "digital" | "physical" | "course";
+export type CoverMark = "calendar" | "digital" | "physical" | "course" | "article";
 
 /** The cover's one device: the date, or a mark when there is no date to show. */
 export type CoverDevice =
@@ -104,13 +117,13 @@ export interface CoverFacts {
     isEvent: boolean;
     title: string;
     device: CoverDevice;
-    /** Events: the date line ("Sat 12 Dec, 20:30") or "Date to be announced". Products: "by <seller>". */
+    /** Events: the date line ("Sat 12 Dec, 20:30") or "Date to be announced". Products: "by <seller>". Articles: "by <author>". */
     line: string | null;
-    /** Events: the place. Products: the detail or module count. */
+    /** Events: the place. Products: the detail or module count. Articles: the read time. */
     detail: string | null;
     /** Events on one day: the start time, for the masthead's corner. */
     time: string | null;
-    /** Products: the seller's picture, for the masthead's corner. */
+    /** Products: the seller's picture; articles: the author's. For the masthead's corner. */
     avatarUrl: string | null;
 }
 
@@ -121,4 +134,5 @@ export interface CoverCopy {
     venueAndOnline: (venue: string) => string;
     by: (name: string) => string;
     modules: (count: number) => string;
+    minRead: (count: number) => string;
 }

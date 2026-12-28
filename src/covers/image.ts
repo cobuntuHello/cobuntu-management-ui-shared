@@ -32,6 +32,7 @@ function firstImage(media: ReadonlyArray<CoverMediaItem> | null | undefined): st
  *   events            card image, then banner (wide slots: banner first)
  *   products/courses  card image, then banner, then the first gallery image
  *                     (wide slots: banner first)
+ *   articles          the article's own image (articles have one picture)
  */
 export function listingImage(listing: CoverListing, slot: CoverSlot = "card"): string | null {
     if (isCoverStyle(listing.coverStyle)) return null;
@@ -39,6 +40,7 @@ export function listingImage(listing: CoverListing, slot: CoverSlot = "card"): s
         const card = clean(listing.cardImageUrl), banner = clean(listing.bannerUrl);
         return slot === "wide" ? banner ?? card : card ?? banner;
     }
+    if (listing.kind === "article") return clean(listing.bannerUrl);
     const card = clean(listing.cardImageUrl), banner = clean(listing.bannerImageUrl);
     const gallery = firstImage(listing.media);
     return slot === "wide" ? banner ?? card ?? gallery : card ?? banner ?? gallery;
