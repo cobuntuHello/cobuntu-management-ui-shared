@@ -38,8 +38,8 @@ describe("the package's own English", () => {
      * real money. The suite was green the whole time.
      *
      * The fallback argument on the component helpers -- label(k, "English") --
-     * does NOT save this: ManagedListingDetail always passes a `t` (its own
-     * defaultTranslate when the host has none), so the literal is dead code and
+     * does NOT save this: a component that always passes a `t` (its own
+     * defaultTranslate when the host has none) makes the literal dead code, and
      * the key wins. This scan is the only thing standing between a new key and
      * a user reading it.
      */
