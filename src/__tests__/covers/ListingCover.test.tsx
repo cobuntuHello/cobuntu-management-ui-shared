@@ -110,6 +110,17 @@ describe("ListingCover", () => {
         expect(container.textContent).toContain("2 modules");
     });
 
+    it("prints an article's author and read time, and shows its own mark when tiny", () => {
+        const article = { kind: "article" as const, id: "a1", name: "Welcome!", authorName: "Stella Marie Viereck", readTimeMinutes: 2 };
+        const { container } = render(<MadeCover listing={article} brand={brand} coverStyle="masthead-page" />);
+        expect(container.textContent).toContain("Welcome!");
+        expect(container.textContent).toContain("by Stella Marie Viereck");
+        expect(container.textContent).toContain("2 min read");
+
+        const tiny = render(<MadeCover listing={article} brand={brand} coverStyle="masthead-page" size="tiny" />);
+        expect(tiny.container.querySelector("[data-cover-mark]")?.getAttribute("data-cover-mark")).toBe("article");
+    });
+
     it("keeps one fact when tiny: an event's seal keeps its ring, a product shows its mark alone", () => {
         const tinyEvent = render(<MadeCover listing={event()} brand={brand} coverStyle="seal-brand" size="tiny" />);
         expect(tinyEvent.container.querySelector("textPath")).not.toBeNull();

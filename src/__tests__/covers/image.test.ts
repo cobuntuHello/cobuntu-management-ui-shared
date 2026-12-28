@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { listingImage, type CoverEvent, type CoverProduct } from "../../covers";
+import { listingImage, type CoverArticle, type CoverEvent, type CoverProduct } from "../../covers";
 
 const event = (over: Partial<CoverEvent> = {}): CoverEvent => ({ kind: "event", id: "e", name: "Dinner", startDate: null, ...over });
 const product = (over: Partial<CoverProduct> = {}): CoverProduct => ({ kind: "digital", id: "p", name: "Bag", ...over });
@@ -44,5 +44,16 @@ describe("listingImage: one rule for which picture counts", () => {
     it("returns null when the listing has no picture, so the made cover shows", () => {
         expect(listingImage(event())).toBeNull();
         expect(listingImage(product({ kind: "course" }))).toBeNull();
+    });
+});
+
+describe("listingImage: articles", () => {
+    const article = (over: Partial<CoverArticle> = {}): CoverArticle => ({ kind: "article", id: "a", name: "Welcome!", ...over });
+
+    it("is the article's own image, in every slot, or none", () => {
+        expect(listingImage(article({ bannerUrl: "banner" }))).toBe("banner");
+        expect(listingImage(article({ bannerUrl: "banner" }), "wide")).toBe("banner");
+        expect(listingImage(article({ bannerUrl: "  " }))).toBeNull();
+        expect(listingImage(article())).toBeNull();
     });
 });

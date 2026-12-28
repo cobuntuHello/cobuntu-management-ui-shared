@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coverFacts, type CoverCopy, type CoverEvent, type CoverProduct } from "../../covers";
+import { coverFacts, type CoverArticle, type CoverCopy, type CoverEvent, type CoverProduct } from "../../covers";
 
 const copy: CoverCopy = {
     dateTba: "Date to be announced",
@@ -7,6 +7,7 @@ const copy: CoverCopy = {
     venueAndOnline: (venue) => `${venue} and online`,
     by: (name) => `by ${name}`,
     modules: (n) => `${n} module${n === 1 ? "" : "s"}`,
+    minRead: (n) => `${n} min read`,
 };
 
 const event = (over: Partial<CoverEvent> = {}): CoverEvent => ({
@@ -121,6 +122,30 @@ describe("coverFacts: products and courses", () => {
 
     it("leaves out what the listing doesn't have", () => {
         const f = coverFacts(product({ kind: "course", moduleCount: 0, sellerName: "  " }), "en-GB", copy);
+        expect(f.line).toBeNull();
+        expect(f.detail).toBeNull();
+        expect(f.avatarUrl).toBeNull();
+    });
+});
+
+describe("coverFacts: articles", () => {
+    const article = (over: Partial<CoverArticle> = {}): CoverArticle => ({ kind: "article", id: "a", name: "Welcome!", ...over });
+
+    it("an article: its own mark, 'by <author>', its read time and the author's picture", () => {
+        const f = coverFacts(article({ authorName: "Stella Marie Viereck", readTimeMinutes: 2, authorAvatarUrl: "s.jpg" }), "en-GB", copy);
+        expect(f).toEqual({
+            isEvent: false,
+            title: "Welcome!",
+            device: { type: "mark", mark: "article" },
+            line: "by Stella Marie Viereck",
+            detail: "2 min read",
+            time: null,
+            avatarUrl: "s.jpg",
+        });
+    });
+
+    it("leaves out what the article doesn't have", () => {
+        const f = coverFacts(article({ authorName: " ", readTimeMinutes: 0 }), "en-GB", copy);
         expect(f.line).toBeNull();
         expect(f.detail).toBeNull();
         expect(f.avatarUrl).toBeNull();

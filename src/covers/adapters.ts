@@ -1,7 +1,7 @@
-import type { CoverEvent, CoverLocationFormat, CoverMediaItem, CoverProduct } from "./types";
+import type { CoverArticle, CoverEvent, CoverLocationFormat, CoverMediaItem, CoverProduct } from "./types";
 
 /*
- * Events and products as the backend sends them, mapped onto a CoverListing.
+ * Events, products and articles as the backend sends them, mapped onto a CoverListing.
  * Screens that hold backend payloads (the listing page, the manage pages, the
  * wizards) use these; screens that hold an app's own shapes map those once in
  * that app.
@@ -102,5 +102,26 @@ export function coverFromProduct(
         bannerImageUrl: row.bannerImageUrl ?? null,
         media: galleryOf(row.product_media ?? row.media ?? []),
         ...extra,
+    };
+}
+
+/** An article as the blog endpoints send it. */
+export interface ArticleForCover {
+    id: string;
+    title?: string | null;
+    bannerUrl?: string | null;
+    readTimeMinutes?: number | null;
+    author?: { name?: string | null; profileImage?: string | null } | null;
+}
+
+export function coverFromArticle(row: ArticleForCover): CoverArticle {
+    return {
+        kind: "article",
+        id: row.id,
+        name: row.title ?? "",
+        bannerUrl: row.bannerUrl ?? null,
+        authorName: row.author?.name ?? null,
+        authorAvatarUrl: row.author?.profileImage ?? null,
+        readTimeMinutes: row.readTimeMinutes ?? null,
     };
 }

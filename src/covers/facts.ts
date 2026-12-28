@@ -1,4 +1,4 @@
-import type { CoverCopy, CoverEvent, CoverFacts, CoverListing, CoverProduct } from "./types";
+import type { CoverArticle, CoverCopy, CoverEvent, CoverFacts, CoverListing, CoverProduct } from "./types";
 
 /**
  * What a made cover prints, worded for the reader. Pure, so the apps, the
@@ -14,7 +14,9 @@ import type { CoverCopy, CoverEvent, CoverFacts, CoverListing, CoverProduct } fr
  *   several days           the day range ("12–14"), and both ends on the line
  */
 export function coverFacts(listing: CoverListing, locale: string, copy: CoverCopy): CoverFacts {
-    return listing.kind === "event" ? eventFacts(listing, locale, copy) : productFacts(listing, copy);
+    if (listing.kind === "event") return eventFacts(listing, locale, copy);
+    if (listing.kind === "article") return articleFacts(listing, copy);
+    return productFacts(listing, copy);
 }
 
 function eventFacts(event: CoverEvent, locale: string, copy: CoverCopy): CoverFacts {
@@ -74,6 +76,20 @@ function productFacts(product: CoverProduct, copy: CoverCopy): CoverFacts {
         detail,
         time: null,
         avatarUrl: product.sellerAvatarUrl?.trim() || null,
+    };
+}
+
+function articleFacts(article: CoverArticle, copy: CoverCopy): CoverFacts {
+    const author = article.authorName?.trim() || null;
+    const minutes = article.readTimeMinutes;
+    return {
+        isEvent: false,
+        title: article.name,
+        device: { type: "mark", mark: "article" },
+        line: author ? copy.by(author) : null,
+        detail: minutes && minutes > 0 ? copy.minRead(Math.round(minutes)) : null,
+        time: null,
+        avatarUrl: article.authorAvatarUrl?.trim() || null,
     };
 }
 

@@ -14,5 +14,6 @@ export function coverCopyFrom(t: CoverTranslate): CoverCopy {
         venueAndOnline: (venue) => t("venueAndOnline", { venue }),
         by: (name) => t("by", { name }),
         modules: (count) => t("modules", { count }),
+        minRead: (count) => t("minRead", { count }),
     };
 }

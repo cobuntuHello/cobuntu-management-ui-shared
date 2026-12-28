@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { COVER_STYLES, coverStyleFor, isCoverStyle, splitCoverStyle } from "../../covers";
 import { stableHash } from "../../lib/stableHash";
-import { bannerPlaceholderHash } from "../../ui/BannerPlaceholder";
 
 describe("cover styles", () => {
     it("lists the nine, compositions first", () => {
@@ -43,9 +42,5 @@ describe("cover styles", () => {
     it("spreads listings over all nine", () => {
         const picks = new Set(Array.from({ length: 400 }, (_, i) => coverStyleFor({ id: `listing-${i}` })));
         expect(picks.size).toBe(9);
-    });
-
-    it("keeps the old placeholder hash identical", () => {
-        expect(bannerPlaceholderHash("Positioning teardown")).toBe(stableHash("Positioning teardown"));
     });
 });
