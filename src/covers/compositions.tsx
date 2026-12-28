@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Mark, RingText, hairline, tint, u } from "./draw";
+import { RingText, hairline, tint, u } from "./draw";
+import { Mark } from "./marks";
 import type { CoverPalette } from "./palette";
 import type { CoverComposition, CoverDevice, CoverFacts } from "./types";
 

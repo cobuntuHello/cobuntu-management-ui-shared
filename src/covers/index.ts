@@ -21,6 +21,7 @@ export { coverFacts } from "./facts";
 export { coverFromEvent, coverFromProduct, type EventForCover, type ProductForCover } from "./adapters";
 export { CoverBrandProvider, NEUTRAL_COVER_BRAND, useCoverBrand } from "./brand";
 export { useCoverCopy } from "./copy";
+export { coverCopyFrom, type CoverTranslate } from "./words";
 export type { CoverSize } from "./compositions";
 export { ListingCover, MadeCover, type ListingCoverProps, type MadeCoverProps } from "./ListingCover";
 export { CoverPicker, type CoverPickerProps } from "./CoverPicker";

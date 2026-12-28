@@ -1,6 +1,4 @@
 import * as React from "react";
-import { CalendarDays, FileText, GraduationCap, Package } from "lucide-react";
-import type { CoverMark } from "./types";
 
 /*
  * The drawing parts every made cover shares. Sizes are in container units
@@ -49,19 +47,6 @@ export function Paper() {
             <span aria-hidden style={{ ...layer, background: "radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0,0,0,.12) 100%)" }} />
         </>
     );
-}
-
-const MARKS: Record<CoverMark, typeof CalendarDays> = {
-    calendar: CalendarDays,
-    digital: FileText,
-    physical: Package,
-    course: GraduationCap,
-};
-
-/** A mark in the ink, `size` a CSS length. */
-export function Mark({ mark, size, ink }: { mark: CoverMark; size: string; ink: string }) {
-    const Icon = MARKS[mark];
-    return <Icon aria-hidden color={ink} strokeWidth={1.4} style={{ width: size, height: size, flex: "none" }} />;
 }
 
 /** The ring's radius and the text's floor, in the seal's 100-unit box. */
