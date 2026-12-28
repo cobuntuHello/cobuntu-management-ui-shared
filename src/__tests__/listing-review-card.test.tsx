@@ -94,7 +94,7 @@ describe("ListingReviewCard (the /marketplace card with the reviewer's layer)", 
       <ListingReviewCard
         {...base}
         variant="event"
-        data={{ ...DATA, taxonomy: "Design · UX", dateLabel: "Oct 17 · 7:00 PM", priceLabel: "Free", priceFree: true }}
+        data={{ ...DATA, taxonomy: "Design · UX", dateLabel: "Oct 17 · 7:00 PM", priceLabel: "€0.00", priceFree: true }}
         onReview={() => {}}
       />,
     );
@@ -104,7 +104,7 @@ describe("ListingReviewCard (the /marketplace card with the reviewer's layer)", 
     // 4:3 image frame (event), not the product 16:10.
     expect(container.querySelector(".aspect-\\[4\\/3\\]")).not.toBeNull();
     // Price is green (event treatment), free or paid alike.
-    const price = screen.getByText("Free");
+    const price = screen.getByText("€0.00");
     expect(price.className).toMatch(/text-green-600/);
   });
 

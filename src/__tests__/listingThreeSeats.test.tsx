@@ -392,7 +392,7 @@ describe("the seller's seat with no terms to agree", () => {
 
     it("on a free event: says there is no commission", async () => {
         mountSeller(await noTerms({ isPaid: false, listingPrice: null }));
-        expect((await screen.findAllByText("No commission, free event")).length).toBeGreaterThan(0);
+        expect((await screen.findAllByText("No commission, tickets cost nothing")).length).toBeGreaterThan(0);
         expect(screen.queryByText("Not agreed yet")).toBeNull();
         expect(screen.queryByRole("region", { name: "Your listing" })).toBeNull();
     });

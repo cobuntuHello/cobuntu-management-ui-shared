@@ -490,9 +490,9 @@ describe("paused, and free", () => {
         expect(screen.getByText("Nothing is sold, so there is nothing to split.")).toBeTruthy();
         const panel = document.querySelector('.cbtl-panel[data-placeholder]') as HTMLElement;
         expect(panel.querySelector("circle[stroke-dasharray]")).not.toBeNull();
-        expect(within(panel).getByText("Free")).toBeTruthy();
+        expect(within(panel).queryByText("Free")).toBeNull();
         expect(within(panel).getByText("Stripe")).toBeTruthy();
-        expect(within(panel).getAllByText("€0.00").length).toBe(4);
+        expect(within(panel).getAllByText("€0.00").length).toBe(5);
     });
 });
 

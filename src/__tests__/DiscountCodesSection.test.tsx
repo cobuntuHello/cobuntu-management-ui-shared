@@ -203,7 +203,7 @@ describe("the amount box and the price cap (live feedback, 2026-11-16)", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Create a code" }));
     fireEvent.click(screen.getByRole("radio", { name: "Amount off each" }));
     fireEvent.change(screen.getByRole("textbox", { name: "Discount" }), { target: { value: "10000" } });
-    expect((await screen.findByTestId("amount-above-price")).textContent).toBe("More than the price (€275). To make it free, use 100% off.");
+    expect((await screen.findByTestId("amount-above-price")).textContent).toBe("More than the price (€275). To bring it to zero, use 100% off.");
     expect((screen.getByRole("button", { name: "Create code" }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(screen.getByRole("textbox", { name: "Discount" }), { target: { value: "275" } });
     await waitFor(() => expect(screen.queryByTestId("amount-above-price")).toBeNull());

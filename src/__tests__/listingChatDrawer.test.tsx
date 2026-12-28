@@ -364,7 +364,7 @@ describe("the money card draws what Earnings draws (26 Nov 2026)", () => {
         await waitFor(() => expect(document.querySelector(".cbtl-dm[data-empty]")).not.toBeNull());
         const card = document.querySelector(".cbtl-dm[data-empty]") as HTMLElement;
         expect(card.querySelector('circle[stroke-dasharray="6 8"]')).not.toBeNull();
-        expect(within(card).getByText("Free")).toBeTruthy();
+        expect(within(card).getAllByText("€0.00").length).toBeGreaterThan(0);
         expect(within(card).getByText("Nothing to split")).toBeTruthy();
         expect(within(card).getByText("You keep, each sale")).toBeTruthy();
         expect(within(card).getByText("Nothing is sold, so there is nothing to split.")).toBeTruthy();
