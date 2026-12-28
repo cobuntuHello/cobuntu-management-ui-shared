@@ -50,10 +50,10 @@ export const LISTING_TOKENS: Record<string, string> = {
      * combination is a common generative signature, not a distinguishing one,
      * so the serif is not by itself what stops the page looking machine-made.
      *
-     * OfferedPackages therefore opts out: it sets its rate and its money in the
-     * BODY face with tabular figures, because a settlement is a document to be
-     * checked down a column, not a headline. Spend the serif where something is
-     * genuinely being announced.
+     * Money therefore opts out: rates and amounts are set in the BODY face with
+     * tabular figures, because a settlement is a document to be checked down a
+     * column, not a headline. Spend the serif where something is genuinely
+     * being announced.
      */
     "--display": "'Fraunces', Georgia, 'Times New Roman', serif",
 

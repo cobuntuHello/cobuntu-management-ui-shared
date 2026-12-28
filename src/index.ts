@@ -160,20 +160,10 @@ export type { ValueLine } from "./lib/valueLines";
 export type { PolicyRowProps, AudienceLevel } from "./ui/PolicyRow";
 
 /*
- * The listing review panel, shared.
- *
- * It lived in the community app, and the admin showed a small modal of its own
- * instead — two screens for the same decision, drifting apart. This is the one
- * both apps mount: the seller sees it for their own request, a leader sees it
- * for the request they are reviewing, and neither can gain a feature the other
- * silently lacks.
- */
-export { ManagedListingDetail, type ListingDetailConfig } from "./listings/ManagedListingDetail";
-/*
- * Listing page v2 (docs/features/listing-page-v2.md in the backend): one page,
- * four steps, three homes. It reaches the backend through a transport, so a
- * venue's own site can mount it too. ManagedListingDetail stays exported until
- * every host has moved.
+ * The listing page (docs/features/listing-page-v2.md in the backend): one page,
+ * four steps, three homes, mounted by both apps for the seller and for the
+ * leader reviewing a request. It reaches the backend through a transport, so a
+ * venue's own site can mount it too.
  */
 export { ListingPageV2, type ListingPageV2Props } from "./listings/v2/ListingPageV2";
 export { answerReady as listingAnswerReady, type ReviewAnswer as ListingReviewAnswer, type SellsOnRow } from "./listings/v2/seats";
@@ -186,12 +176,6 @@ export type {
     Seat as ListingSeat, ListingDetail as ListingPageDetail,
 } from "./listings/v2/types";
 export { LISTING_DETAIL_COPY, defaultTranslate } from "./listings/copy";
-/*
- * Topics, exported whole for the same reason as the row helpers below: an app
- * that wants to render the feed on its own (a notification deck, a digest)
- * must not have to reimplement the handshake to do it.
- */
-export { Topics, type Topic, type TopicComment } from "./listings/ui/Topics";
 
 /*
  * The Overview tab: how a product or event is doing, and whether it can be sold
@@ -210,13 +194,10 @@ export {
   formatMoney, formatCount, formatNumber, formatPercent,
 } from "./overview/format";
 /*
- * The WHOLE surface of both modules, not the subset this panel happens to use.
- *
- * The first pass exported only what ManagedListingDetail imported, and the
- * consuming app promptly failed to compile: the Listings tab and the profile
- * catalog use the row helpers too. A moved module has to arrive whole, or the
- * app keeps a local copy of the rest and the split this move exists to end
- * quietly reopens.
+ * The WHOLE surface of both modules, not the subset the listing page happens
+ * to use: the Listings tab and the profile catalog use the row helpers too. A
+ * moved module has to arrive whole, or an app keeps a local copy of the rest
+ * and the split this move existed to end quietly reopens.
  */
 export {
   isClosedState,
@@ -255,8 +236,6 @@ export {
  * the admin's own copies of those, so porting them back would be a round trip.
  */
 export { LISTING_TOKENS, listingTokenStyle } from "./listings/ui/tokens";
-export { DealSpine } from "./listings/ui/DealSpine";
-export { NextAction } from "./listings/ui/NextAction";
 export {
   Card,
   ColumnHeader,
