@@ -54,7 +54,7 @@ export const LISTING_DETAIL_COPY: Record<string, string> = {
     /* The approve button names the agreed cut when there is one. */
     approveAtRate: "Approve at {rate}%",
     /* Shown by the cut spine on a free event: the rate is for later. */
-    cutFreeNote: "This event is free today. The cut applies to any paid tickets added later.",
+    cutFreeNote: "This event has no paid tickets today. The cut applies to any paid tickets added later.",
     decline: "Decline",
     revoke: "Take it down",
     listings: "Listings",
@@ -74,7 +74,7 @@ export const LISTING_DETAIL_COPY: Record<string, string> = {
     requested: "Requested",
     /* The item-led hero: who asked for the listing, and the free-price badge. */
     requestedByWho: "Requested by {who}",
-    free: "Free",
+    free: "No charge",
     communityNote: "Note from the community",
     waitingTitle: "Waiting on {community}",
     waitingBody: "Your request is in their review queue. There is nothing for you to do until they answer, and their reply shows up below.",
@@ -259,7 +259,7 @@ export const LISTING_DETAIL_COPY: Record<string, string> = {
     overviewSold: "Sold",
     /* Everyone in the room: buyers, free tiers, hand-added guests, hosts. */
     overviewAttending: "Attending",
-    overviewAttendingSub: "includes hosts and free entries",
+    overviewAttendingSub: "includes hosts and unpaid entries",
     /* Only tickets that produced money. Routinely lower than Attending. */
     overviewTicketsSold: "Tickets sold",
     overviewOfCapacity: "of {capacity} places",
@@ -312,7 +312,7 @@ export const LISTING_DETAIL_COPY: Record<string, string> = {
     feesOnEverySale: "On every {amount} sale",
     feesOnEvery: "On every {amount}",
     feesWhoTakesWhat: "Who takes what",
-    feesFree: "It’s free, so no money changes hands.",
+    feesFree: "There is no price, so no money changes hands.",
     /* The ring's centre: what reaches the owner, out of what. */
     feesRingGot: "{name} got",
     feesRingGets: "{name} gets",
@@ -457,7 +457,7 @@ export const LISTING_DETAIL_COPY: Record<string, string> = {
     /* Adds and free gifts (add-vs-gift.md phase 4): given away, no money. */
     ledgerKind_add: "Added",
     ledgerKind_gift: "Gift",
-    ledgerFree: "Free",
+    ledgerFree: "No charge",
     ledgerGivenBy: "by {name}",
     ledgerGiftFor: "Gift for {name}",
     ledgerCodePercent: "{code}, {percent}% off",

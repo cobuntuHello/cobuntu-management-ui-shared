@@ -79,7 +79,7 @@ export function PricePicker({ say, title, sub, keepLabel, prices, picked, onPick
     }, [open]);
     if (prices.length < 2) return null;
     const p = prices[picked] ?? prices[0];
-    const line = (x: PickPrice) => x.free ? say("free")
+    const line = (x: PickPrice) => x.free ? money(0, cur)
         : x.vat > 0 ? say("ppWithVat", { amount: money(x.gross, cur), total: money(x.gross + x.vat, cur), unit }) : money(x.gross, cur);
     return (
         <div className="cbtm-pp" ref={ref}>

@@ -729,7 +729,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
         overview: { sub: kind === "event" && item?.startDate ? shortDate(item.startDate, tz) : say("secSent", { date: shortDate(listing.createdAt) }) },
         earnings: {
             sub: m?.live && m.soldSoFar ? say("subSold", { count: m.soldSoFar.count })
-                : !paid || (m && !m.oneSale && !(m.prices ?? []).some((p) => !p.free)) ? say("free")
+                : !paid || (m && !m.oneSale && !(m.prices ?? []).some((p) => !p.free)) ? money(0, m?.currency ?? "EUR")
                     : rate != null ? say("secAgreed", { terms })
                         : d.offer ? say("secProposed", { terms: termsLabel(say, Number(d.offer.proposal.commissionRate ?? 0), d.offer.proposal.package?.name ?? null, kind) })
                             : one?.rateSource === "matrix" ? say("secAgreed", { terms: termsLabel(say, one.commissionRate, null, kind) })
@@ -866,7 +866,7 @@ export function ListingPageV2(props: ListingPageV2Props) {
         const cheapest = paidPrices.length ? paidPrices[cheapestPaid(paidPrices)] : null;
         const priceText = !m ? "" : cheapest
             ? (paidPrices.length > 1 ? say("ovPrices", { count: paidPrices.length, price: money(cheapest.gross, cur) }) : money(cheapest.gross, cur))
-            : say("free");
+            : money(0, cur);
         const kindKey = kind === "event" ? null
             : item?.productType === "PHYSICAL" ? "drwKindPhysical"
                 : item?.productType === "COURSE" ? "drwKindCourse" : "drwKindDigital";

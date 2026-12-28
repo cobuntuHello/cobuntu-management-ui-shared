@@ -6,7 +6,7 @@ import { DiscountModeRadio } from "../ui/DiscountModeRadio";
 describe("DiscountModeRadio", () => {
   it("renders the four default modes", () => {
     render(<DiscountModeRadio value="FREE" onChange={() => {}} />);
-    expect(screen.getByRole("radio", { name: /Free for members/ })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: /No charge for members/ })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: /Percent off/ })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: /Flat amount off/ })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: /Fixed price/ })).toBeInTheDocument();

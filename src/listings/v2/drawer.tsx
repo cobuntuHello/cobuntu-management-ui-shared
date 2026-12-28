@@ -139,7 +139,7 @@ export function DrawerMoney({ say, seat, kind, m, base, baseRate, rate, parties,
     if (!p || p.free) {
         return (
             <DrawerEmptyMoney say={say} seat={seat} kind={kind} parties={parties} m={m} rate={rate} title={one} zero
-                center={say("earnFreeTitle")} sub={say("earnNothingToSplit")} foot={say("earnFreeBody")} />
+                center={money(0, cur)} sub={say("earnNothingToSplit")} foot={say("earnFreeBody")} />
         );
     }
     if (noTerms) {

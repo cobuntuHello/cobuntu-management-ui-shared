@@ -462,7 +462,7 @@ export function OneSalePanel({ say, seat, kind, m, parties, meta, title, subtitl
                     <span className="cbtl-seg" role="group" aria-label={say("ovPrice")}>
                         {prices.map((x, i) => (
                             <button key={x.productId + i} type="button" aria-pressed={i === picked} onClick={() => setPicked(i)}>
-                                {labelOf(x)}<b>{x.free ? say("free") : money(x.gross, cur)}</b>
+                                {labelOf(x)}<b>{money(x.free ? 0 : x.gross, cur)}</b>
                             </button>
                         ))}
                     </span>
@@ -488,7 +488,7 @@ export function OneSalePanel({ say, seat, kind, m, parties, meta, title, subtitl
                             <span className="cbtl-kicker">{seat === "seller" ? say("earnYouKeepEvery") : say("earnKeepsEvery", { who: community })}</span>
                             {prices.map((x, i) => (
                                 <button key={x.productId + i} type="button" className="cbtl-every-row" aria-current={i === picked ? "true" : undefined} onClick={() => setPicked(i)}>
-                                    <span>{labelOf(x)} · {x.free ? say("free") : money(x.gross, cur)}</span>
+                                    <span>{labelOf(x)} · {money(x.free ? 0 : x.gross, cur)}</span>
                                     <b>{x.free ? say("earnNothingToSplit") : money(keepOf(seat, x.lines, parties), cur)}</b>
                                 </button>
                             ))}
@@ -621,7 +621,7 @@ export function EarningsSection({ say, seat, kind, m, parties, terms, onPickPack
         main = (
             <PlaceholderPanel say={say} seat={seat} kind={kind} parties={parties} meta={meta} cur={cur} zero
                 title={kind === "event" ? say("earnOneTicket") : say("earnOneSale")}
-                center={say("earnFreeTitle")} sub={say("earnNothingToSplit")} foot={say("earnFreeBody")} />
+                center={money(0, m?.currency ?? "EUR")} sub={say("earnNothingToSplit")} foot={say("earnFreeBody")} />
         );
     } else if (noTerms) {
         main = (
@@ -830,7 +830,7 @@ export function OverviewSection({ say, kind, item, m, listingPrice, owner, cover
             : say("ovPrices", { count: prices.length, price: money(cheapest.gross, cur) })
         : single
             ? singleVat > 0 ? say("ovPricePlusVat", { price: money(single - singleVat, cur) }) : money(single, cur)
-            : say("free");
+            : money(0, cur);
     const category = [
         item?.category?.name ?? item?.categoryName,
         item?.subcategory?.name ?? item?.subCategory?.name ?? item?.subCategoryName,
