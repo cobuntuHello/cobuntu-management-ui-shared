@@ -50,11 +50,14 @@ const MARK_NODES: Record<CoverMark, readonly MarkNode[]> = {
 /**
  * A mark in the ink. `size` is a CSS length in the browser (container units)
  * and a number of pixels on the server, where Satori needs fixed sizes.
+ * `data-cover-mark` names the mark, so a host can tell which one a cover drew
+ * without depending on how it is drawn.
  */
 export function Mark({ mark, size, ink }: { mark: CoverMark; size: string | number; ink: string }) {
     return (
         <svg
             aria-hidden
+            data-cover-mark={mark}
             viewBox="0 0 24 24"
             width={typeof size === "number" ? size : undefined}
             height={typeof size === "number" ? size : undefined}

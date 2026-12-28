@@ -117,6 +117,8 @@ describe("ListingCover", () => {
 
         const tinyCourse = render(<MadeCover listing={course} brand={brand} coverStyle="seal-brand" size="tiny" />);
         expect(tinyCourse.container.querySelector("textPath")).toBeNull();
+        // The mark names itself, so a host can tell a course's from a product's.
+        expect(tinyCourse.container.querySelector("[data-cover-mark]")?.getAttribute("data-cover-mark")).toBe("course");
         expect(tinyCourse.container.textContent).not.toContain("BARDAC");
 
         const tinyPlate = render(<MadeCover listing={event()} brand={brand} coverStyle="plate-page" size="tiny" />);
