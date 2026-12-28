@@ -204,7 +204,8 @@ function Masthead(c: Ctx) {
                 display: "flex", flexDirection: "column", justifyContent: "space-between", color: palette.ink, fontFamily: font,
             }}
         >
-            <div style={{ fontSize: u(size === "hero" ? 34 : 30), fontWeight: 700, lineHeight: 0.98, letterSpacing: -0.01 * u(30), ...clamp(4) }}>
+            {/* The tight leading clips a last line's descenders (g, y) at the clamp: a little room below keeps them. */}
+            <div style={{ fontSize: u(size === "hero" ? 34 : 30), fontWeight: 700, lineHeight: 0.98, letterSpacing: -0.01 * u(30), paddingBottom: u(4), ...clamp(4) }}>
                 {facts.title}
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
