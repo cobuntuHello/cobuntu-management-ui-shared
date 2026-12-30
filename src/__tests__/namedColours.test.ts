@@ -59,6 +59,14 @@ describe("[ENG-006] findFixedColours", () => {
     expect(findFixedColours('// fixed-colour: a logo sits on white\nconst a = "bg-[#fff]";')).toEqual([]);
   });
 
+  it("finds white text on the community's colour, which can be yellow", () => {
+    expect(findFixedColours(".a{background:var(--brand-color,#18181b);color:#fff}")).toHaveLength(1);
+    expect(findFixedColours('const BRAND = "var(--brand-color, #18181b)";\nconst s = {\n  background: on ? BRAND : FILL,\n  color: on ? "#fff" : INK,\n};').map((h) => h.line)).toEqual([4]);
+    expect(findFixedColours(".a{background:var(--brand-color,#18181b);color:var(--brand-contrast,#fff)}")).toEqual([]);
+    // The rule beside it is another element.
+    expect(findFixedColours(".a{background:var(--brand-color,#18181b)}\n.b{background:#b91c1c;color:#fff}")).toEqual([]);
+  });
+
   it("reports the right line under a comment of several lines", () => {
     expect(findFixedColours("/*\n * why\n */\n.a{color:#111}")).toEqual([{ line: 4, found: "color #111" }]);
   });

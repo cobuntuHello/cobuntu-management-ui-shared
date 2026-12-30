@@ -82,6 +82,23 @@ function luminance(hex: string): number {
 
 const LITERAL = /(?<![-\w])(background|backgroundColor|background-color|color|bg|text)(: ?["'`]?|-\[)(#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3})\b/g;
 
+/** The community's own colour, which can be as light as yellow. */
+const BRAND_FILL = "--brand-color|--primary-btn-bg|--accent-color|--cw2-accent";
+const WHITE_TEXT = /(?<![-\w])color"?\s*:\s*[^;,}]*?["'`]?(#fff(?:fff)?|white)\b/i;
+
+/**
+ * White text on the community's colour. It reads on most brands and vanishes on
+ * a yellow one; `var(--brand-contrast,#fff)` is white or black, whichever reads.
+ * A complete CSS rule is judged alone, a style object by the lines around it.
+ */
+function whiteOnBrand(lines: string[], i: number, constants: string[]): boolean {
+  const line = lines[i]!;
+  if (!WHITE_TEXT.test(line)) return false;
+  const fill = new RegExp(`background(?:Color|-color)?"?\\s*:[^;}]*(?:${[BRAND_FILL, ...constants.map((c) => `\\b${c}\\b`)].join("|")})`);
+  const around = /\{[^{}]*:[^{}]*\}/.test(line) ? [line] : lines.slice(Math.max(0, i - 2), i + 3);
+  return around.some((l) => fill.test(l));
+}
+
 export interface FixedColour { line: number; found: string }
 
 /**
@@ -93,9 +110,12 @@ export function findFixedColours(source: string): FixedColour[] {
   const code = source
     .replace(/\/\*[\s\S]*?\*\//g, (m) => (/fixed-colour:/.test(m) ? "fixed-colour:" : "") + "\n".repeat(m.split("\n").length - 1))
     .split("\n");
+  // `const BRAND = "var(--brand-color, …)"`, used by name further down.
+  const constants = [...source.matchAll(new RegExp(`const (\\w+) = ["'\`]var\\((?:${BRAND_FILL})[^"'\`]*["'\`]`, "g"))].map((m) => m[1]!);
   const out: FixedColour[] = [];
   code.forEach((line, i) => {
     if (/^\s*\/\//.test(line) || line.includes("fixed-colour:") || code[i - 1]?.includes("fixed-colour:")) return;
+    if (whiteOnBrand(code, i, constants)) out.push({ line: i + 1, found: "white text on the brand colour" });
     for (const m of line.matchAll(LITERAL)) {
       const fill = /^(background|bg)/.test(m[1]!);
       const y = luminance(m[3]!);

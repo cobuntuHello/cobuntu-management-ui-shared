@@ -79,7 +79,7 @@ const CSS = `
 .cw2 .cw2-tog{display:block;width:40px;height:24px;border-radius:999px;background:var(--mg-track,#d4d4d8);position:relative;flex:none;transition:background .2s}
 /* fixed-colour: a switch knob */.cw2 .cw2-tog::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.15);transition:left .25s cubic-bezier(.2,.8,.2,1)}
 .cw2 .cw2-tog[data-on=true]{background:var(--cw2-accent)}
-.cw2 .cw2-row[role=switch]>.cw2-tog{background-color:var(--mg-track,#d4d4d8)!important}.cw2 .cw2-row[role=switch]>.cw2-tog[data-on=true]{background-color:var(--cw2-accent)!important}.cw2 .cw2-tog[data-on=true]::after{left:19px}
+.cw2 .cw2-row[role=switch]>.cw2-tog{background-color:var(--mg-track,#d4d4d8)!important}.cw2 .cw2-row[role=switch]>.cw2-tog[data-on=true]{background-color:var(--cw2-accent)!important}.cw2 .cw2-tog[data-on=true]::after{left:19px;background:var(--brand-contrast,#fff)}
 .cw2 .cw2-add{font:inherit;width:100%;height:44px;border:1px dashed color-mix(in srgb,var(--mg-ink,#151515) 16%,transparent);background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--cw2-ink2);cursor:pointer;transition:border-color .15s,color .15s,background .15s}
 .cw2 .cw2-add:hover{border-color:color-mix(in srgb,var(--mg-ink,#151515) 28%,transparent);color:var(--mg-ink,#151515);background:var(--cw2-fill)}
 .cw2 .cw2-don .group{background:var(--mg-paper,#fff)!important;border:1px solid var(--cw2-line)!important;border-radius:14px!important;padding:12px 16px!important;min-height:64px;gap:14px!important;box-shadow:var(--cw2-shadow);transition:border-color .15s}
