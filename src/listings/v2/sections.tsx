@@ -1103,8 +1103,8 @@ export function PackageSheet({ say, seat, kind, transport, names, parties, offer
 
     return (
         <div className="cbtl-backdrop">
-            <div className="cbtl-scrim" ref={sheet.scrimRef} onClick={sheet.dismiss} aria-hidden="true" />
-            <div className="cbtl-sheet cbtl-wide" role="dialog" aria-modal="true" aria-label={seat === "community" ? say("pkTitleFor", { seller: names.seller }) : say("pkTitle")} tabIndex={-1} ref={sheet.ref}>
+            <div data-window-dim="" className="cbtl-scrim" ref={sheet.scrimRef} onClick={sheet.dismiss} aria-hidden="true" />
+            <div data-window="" className="cbtl-sheet cbtl-wide" role="dialog" aria-modal="true" aria-label={seat === "community" ? say("pkTitleFor", { seller: names.seller }) : say("pkTitle")} tabIndex={-1} ref={sheet.ref}>
                 <span className="cbtl-wide-head">
                     <span>
                         <h3>{seat === "community" ? say("pkTitleFor", { seller: names.seller }) : say("pkTitle")}</h3>

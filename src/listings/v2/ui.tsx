@@ -139,8 +139,8 @@ export function Sheet({ title, onClose, busy, children, label }: { title: string
     const sheet = useListingSheet(onClose, busy);
     return (
         <div className="cbtl-backdrop">
-            <div className="cbtl-scrim" ref={sheet.scrimRef} onClick={sheet.dismiss} aria-hidden="true" />
-            <div className="cbtl-sheet" role="dialog" aria-modal="true" aria-label={label ?? title} tabIndex={-1} ref={sheet.ref}>
+            <div data-window-dim="" className="cbtl-scrim" ref={sheet.scrimRef} onClick={sheet.dismiss} aria-hidden="true" />
+            <div data-window="" className="cbtl-sheet" role="dialog" aria-modal="true" aria-label={label ?? title} tabIndex={-1} ref={sheet.ref}>
                 <h3>{title}</h3>
                 {children}
             </div>

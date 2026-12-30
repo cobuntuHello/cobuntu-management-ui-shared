@@ -138,7 +138,7 @@ export function PeopleListModal({
     const total = count ?? people.length;
 
     return (
-        <div
+        <div data-window-dim=""
             className="fixed inset-0 z-[9999] flex bg-black/50 md:items-center md:justify-center md:p-4"
             style={{ animation: "plm-fadeIn 0.15s ease-out" }}
             onClick={onClose}
@@ -159,7 +159,7 @@ export function PeopleListModal({
                 }
             `}</style>
 
-            <div
+            <div data-window=""
                 className="plm-panel flex flex-col overflow-hidden md:w-full md:max-w-[400px] md:rounded-2xl md:border"
                 style={{
                     background: "var(--bg-color, #fff)",

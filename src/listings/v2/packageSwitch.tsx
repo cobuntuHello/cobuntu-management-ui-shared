@@ -203,8 +203,8 @@ export function PackageSwitchSheet({ say, transport, names, parties, currentId, 
 
     return (
         <div className="cbtl-backdrop">
-            <div className="cbtl-scrim" ref={sheet.scrimRef} onClick={sheet.dismiss} aria-hidden="true" />
-            <div className="cbtl-sheet cbtl-wide cbtl-chg" role="dialog" aria-modal="true" aria-label={propose ? say("ltAskTitle", { community: names.community }) : say("chgTitle", { community: names.community })} tabIndex={-1} ref={sheet.ref}>
+            <div data-window-dim="" className="cbtl-scrim" ref={sheet.scrimRef} onClick={sheet.dismiss} aria-hidden="true" />
+            <div data-window="" className="cbtl-sheet cbtl-wide cbtl-chg" role="dialog" aria-modal="true" aria-label={propose ? say("ltAskTitle", { community: names.community }) : say("chgTitle", { community: names.community })} tabIndex={-1} ref={sheet.ref}>
                 <span className="cbtl-wide-head">
                     {parties.community.icon && <img className="cbtl-chg-logo" src={parties.community.icon} alt="" />}
                     <span>
@@ -264,8 +264,8 @@ export function PackageSwitchSheet({ say, transport, names, parties, currentId, 
                 </span>
 
                 {confirming && pkg && (
-                    <div className="cbtl-chg-confirm" role="alertdialog" aria-modal="true" aria-label={say("chgLiveTitle")}>
-                        <div className="cbtl-chg-confirm-card">
+                    <div data-window-dim="" className="cbtl-chg-confirm" role="alertdialog" aria-modal="true" aria-label={say("chgLiveTitle")}>
+                        <div data-window="" className="cbtl-chg-confirm-card">
                             <h3>{say("chgLiveTitle")}</h3>
                             <p>{say("chgLiveBody", { community: names.community, name: pkg.name })}</p>
                             <span className="cbtl-chg-states">

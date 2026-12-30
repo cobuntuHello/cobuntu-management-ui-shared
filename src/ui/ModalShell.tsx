@@ -191,6 +191,7 @@ export function ModalShell({
         sheetOnPhone ? "items-end p-0 sm:items-center sm:p-4" : "bg-black/40 items-center p-4",
       )}
       data-testid="modal-backdrop"
+      data-window-dim={sheetOnPhone ? undefined : ""}
       /*
        * Dismiss only on a click that STARTED and ended on the backdrop.
        *
@@ -212,8 +213,9 @@ export function ModalShell({
       }}
     >
       {/* Its own layer, so it can fade while the panel slides. Clicks go to the backdrop itself. */}
-      {sheetOnPhone && <div ref={sheet.scrimRef} aria-hidden className="pointer-events-none absolute inset-0 bg-black/40" />}
+      {sheetOnPhone && <div data-window-dim="" ref={sheet.scrimRef} aria-hidden className="pointer-events-none absolute inset-0 bg-black/40" />}
       <div
+        data-window=""
         ref={sheetOnPhone ? sheet.panelRef : undefined}
         className={cn(
           sheetOnPhone && "relative",

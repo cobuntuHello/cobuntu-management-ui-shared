@@ -194,7 +194,7 @@ export function SettingsDrawer({ isOpen, onClose, groups, title, note, returnFoc
 
     return createPortal(
         <div className="fixed inset-0" style={{ zIndex: LAYERS.modal }}>
-            <div
+            <div data-window-dim=""
                 aria-hidden="true"
                 data-testid="settings-drawer-backdrop"
                 onClick={() => onCloseRef.current()}
@@ -207,6 +207,7 @@ export function SettingsDrawer({ isOpen, onClose, groups, title, note, returnFoc
                 aria-modal="true"
                 aria-labelledby={titleId}
                 data-testid="settings-drawer"
+                data-window="sm"
                 onKeyDown={trapTab}
                 className={`absolute inset-y-0 right-0 flex w-full max-w-[512px] flex-col overflow-hidden shadow-2xl ${instant ? "" : "transition-transform duration-300 ease-out"}`}
                 style={{

@@ -169,8 +169,8 @@ export function DescriptionDialog({
         if (startedHere && e.target === e.currentTarget) dismiss();
       }}
     >
-      <div ref={sheet.scrimRef} aria-hidden className="pointer-events-none absolute inset-0 bg-black/40" />
-      <div
+      <div data-window-dim="" ref={sheet.scrimRef} aria-hidden className="pointer-events-none absolute inset-0 bg-black/40" />
+      <div data-window=""
         ref={setPanel}
         role="dialog"
         aria-modal="true"

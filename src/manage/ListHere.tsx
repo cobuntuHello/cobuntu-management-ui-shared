@@ -370,6 +370,7 @@ export function ListHereFlow(props: ListHereFlowProps) {
 
   const overlay = (
     <div
+      /* not-a-window: fills the screen, a page of its own */
       role="dialog"
       aria-modal="true"
       aria-label={t("flowHeader", { name: itemName, community: community.name })}
