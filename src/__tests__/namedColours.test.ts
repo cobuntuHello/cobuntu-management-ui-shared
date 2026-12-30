@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { MANAGE_DEPTH_CSS } from "../manage/manageDepth";
-import { NAMED_COLOURS, findFixedColours, lightLook } from "../theme/namedColours";
+import { BRAND_COLOURS, NAMED_COLOURS, findFixedColours, lightLook } from "../theme/namedColours";
 
 /*
  * [ENG-006] The Manage pages were unreadable on a dark community: white boxes
@@ -38,7 +38,7 @@ describe("[ENG-006] named colours", () => {
       if (file === "theme/namedColours.ts") continue;
       for (const m of source.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/var\((--mg-[a-z0-9-]+)\s*([,)])/g)) {
         if (local.has(m[1]!)) continue;
-        if (!(m[1]! in NAMED_COLOURS)) problems.push(`${file}: ${m[1]} is not in NAMED_COLOURS`);
+        if (!(m[1]! in NAMED_COLOURS || m[1]! in BRAND_COLOURS)) problems.push(`${file}: ${m[1]} is in neither list`);
         else if (m[2] !== ",") problems.push(`${file}: ${m[1]} has no light value`);
       }
     }
@@ -63,6 +63,9 @@ describe("[ENG-006] findFixedColours", () => {
     expect(findFixedColours(".a{background:var(--brand-color,#18181b);color:#fff}")).toHaveLength(1);
     expect(findFixedColours('const BRAND = "var(--brand-color, #18181b)";\nconst s = {\n  background: on ? BRAND : FILL,\n  color: on ? "#fff" : INK,\n};').map((h) => h.line)).toEqual([4]);
     expect(findFixedColours(".a{background:var(--brand-color,#18181b);color:var(--brand-contrast,#fff)}")).toEqual([]);
+    // [ENG-007] The same colour by the names the wizards use.
+    expect(findFixedColours(".a{background:var(--mg-fill,#18181b);color:#fff}")).toHaveLength(1);
+    expect(findFixedColours(".a{background:var(--mg-accent,#18181b);color:var(--mg-on-accent,#fff)}")).toEqual([]);
     // The rule beside it is another element.
     expect(findFixedColours(".a{background:var(--brand-color,#18181b)}\n.b{background:#b91c1c;color:#fff}")).toEqual([]);
   });

@@ -104,7 +104,7 @@ function luminance(hex: string): number {
 const LITERAL = /(?<![-\w])(background|backgroundColor|background-color|color|bg|text)(: ?["'`]?|-\[)(#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3})\b/g;
 
 /** The community's own colour, which can be as light as yellow. */
-const BRAND_FILL = "--brand-color|--primary-btn-bg|--accent-color|--cw2-accent";
+const BRAND_FILL = "--brand-color|--primary-btn-bg|--accent-color|--cw2-accent|--mg-fill|--mg-accent";
 const WHITE_TEXT = /(?<![-\w])color"?\s*:\s*[^;,}]*?["'`]?(#fff(?:fff)?|white)\b/i;
 
 /**
