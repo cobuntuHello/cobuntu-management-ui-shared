@@ -58,8 +58,8 @@ export function CreateTracker({ kind, position, className }: {
                   ...(done
                     ? { background: "var(--cw2-accent)", color: "var(--cw2-on)" }
                     : now
-                      ? { background: "#fff", color: "var(--cw2-ink)", border: "1.5px solid var(--cw2-accent)" }
-                      : { background: "rgba(21,21,21,.04)", color: "rgba(21,21,21,.36)", border: "1px solid rgba(21,21,21,.08)" }),
+                      ? { background: "var(--mg-paper,#fff)", color: "var(--cw2-ink)", border: "1.5px solid var(--cw2-accent)" }
+                      : { background: "color-mix(in srgb,var(--mg-ink,#151515) 4%,transparent)", color: "color-mix(in srgb,var(--mg-ink,#151515) 36%,transparent)", border: "1px solid color-mix(in srgb,var(--mg-ink,#151515) 8%,transparent)" }),
                 }}
               >
                 {done ? <Check size={18} strokeWidth={3} /> : <Icon size={18} />}

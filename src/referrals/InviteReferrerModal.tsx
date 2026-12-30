@@ -324,7 +324,7 @@ export function InviteReferrerModal({
                     {t("payoutNote")}
                 </p>
 
-                {error ? <p role="alert" className="text-[12.5px]" style={{ color: "#b42318" }}>{error}</p> : null}
+                {error ? <p role="alert" className="text-[12.5px]" style={{ color: "var(--mg-danger,#b42318)" }}>{error}</p> : null}
             </div>
         </ActionModalShell>
     );

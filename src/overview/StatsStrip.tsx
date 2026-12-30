@@ -20,9 +20,9 @@ export type StatIcon = "views" | "attending" | "tickets" | "sold" | "conversion"
 const KPI_CSS = `
 .cw2-kpis{gap:24px 20px}
 .cw2-kpi{display:flex;flex-direction:column;min-width:0}
-.cw2-kpi dd{order:1;margin:0;font-size:28px;font-weight:600;line-height:1.05;letter-spacing:-.025em;font-variant-numeric:tabular-nums;color:#151515}
-.cw2-kpi dt{order:2;margin-top:8px;font-size:13px;font-weight:500;color:#3f3f46}
-.cw2-kpi-s{order:3;margin-top:2px;font-size:12px;line-height:1.35;color:rgba(21,21,21,.44)}
+.cw2-kpi dd{order:1;margin:0;font-size:28px;font-weight:600;line-height:1.05;letter-spacing:-.025em;font-variant-numeric:tabular-nums;color:var(--mg-ink,#151515)}
+.cw2-kpi dt{order:2;margin-top:8px;font-size:13px;font-weight:500;color:var(--mg-ink2,#3f3f46)}
+.cw2-kpi-s{order:3;margin-top:2px;font-size:12px;line-height:1.35;color:color-mix(in srgb,var(--mg-ink,#151515) 44%,transparent)}
 /* Five figures (an event with attendance): two across on a phone and a tablet,
    all five in a row only where each still fits a money figure. */
 @media (min-width:1180px){.cw2-kpis-5{grid-template-columns:repeat(5,minmax(0,1fr))}.cw2-kpis-5>.cw2-kpi{grid-column:auto}}

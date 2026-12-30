@@ -30,7 +30,7 @@ export function AccessSummaryCard({ kind, see, act }: { kind: CreateKindV2; see:
   return (
     <div className="cw2 cw2-card mt-3.5 overflow-hidden">
       <WizardMotionStyles />
-      <div className="flex items-start gap-3 border-b border-zinc-100 px-4 py-3.5" style={{ background: "#fbf6f1" }}>
+      <div className="flex items-start gap-3 border-b border-zinc-100 px-4 py-3.5" style={{ background: "var(--mg-wash,#fbf6f1)" }}>
         <span className="flex h-10 w-10 flex-none items-center justify-center rounded-[13px]" style={{ background: "var(--cw2-wash)", color: "var(--cw2-ink)" }}>
           <HeadIcon size={17} />
         </span>
@@ -84,7 +84,7 @@ function Lane({ icon, who, path, steps, kind, first, t }: {
               style={{
                 left: `${16.67 + 33.33 * i}%`,
                 width: "33.33%",
-                background: ok ? "color-mix(in srgb, var(--cw2-accent) 40%, #fff)" : "repeating-linear-gradient(90deg,#e4e4e7 0 5px,transparent 5px 9px)",
+                background: ok ? "color-mix(in srgb, var(--cw2-accent) 40%, var(--mg-paper,#fff))" : "repeating-linear-gradient(90deg,#e4e4e7 0 5px,transparent 5px 9px)",
               }}
             />
           );
@@ -99,17 +99,17 @@ function Lane({ icon, who, path, steps, kind, first, t }: {
                 style={{
                   animationDelay: `${(first ? 0.35 : 0.65) + i * 0.1}s`,
                   ...(k === "y"
-                    ? { background: "var(--cw2-wash)", border: "1px solid color-mix(in srgb, var(--cw2-accent) 40%, #fff)", color: "var(--cw2-ink)" }
+                    ? { background: "var(--cw2-wash)", border: "1px solid color-mix(in srgb, var(--cw2-accent) 40%, var(--mg-paper,#fff))", color: "var(--cw2-ink)" }
                     : k === "l"
-                      ? { background: "#fff", border: "1px dashed var(--cw2-accent)", color: "var(--cw2-ink)" }
-                      : { background: "rgba(21,21,21,.04)", border: "1px solid rgba(21,21,21,.08)", color: "rgba(21,21,21,.3)" }),
+                      ? { background: "var(--mg-paper,#fff)", border: "1px dashed var(--cw2-accent)", color: "var(--cw2-ink)" }
+                      : { background: "color-mix(in srgb,var(--mg-ink,#151515) 4%,transparent)", border: "1px solid color-mix(in srgb,var(--mg-ink,#151515) 8%,transparent)", color: "color-mix(in srgb,var(--mg-ink,#151515) 30%,transparent)" }),
                 }}
               >
                 <Icon size={16} />
                 {k !== "y" && (
                   <span
                     className="absolute -bottom-1 -right-1.5 flex h-[18px] w-[18px] items-center justify-center rounded-full"
-                    style={k === "l" ? { background: "var(--cw2-accent)", color: "var(--cw2-on)" } : { background: "#a1a1aa", color: "#fff" }}
+                    style={k === "l" ? { background: "var(--cw2-accent)", color: "var(--cw2-on)" } : { background: "#a1a1aa", color: "var(--brand-contrast,#fff)" }}
                   >
                     {k === "l" ? <Link2 size={10} strokeWidth={2.6} /> : <Lock size={10} strokeWidth={2.6} />}
                   </span>

@@ -11,12 +11,12 @@ import { ChevronIcon, InfoIcon, LockIcon, RowIcon } from "./icons";
 import { FAINT, FOCUS_RING, INK, MUTED, SURFACE } from "./tokens";
 
 /* The wizard v2 palette (create/v2): warm lines, a warm wash, brown labels. */
-const V2_LINE = "rgba(21,21,21,.08)";
-const V2_DIVIDER = "rgba(21,21,21,.08)";
-const V2_WASH = "#fafafa";
-const V2_LABEL = "rgba(21,21,21,.44)";
-const V2_BRAND_WASH = "color-mix(in srgb, var(--brand-color, #cc8450) 12%, #fff)";
-const V2_BRAND_INK = "color-mix(in srgb, var(--brand-color, #cc8450) 78%, #000)";
+const V2_LINE = "color-mix(in srgb,var(--mg-ink,#151515) 8%,transparent)";
+const V2_DIVIDER = "color-mix(in srgb,var(--mg-ink,#151515) 8%,transparent)";
+const V2_WASH = "var(--mg-wash,#fafafa)";
+const V2_LABEL = "color-mix(in srgb,var(--mg-ink,#151515) 44%,transparent)";
+const V2_BRAND_WASH = "color-mix(in srgb, var(--brand-color, #cc8450) 12%, var(--mg-paper,#fff))";
+const V2_BRAND_INK = "color-mix(in srgb, var(--brand-color, #cc8450) 78%, var(--mg-ink,#000))";
 
 const SlidersIcon = () => (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -221,7 +221,7 @@ export function SettingsDrawer({ isOpen, onClose, groups, title, note, returnFoc
                   * page opens.
                   */}
                 <div className="flex shrink-0 items-center gap-4 px-5 pb-4 pt-6 sm:px-6" style={{ borderBottom: `1px solid ${V2_LINE}` }}>
-                    <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full" style={{ background: "rgba(21,21,21,.06)", color: "rgba(21,21,21,.64)" }}>
+                    <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full" style={{ background: "color-mix(in srgb,var(--mg-ink,#151515) 6%,transparent)", color: "color-mix(in srgb,var(--mg-ink,#151515) 64%,transparent)" }}>
                         <SlidersIcon />
                     </span>
                     <h2
@@ -238,7 +238,7 @@ export function SettingsDrawer({ isOpen, onClose, groups, title, note, returnFoc
                         aria-label={t("close")}
                         className={`-mr-1.5 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full ${FOCUS_RING}`}
                     >
-                        <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-[#f4ede6] text-zinc-700"><CloseXIcon /></span>
+                        <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-[color:var(--mg-well-flat,#f4ede6)] text-zinc-700"><CloseXIcon /></span>
                     </button>
                 </div>
 
@@ -278,7 +278,7 @@ function Group({ group, idBase }: { group: SettingsGroup; idBase: string }) {
             <div
                 data-testid={`settings-card-${group.id}`}
                 className="overflow-hidden rounded-[var(--card-radius,18px)] border"
-                style={{ background: "#fff", borderColor: V2_LINE }}
+                style={{ background: "var(--mg-paper,#fff)", borderColor: V2_LINE }}
             >
                 {group.rows.map((row, i) => <Row key={row.id} row={row} first={i === 0} />)}
             </div>

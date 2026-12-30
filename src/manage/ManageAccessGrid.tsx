@@ -211,21 +211,21 @@ export function manageAccessFacts(input: ManageAccessInput): ManageAccessFacts {
  * new page.
  */
 export const MANAGE_ACCESS_CSS = `
-.cbtm-ag{display:grid;grid-template-columns:1fr;gap:0;font-family:inherit;background:rgba(21,21,21,.025);border-radius:14px;padding:2px 18px}
+.cbtm-ag{display:grid;grid-template-columns:1fr;gap:0;font-family:inherit;background:color-mix(in srgb,var(--mg-ink,#151515) 2.5%,transparent);border-radius:14px;padding:2px 18px}
 .cbtm-ag-cell{min-width:0;padding:14px 0}
-.cbtm-ag-cell+.cbtm-ag-cell{border-top:1px solid rgba(21,21,21,.08)}
-.cbtm-ag-lbl{margin:0;font-size:12.5px;line-height:1.3;color:rgba(21,21,21,.44);font-weight:500}
-.cbtm-ag-word{margin:4px 0 0;font-family:inherit;font-weight:600;font-size:15px;line-height:1.3;color:#151515}
-.cbtm-ag-sub{margin:3px 0 0;font-size:13px;line-height:1.45;color:rgba(21,21,21,.6)}
+.cbtm-ag-cell+.cbtm-ag-cell{border-top:1px solid color-mix(in srgb,var(--mg-ink,#151515) 8%,transparent)}
+.cbtm-ag-lbl{margin:0;font-size:12.5px;line-height:1.3;color:color-mix(in srgb,var(--mg-ink,#151515) 44%,transparent);font-weight:500}
+.cbtm-ag-word{margin:4px 0 0;font-family:inherit;font-weight:600;font-size:15px;line-height:1.3;color:var(--mg-ink,#151515)}
+.cbtm-ag-sub{margin:3px 0 0;font-size:13px;line-height:1.45;color:color-mix(in srgb,var(--mg-ink,#151515) 60%,transparent)}
 .cbtm-ag-link{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:-12px 0;border-radius:6px}
-.cbtm-ag-chev{width:16px;height:16px;flex:none;color:rgba(21,21,21,.35);transition:color .15s,transform .15s}
-.cbtm-ag-link:hover .cbtm-ag-chev{color:#151515;transform:translateX(2px)}
+.cbtm-ag-chev{width:16px;height:16px;flex:none;color:color-mix(in srgb,var(--mg-ink,#151515) 35%,transparent);transition:color .15s,transform .15s}
+.cbtm-ag-link:hover .cbtm-ag-chev{color:var(--mg-ink,#151515);transform:translateX(2px)}
 .cbtm-ag-link:focus-visible{outline:2px solid #18181b;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.cbtm-ag-chev{transition:none}.cbtm-ag-link:hover .cbtm-ag-chev{transform:none}}
 @media (min-width:768px){
 .cbtm-ag{grid-template-columns:repeat(3,minmax(0,1fr));padding:18px 0}
 .cbtm-ag-cell{padding:0 24px}
-.cbtm-ag-cell+.cbtm-ag-cell{border-top:0;border-left:1px solid rgba(21,21,21,.08)}
+.cbtm-ag-cell+.cbtm-ag-cell{border-top:0;border-left:1px solid color-mix(in srgb,var(--mg-ink,#151515) 8%,transparent)}
 }
 `;
 

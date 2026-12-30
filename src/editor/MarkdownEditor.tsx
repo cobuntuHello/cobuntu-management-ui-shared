@@ -614,7 +614,7 @@ export function MarkdownEditor({
                 // spill its alt text over the strip; the fill marks the slot.
                 className="block h-14 w-14 overflow-hidden rounded-lg bg-zinc-100 object-cover text-[0px] ring-1 ring-black/[0.08]"
               />
-              <span className="pointer-events-none absolute bottom-1 left-1 rounded bg-black/55 px-1 text-[10px] font-semibold leading-4 text-white tabular-nums">
+              <span className="pointer-events-none absolute bottom-1 left-1 rounded bg-black/55 px-1 text-[10px] font-semibold leading-4 text-[#fff] tabular-nums">
                 {i + 1}
               </span>
               <button

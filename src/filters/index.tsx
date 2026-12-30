@@ -281,7 +281,7 @@ export function ListingFilterBar({
                       : "rgba(128,128,128,0.08)",
                     color: on
                       ? depth === 0 ? "var(--brand-contrast, #fff)" : ACCENT
-                      : "#3f3f46",
+                      : "var(--mg-ink2,#3f3f46)",
                   }}
                 >
                   {o.label}
@@ -335,7 +335,7 @@ export function ListingFilterBar({
             className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-2 rounded-[11px] border-0 px-3.5 text-[14px] font-semibold transition-colors"
             style={{
               background: nModal ? "color-mix(in srgb, var(--brand-color, #18181b) 12%, transparent)" : "rgba(128,128,128,0.10)",
-              color: nModal ? ACCENT : "#3f3f46",
+              color: nModal ? ACCENT : "var(--mg-ink2,#3f3f46)",
             }}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">

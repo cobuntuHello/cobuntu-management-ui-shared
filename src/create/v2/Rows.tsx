@@ -26,7 +26,7 @@ import { WizardMotionStyles } from "./motion";
  * meaning (the accent marks what is picked or on). Kept as a table, shared by
  * the event, product and course steps, so the three cannot drift.
  */
-const WELL = { bg: "rgba(21,21,21,.06)", fg: "rgba(21,21,21,.64)" } as const;
+const WELL = { bg: "color-mix(in srgb,var(--mg-ink,#151515) 6%,transparent)", fg: "color-mix(in srgb,var(--mg-ink,#151515) 64%,transparent)" } as const;
 export const WHOLE_ROW_TONES = {
   /** Event capacity / product stock. */
   capacity: WELL,
@@ -55,14 +55,14 @@ export const ROW_TINT = {
   included: tone("included"),
   donations: tone("donations"),
   /** A ticket / variant: the accent's own light tint. */
-  accent: { background: "color-mix(in srgb, var(--cw2-accent) 14%, #fff)", color: "var(--cw2-ink)" },
+  accent: { background: "color-mix(in srgb, var(--cw2-accent) 14%, var(--mg-paper,#fff))", color: "var(--cw2-ink)" },
   /** Older names, kept so callers that have not moved over still compile. */
   indigo: tone("capacity"),
   amber: tone("memberPrices"),
   green: tone("included"),
   rose: tone("donations"),
   /** No tint (the approval row now takes "approval" instead). */
-  plain: { background: "transparent", color: "rgba(21,21,21,.64)" },
+  plain: { background: "transparent", color: "color-mix(in srgb,var(--mg-ink,#151515) 64%,transparent)" },
 } as const;
 export type RowTint = keyof typeof ROW_TINT;
 
@@ -148,7 +148,7 @@ export function V2TicketRow({
         <b>{name}</b>
         {sub ? <span>{sub}</span> : null}
       </span>
-      <b className="shrink-0 text-[16px] font-bold tabular-nums" style={priceNeeded ? { color: "#b45309", fontSize: 13 } : undefined}>{price}</b>
+      <b className="shrink-0 text-[16px] font-bold tabular-nums" style={priceNeeded ? { color: "var(--mg-warn,#b45309)", fontSize: 13 } : undefined}>{price}</b>
       <ChevronRight size={16} className="shrink-0 text-zinc-300" aria-hidden />
     </button>
   );

@@ -841,7 +841,7 @@ export function PersonPickerModal({
                                     onChange={setRole}
                                     options={[{ value: "", label: copy.allMembersLabel }, ...roles.map((r) => ({ value: r, label: r }))]}
                                     // Sits inside this modal, so above it (the default layer is).
-                                    style={{ borderRadius: 6, borderColor: "#e4e4e7", background: "#fff", color: "#18181b", fontSize: 12, fontWeight: 500 }}
+                                    style={{ borderRadius: 6, borderColor: "var(--mg-line,#e4e4e7)", background: "var(--mg-paper,#fff)", color: "var(--mg-ink,#18181b)", fontSize: 12, fontWeight: 500 }}
                                 />
                                 <span className="tabular-nums">{rosterHitCount || found.length}</span>
                             </div>
