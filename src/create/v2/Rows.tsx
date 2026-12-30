@@ -83,7 +83,7 @@ export function NewChip({ children }: { children: ReactNode }) {
 
 function Bubble({ icon, tint }: { icon: ReactNode; tint: RowTint }) {
   return (
-    <span aria-hidden className="cw2-bub" style={ROW_TINT[tint]}>
+    <span aria-hidden className="cw2-bub" data-tint={tint} style={ROW_TINT[tint]}>
       {icon}
     </span>
   );
