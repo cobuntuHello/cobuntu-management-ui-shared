@@ -247,8 +247,8 @@ function DonationsWindow({
               <button
                 type="button"
                 onClick={receive.onConnect}
-                className="flex-none h-9 rounded-[10px] px-3.5 text-[12.5px] font-semibold text-[#fff] cursor-pointer"
-                style={{ background: "#635bff" }}
+                className="flex-none h-9 rounded-[10px] px-3.5 text-[12.5px] font-semibold text-[color:var(--mg-on-fill,#fff)] cursor-pointer"
+                style={{ background: "var(--mg-fill,#635bff)" }}
               >
                 {t("connectStripe")}
               </button>

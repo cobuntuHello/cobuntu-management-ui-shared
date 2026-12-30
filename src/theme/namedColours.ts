@@ -23,6 +23,8 @@
  * WhatsApp, Cobuntu's own cards), a switch's knob, text on the dark strip over
  * a photo, a QR code, an email preview.
  *
+ * THE COMMUNITY'S OWN COLOUR has its own list, BRAND_COLOURS below.
+ *
  * PAIRS. Text and the fill under it always move together. Never name one half:
  * `--mg-warn` belongs on `--mg-warn-wash`, `--mg-on-ink` on `--mg-ink`.
  */
@@ -48,6 +50,25 @@ export const NAMED_COLOURS = {
   "--mg-info-wash": "The fill under it",
   "--mg-violet": "Violet text",
   "--mg-violet-wash": "The fill under it (Stripe's notice)",
+} as const;
+
+/**
+ * Where a page or a wizard shows the COMMUNITY'S colour, and the neutral tile
+ * an icon sits on. The community app sets these for EVERY community, light or
+ * dark. The admin app and partner sites set none and keep the fallback.
+ *
+ * An icon that only decorates never gets a colour of its own: a teal or a pink
+ * that belongs to no one's brand reads as a mistake beside the others. Red,
+ * amber and green are left for what they mean (delete, waiting, live).
+ */
+export const BRAND_COLOURS = {
+  "--mg-fill": "The fill of a main button: Next, Save, Create",
+  "--mg-on-fill": "What is written on it",
+  "--mg-accent": "The fill of what is on or done: a switch, the progress bar, a check",
+  "--mg-on-accent": "The knob or the check on it",
+  "--mg-edge": "The border of what is picked: the accent, pulled towards the text colour so a pale brand still shows",
+  "--mg-tile": "The tile of an icon that only decorates",
+  "--mg-tile-ink": "The icon on it",
 } as const;
 
 const NAMED = /var\(--mg-[a-z0-9-]+,\s*((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*)\)/g;

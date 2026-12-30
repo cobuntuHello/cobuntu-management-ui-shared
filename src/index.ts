@@ -582,5 +582,5 @@ export {
   type ListHereStatusRowProps,
   type ListHereFlowProps,
 } from "./manage/ListHere";
-export { NAMED_COLOURS, lightLook, findFixedColours, type FixedColour } from "./theme/namedColours";
+export { NAMED_COLOURS, BRAND_COLOURS, lightLook, findFixedColours, type FixedColour } from "./theme/namedColours";
 export { findUnmarkedWindows, type UnmarkedWindow } from "./theme/windows";
