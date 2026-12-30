@@ -1,7 +1,7 @@
 import * as React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render } from "@testing-library/react";
-import { useScrollLock, scrollLockCount, ModalShell, ROW_TINT, WHOLE_ROW_TONES } from "../index";
+import { useScrollLock, scrollLockCount, ModalShell, ROW_TINT, WHOLE_ROW_TONES, lightLook } from "../index";
 
 function Lock({ on = true, container }: { on?: boolean; container?: React.RefObject<HTMLElement | null> }) {
   useScrollLock(on, container ? { container } : undefined);
@@ -88,7 +88,9 @@ describe("useScrollLock", () => {
 describe("WHOLE_ROW_TONES", () => {
   it("gives every whole-item row the same neutral icon well, and ROW_TINT exposes them by the same names", () => {
     const well = { bg: "rgba(21,21,21,.06)", fg: "rgba(21,21,21,.64)" };
-    expect(WHOLE_ROW_TONES).toEqual({
+    // As a light community reads them: the ink is a name with this value as its fallback (ENG-006).
+    const light = Object.fromEntries(Object.entries(WHOLE_ROW_TONES).map(([k, t]) => [k, { bg: lightLook(t.bg), fg: lightLook(t.fg) }]));
+    expect(light).toEqual({
       capacity: well,
       form: well,
       memberPrices: well,
