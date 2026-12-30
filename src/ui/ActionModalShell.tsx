@@ -115,10 +115,10 @@ export function ActionModalShell({
     const shell = createPortal(
         <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center" aria-modal="true" role="dialog">
             {/* Backdrop */}
-            <div ref={sheet.scrimRef} onClick={sheet.dismiss} className="absolute inset-0 bg-black/40 sm:backdrop-blur-md" />
+            <div data-window-dim="" ref={sheet.scrimRef} onClick={sheet.dismiss} className="absolute inset-0 bg-black/40 sm:backdrop-blur-md" />
 
             {/* Card */}
-            <div
+            <div data-window="sm"
                 ref={sheet.panelRef}
                 className="relative w-full h-full sm:h-auto sm:w-[560px] sm:max-h-[min(80vh,720px)] bg-white shadow-2xl flex flex-col overflow-hidden sm:rounded-2xl"
             >

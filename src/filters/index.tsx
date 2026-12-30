@@ -374,8 +374,8 @@ export function ListingFilterBar({
         <div
           className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-5"
         >
-          <div ref={sheet.scrimRef} className="absolute inset-0" style={{ background: "rgba(0,0,0,0.45)" }} onClick={sheet.dismiss} aria-hidden="true" />
-          <div
+          <div data-window-dim="" ref={sheet.scrimRef} className="absolute inset-0" style={{ background: "rgba(0,0,0,0.45)" }} onClick={sheet.dismiss} aria-hidden="true" />
+          <div data-window=""
             ref={sheet.panelRef}
             role="dialog"
             aria-modal="true"

@@ -206,7 +206,7 @@ function CropFormInner({ file, refused, onChooseAnother, onCancel, onApply, fill
           />
         )}
         {applying && (
-          <div className="absolute inset-0 grid place-items-center bg-black/50" aria-hidden="true">
+          <div /* not-a-window: a loader over the photo being cropped */ className="absolute inset-0 grid place-items-center bg-black/50" aria-hidden="true">
             <Loader2 className="size-7 animate-spin text-white/90" />
           </div>
         )}

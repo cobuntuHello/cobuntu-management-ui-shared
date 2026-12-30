@@ -223,9 +223,9 @@ const PAY_CSS = `
 .cw2-pay-box-amount{margin-top:6px!important;font-size:32px;font-weight:600;line-height:1.1;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .cw2-pay-small{margin-top:4px!important;font-size:13px;line-height:1.4;color:var(--mg-ink2,#52525b)}
 .cw2-pay-cta{margin-top:auto;padding-top:20px;display:flex}
-.cw2-pay-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 20px;box-sizing:border-box;border-radius:10px;background:#635BFF;color:#fff;border:0;font-size:15px;font-weight:600;line-height:1;text-decoration:none;white-space:nowrap;transition:background-color .15s ease}
-.cw2-pay-btn:hover{color:#fff;background:#5851ea}
-.cw2-pay-btn:focus-visible{outline:3px solid #635BFF;outline-offset:2px}
+.cw2-pay-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 20px;box-sizing:border-box;border-radius:10px;background:var(--mg-fill,#635BFF);color:var(--mg-on-fill,#fff);border:0;font-size:15px;font-weight:600;line-height:1;text-decoration:none;white-space:nowrap;transition:background-color .15s ease}
+.cw2-pay-btn:hover{color:var(--mg-on-fill,#fff);background:var(--mg-fill,#5851ea)}
+.cw2-pay-btn:focus-visible{outline:3px solid var(--mg-edge,#635BFF);outline-offset:2px}
 .cw2-pay-lines{margin:14px 0 0}
 .cw2-pay-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 0;font-size:14px}
 .cw2-pay-row+.cw2-pay-row{border-top:1px solid color-mix(in srgb,var(--mg-ink,#151515) 8%,transparent)}

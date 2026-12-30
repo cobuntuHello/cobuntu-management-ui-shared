@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import * as React from "react";
@@ -65,6 +67,13 @@ async function usePhoto() {
 afterEach(() => { vi.unstubAllGlobals(); });
 
 describe("MediaManager cover: none of the host's photos", () => {
+  it("[ENG-007] Change cover is solid: the create pages make bg-white see-through, and it sits on a picture", () => {
+    const src = readFileSync(join(__dirname, "../media/MediaManager.tsx"), "utf8");
+    const button = src.slice(src.indexOf("function ChangeCoverButton"), src.indexOf("changeCover\")}"));
+    expect(button).toContain("bg-[color:var(--mg-paper,#fff)]");
+    expect(button).not.toMatch(/className=\{`[^`]*\bbg-white\b/);
+  });
+
   it("shows the made cover in the cover's place, with Change cover, and still lets photos be added", () => {
     render(<Harness />);
     expect(madeCover()).not.toBeNull();

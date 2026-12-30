@@ -85,8 +85,8 @@ function Hero({ title, body, icon }: { title: string; body: string; icon?: React
   );
 }
 
-const MANAGE_TINT = "#f3e8ff";
-const VIEW_TINT = "#dbeafe";
+const MANAGE_TINT = "var(--mg-tile,#f3e8ff)";
+const VIEW_TINT = "var(--mg-tile,#dbeafe)";
 
 export interface CreatedStepProps {
   kind: CreateKindV2;
@@ -115,8 +115,8 @@ export function CreatedStep({ kind, name, preview, onViewPage, onManage }: Creat
         {preview}
       </div>
       <div className="cw2-rise mt-3.5 flex gap-2.5">
-        <ActionTile icon={<ExternalLink size={18} className="text-blue-700" />} tint={VIEW_TINT} label={t("viewPage", { kind })} onClick={onViewPage} />
-        <ActionTile icon={<Settings size={18} className="text-purple-700" />} tint={MANAGE_TINT} label={t("manage", { kind })} onClick={onManage} />
+        <ActionTile icon={<ExternalLink size={18} className="text-[color:var(--mg-tile-ink,var(--color-blue-700))]" />} tint={VIEW_TINT} label={t("viewPage", { kind })} onClick={onViewPage} />
+        <ActionTile icon={<Settings size={18} className="text-[color:var(--mg-tile-ink,var(--color-purple-700))]" />} tint={MANAGE_TINT} label={t("manage", { kind })} onClick={onManage} />
       </div>
     </div>
   );
@@ -164,9 +164,9 @@ export function LiveStep({ kind, name, communityName, preview, link, onViewPage,
         </div>
       </div>
       <div className="cw2-rise mt-3.5 flex gap-2.5">
-        <ActionTile icon={<ExternalLink size={18} className="text-blue-700" />} tint={VIEW_TINT} label={t("viewPage")} onClick={onViewPage} />
-        <ActionTile icon={<Settings size={18} className="text-purple-700" />} tint={MANAGE_TINT} label={t("manage", { kind })} onClick={onManage} />
-        <ActionTile icon={<Share2 size={18} className="text-pink-700" />} tint="#fce7f3" label={t("share")} onClick={onShare} />
+        <ActionTile icon={<ExternalLink size={18} className="text-[color:var(--mg-tile-ink,var(--color-blue-700))]" />} tint={VIEW_TINT} label={t("viewPage")} onClick={onViewPage} />
+        <ActionTile icon={<Settings size={18} className="text-[color:var(--mg-tile-ink,var(--color-purple-700))]" />} tint={MANAGE_TINT} label={t("manage", { kind })} onClick={onManage} />
+        <ActionTile icon={<Share2 size={18} className="text-[color:var(--mg-tile-ink,var(--color-pink-700))]" />} tint="var(--mg-tile,#fce7f3)" label={t("share")} onClick={onShare} />
       </div>
     </div>
   );
@@ -206,7 +206,7 @@ export function WaitingStep({ kind, name, communityName, preview, onManage }: Wa
         {preview}
       </div>
       <div className="cw2-rise mt-3.5 flex gap-2.5">
-        <ActionTile icon={<Settings size={18} className="text-purple-700" />} tint={MANAGE_TINT} label={t("manage", { kind })} onClick={onManage} />
+        <ActionTile icon={<Settings size={18} className="text-[color:var(--mg-tile-ink,var(--color-purple-700))]" />} tint={MANAGE_TINT} label={t("manage", { kind })} onClick={onManage} />
       </div>
     </div>
   );
@@ -259,7 +259,7 @@ export function RequestSentStep({ kind, name, communityName, packageName, packag
       </div>
       <div className="cw2-rise mt-3.5 flex gap-2.5">
         <NavCard
-          icon={<Settings size={18} className="text-purple-700" />}
+          icon={<Settings size={18} className="text-[color:var(--mg-tile-ink,var(--color-purple-700))]" />}
           tint={MANAGE_TINT}
           title={t("manageItem", { kind })}
           sub={t("manageItemSub", { kind })}

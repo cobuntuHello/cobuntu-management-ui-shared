@@ -129,7 +129,7 @@ export function ResponsiveDrawer({
 
   return createPortal(
     <>
-      <div
+      <div data-window-dim=""
         ref={sheet.scrimRef}
         className="fixed inset-0 bg-black/40"
         style={{ zIndex: LAYERS.modal }}
@@ -138,6 +138,7 @@ export function ResponsiveDrawer({
 
       {/* md+: side panel, slides in from the right. */}
       <div
+        data-window=""
         ref={shownRef}
         role="dialog"
         aria-modal="true"
@@ -158,6 +159,7 @@ export function ResponsiveDrawer({
           panel scrolls inside the sheet rather than the sheet covering the
           whole screen edge to edge. */}
       <div
+        data-window=""
         ref={shownRef}
         role="dialog"
         aria-modal="true"

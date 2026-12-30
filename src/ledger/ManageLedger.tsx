@@ -719,10 +719,12 @@ function BreakdownPanel({
               * number; every other overlay already takes it from here.
               */}
             <div
-                className={`absolute inset-0 bg-black transition-opacity duration-250 ${visible ? "opacity-20" : "opacity-0"}`}
+                data-window-dim=""
+                className={`absolute inset-0 bg-black/20 transition-opacity duration-250 ${visible ? "opacity-100" : "opacity-0"}`}
                 onClick={onClose}
             />
             <div
+                data-window="sm"
                 className={`relative w-full max-w-[440px] bg-white h-full overflow-y-auto shadow-2xl rounded-l-2xl transition-transform duration-250 ease-out ${
                     visible ? "translate-x-0" : "translate-x-full"
                 }`}

@@ -165,8 +165,8 @@ export function CounterModal({
     return (
         <div className="cbtk-back" style={style}>
             <style>{COUNTER_CSS}</style>
-            <div className="cbtk-scrim" ref={scrimRef} onClick={dismiss} aria-hidden="true" />
-            <div className="cbtk" role="dialog" aria-modal="true" aria-labelledby="cbtk-t" tabIndex={-1} ref={setPanel}>
+            <div data-window-dim="" className="cbtk-scrim" ref={scrimRef} onClick={dismiss} aria-hidden="true" />
+            <div data-window="" className="cbtk" role="dialog" aria-modal="true" aria-labelledby="cbtk-t" tabIndex={-1} ref={setPanel}>
                 <span className="cbtk-aura" aria-hidden="true" />
                 <span className="cbtk-grab" aria-hidden="true" />
                 <div className="cbtk-body">

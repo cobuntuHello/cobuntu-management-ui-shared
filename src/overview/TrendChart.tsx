@@ -113,7 +113,7 @@ export function TrendChart({
             <div className="mt-1.5 flex min-h-[20px] flex-wrap items-baseline gap-x-3.5 gap-y-0.5">
                 <span className="text-[12.5px] font-semibold text-zinc-900">{shortDate(shown.week)}</span>
                 <span className="text-[12.5px] text-zinc-600">
-                    <span className="font-semibold text-sky-700">{formatCount(shown.views, locale)}</span>{" "}
+                    <span className="font-semibold text-[color:var(--mg-info,var(--color-sky-700))]">{formatCount(shown.views, locale)}</span>{" "}
                     {t("overviewViews").toLowerCase()}
                 </span>
                 <span className="text-[12.5px] text-zinc-600">
@@ -173,7 +173,7 @@ export function TrendChart({
                         ))}
 
                         {/* Views: the quantity, as a filled area. */}
-                        <g className="text-sky-600">
+                        <g className="text-[color:var(--mg-info,var(--color-sky-600))]">
                             <path d={viewsArea} fill={`url(#v${uid})`} />
                             <polyline
                                 points={viewsLine}
@@ -227,7 +227,7 @@ export function TrendChart({
                                 />
                                 <circle
                                     cx={x(hover)} cy={yv(weekly[hover].views)} r="4"
-                                    className="fill-sky-600 stroke-white"
+                                    className="fill-[color:var(--mg-info,var(--color-sky-600))] stroke-white"
                                     strokeWidth="2"
                                     vectorEffect="non-scaling-stroke"
                                 />

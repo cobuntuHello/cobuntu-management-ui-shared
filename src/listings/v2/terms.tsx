@@ -207,8 +207,8 @@ export function ChangeTermsSheet({ say, kind, transport, names, parties, now, ba
 
     return (
         <div className="cbtl-backdrop">
-            <div className="cbtl-scrim" ref={sheet.scrimRef} onClick={sheet.dismiss} aria-hidden="true" />
-            <div className="cbtl-sheet cbtl-wide cbtl-ct" role="dialog" aria-modal="true" aria-label={seat === "seller" ? say("ltAskTitle", { community: names.community }) : say("ctTitle")} tabIndex={-1} ref={sheet.ref}>
+            <div data-window-dim="" className="cbtl-scrim" ref={sheet.scrimRef} onClick={sheet.dismiss} aria-hidden="true" />
+            <div data-window="" className="cbtl-sheet cbtl-wide cbtl-ct" role="dialog" aria-modal="true" aria-label={seat === "seller" ? say("ltAskTitle", { community: names.community }) : say("ctTitle")} tabIndex={-1} ref={sheet.ref}>
                 <span className="cbtl-wide-head">
                     <span>
                         <h3>{seat === "seller" ? say("ltAskTitle", { community: names.community }) : say("ctTitle")}</h3>
@@ -425,8 +425,8 @@ export function AcceptDialog({ say, item, names, parties, offer, ask, now, premi
 
     return (
         <div className="cbtl-backdrop">
-            <div className="cbtl-scrim" ref={sheet.scrimRef} onClick={sheet.dismiss} aria-hidden="true" />
-            <div className="cbtl-sheet cbtl-wide cbtl-acc" role="dialog" aria-modal="true" aria-label={say("accTitle", { rate })} tabIndex={-1} ref={sheet.ref}>
+            <div data-window-dim="" className="cbtl-scrim" ref={sheet.scrimRef} onClick={sheet.dismiss} aria-hidden="true" />
+            <div data-window="" className="cbtl-sheet cbtl-wide cbtl-acc" role="dialog" aria-modal="true" aria-label={say("accTitle", { rate })} tabIndex={-1} ref={sheet.ref}>
                 <span className="cbtl-acc-head">
                     <h3>{say("accTitle", { rate })}</h3>
                     <p>{say("accBody", { item, community: names.community, rate, now: percent(now) })}</p>
@@ -479,8 +479,8 @@ export function PremiumSheet({ say, premium, returnPath, onClose }: {
     const sheet = useListingSheet(onClose, false);
     return (
         <div className="cbtl-backdrop">
-            <div className="cbtl-scrim" ref={sheet.scrimRef} onClick={sheet.dismiss} aria-hidden="true" />
-            <div className="cbtl-sheet cbtl-prem cbtl-prem-in cbtl-prem-sheet" role="dialog" aria-modal="true" aria-label={say("premKicker")} tabIndex={-1} ref={sheet.ref}>
+            <div data-window-dim="" className="cbtl-scrim" ref={sheet.scrimRef} onClick={sheet.dismiss} aria-hidden="true" />
+            <div data-window="" className="cbtl-sheet cbtl-prem cbtl-prem-in cbtl-prem-sheet" role="dialog" aria-modal="true" aria-label={say("premKicker")} tabIndex={-1} ref={sheet.ref}>
                 <PremiumLockup say={say} />
                 <small className="cbtl-prem-lede">{say("premBody")}</small>
                 <PremiumStep say={say} premium={premium} returnPath={returnPath} />

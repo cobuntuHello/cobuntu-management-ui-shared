@@ -482,9 +482,11 @@ function MadeCoverSlot({ cover, aspect, disabled, onChange }: {
 
 function ChangeCoverButton({ onClick, className = "" }: { onClick: () => void; className?: string }) {
   const t = useSharedT("shared.managementUi.mediaManager");
+  // Not `bg-white`: the create pages make that class see-through, and over a
+  // light cover the button disappeared. It sits on a picture, so it is solid.
   return (
     <button type="button" onClick={onClick}
-      className={`flex h-11 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] font-semibold text-zinc-900 shadow-[0_1px_4px_rgba(0,0,0,0.15)] cursor-pointer hover:bg-zinc-50 ${className}`}>
+      className={`flex h-11 items-center gap-1.5 rounded-full bg-[color:var(--mg-paper,#fff)] px-3.5 text-[13px] font-semibold text-zinc-900 shadow-[0_1px_4px_rgba(0,0,0,0.15)] cursor-pointer hover:bg-[color:var(--mg-well-flat,#fafafa)] ${className}`}>
       <ImageIcon className="h-4 w-4" aria-hidden="true" />
       {t("changeCover")}
     </button>
