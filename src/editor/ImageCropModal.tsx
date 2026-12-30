@@ -138,7 +138,7 @@ function CropFormInner({ file, refused, onChooseAnother, onCancel, onApply, fill
       <div className="flex items-center gap-4">
         <div className="relative h-[88px] w-[132px] shrink-0 overflow-hidden rounded-xl bg-black">
           {url && <img src={url} alt="" className="h-full w-full object-cover" />}
-          <span className="absolute bottom-2 left-2 rounded-md bg-black/65 px-1.5 py-0.5 text-[11px] font-semibold text-white">GIF</span>
+          <span className="absolute bottom-2 left-2 rounded-md bg-black/65 px-1.5 py-0.5 text-[11px] font-semibold text-[#fff]">GIF</span>
         </div>
         <p className="text-[13px] leading-relaxed" style={{ color: "color-mix(in srgb, var(--text-color, #18181b) 70%, transparent)" }}>{t("gifBody")}</p>
       </div>
@@ -247,7 +247,7 @@ function CropFormInner({ file, refused, onChooseAnother, onCancel, onApply, fill
               className={`inline-flex h-9 cursor-pointer items-center gap-[7px] whitespace-nowrap rounded-[10px] px-3 text-[13px] ${on ? "font-semibold" : "font-medium"}`}
               style={{
                 background: on ? "var(--brand-color, #18181b)" : "color-mix(in srgb, var(--text-color, #18181b) 6%, transparent)",
-                color: on ? "#fff" : "var(--text-color, #18181b)",
+                color: on ? "var(--brand-contrast,#fff)" : "var(--text-color, #18181b)",
               }}
             >
               <ShapeGlyph shape={s} />{s === "original" ? t("original") : s}

@@ -582,3 +582,4 @@ export {
   type ListHereStatusRowProps,
   type ListHereFlowProps,
 } from "./manage/ListHere";
+export { NAMED_COLOURS, lightLook, findFixedColours, type FixedColour } from "./theme/namedColours";

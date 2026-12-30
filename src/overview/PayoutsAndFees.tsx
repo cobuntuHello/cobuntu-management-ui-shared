@@ -169,7 +169,7 @@ function Ring({ slices, whole, label, children }: { slices: Slice[]; whole: numb
     return (
         <div className="relative shrink-0 self-center" style={{ width: 200, height: 200 }}>
             <svg width="200" height="200" viewBox="0 0 180 180" role="img" aria-label={label} className="absolute inset-0">
-                <circle cx="90" cy="90" r={R} fill="none" stroke="#e4e4e7" strokeWidth="20" />
+                <circle cx="90" cy="90" r={R} fill="none" stroke="var(--mg-track,#e4e4e7)" strokeWidth="20" />
                 {arcs.map((a) => (
                     <circle
                         key={a.key}

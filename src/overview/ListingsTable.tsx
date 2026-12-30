@@ -179,7 +179,7 @@ export function ListingsTable({
                             value={sort}
                             onChange={(v) => setSort(v as ListingSort)}
                             options={SORTS.map(([v, key]) => ({ value: v, label: `${t("overviewSortBy")}: ${t(key)}` }))}
-                            style={{ borderRadius: 8, borderColor: "#e4e4e7", background: "#fff", color: "#27272a", fontSize: 13, fontWeight: 600 }}
+                            style={{ borderRadius: 8, borderColor: "var(--mg-line,#e4e4e7)", background: "var(--mg-paper,#fff)", color: "var(--mg-ink,#27272a)", fontSize: 13, fontWeight: 600 }}
                         />
                     </div>
                 </div>

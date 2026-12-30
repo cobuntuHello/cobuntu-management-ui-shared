@@ -4,6 +4,7 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Select, StepProgressV2, StepTitleV2 } from "../index";
 import { CONFETTI } from "../create/v2/motion";
+import { lightLook } from "../theme/namedColours";
 
 /**
  * TJ-090: the create wizard wears the COMMUNITY's colour instead of Cobuntu
@@ -13,7 +14,7 @@ import { CONFETTI } from "../create/v2/motion";
  * host (--brand-on, --brand-text), defaulting to exactly what they were.
  */
 function wizardCss(): string {
-  return Array.from(document.querySelectorAll("style")).map((s) => s.textContent ?? "").join("\n");
+  return lightLook(Array.from(document.querySelectorAll("style")).map((s) => s.textContent ?? "").join("\n"));
 }
 
 /** The declarations of the first rule whose selector list contains `selector`. */

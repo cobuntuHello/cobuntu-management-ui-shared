@@ -60,7 +60,7 @@ export function Pill({
         zinc: "bg-[var(--sunk)] text-[var(--ink-2)]",
         good: "bg-[var(--good-w)] text-[var(--good)]",
         warm: "bg-[var(--warn-w)] text-[var(--warn)]",
-        info: "bg-[#eaf0f7] text-[#39618f]",
+        info: "bg-[color:var(--mg-info-wash,#eaf0f7)] text-[color:var(--mg-info,#39618f)]",
     };
     return (
         <span className={`inline-flex items-center rounded-full px-2.5 py-[3px] text-[11.5px] font-semibold ${tones[tone]}`}>

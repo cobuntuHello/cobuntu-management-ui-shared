@@ -104,7 +104,7 @@ export function ReviewsStatusCard({ on, audience, count, busy, onChange, body, e
         className="cursor-pointer rounded-[var(--button-radius,10px)] px-3.5 py-2 text-[13px] font-semibold disabled:opacity-50"
         style={on
           ? { background: "color-mix(in srgb, var(--text-color, #18181b) 8%, transparent)", color: ink }
-          : { background: "var(--brand-color, #18181b)", color: "#fff" }}
+          : { background: "var(--brand-color, #18181b)", color: "var(--brand-contrast,#fff)" }}
       >
         {on ? tt("stopAsking") : tt("startAsking")}
       </button>}
@@ -140,7 +140,7 @@ export function OwnerOffNote({ ownerType, canChange, ownerSettingsHref, t }: {
       ? <a href={ownerSettingsHref} className="font-semibold underline underline-offset-2" style={{ color: ink }}>{tt("ownerOffLink")}</a>
       : <span>{tt(ownerType === "COMMUNITY" ? "allEventsLeadersOnly" : "allEventsOwnerOnly")}</span>;
   return (
-    <div className="mb-3 rounded-xl px-3.5 py-3 text-[13px]" style={{ background: "#fdf4e3", color: "#8a5a12" }} data-testid="reviews-owner-off">
+    <div className="mb-3 rounded-xl px-3.5 py-3 text-[13px]" style={{ background: "var(--mg-warn-wash,#fdf4e3)", color: "var(--mg-warn,#8a5a12)" }} data-testid="reviews-owner-off">
       {sentence}
       {tail ? <>{" "}{tail}</> : null}
     </div>
@@ -179,7 +179,7 @@ export function RatingSummary({ ratings, needReply, hiddenComments, t, starsT }:
         ))}
       </div>
       <div className="text-[12.5px]">
-        {needReply > 0 ? <p className="font-semibold" style={{ color: "#8a5a12" }}>{tt("needReply", { count: needReply })}</p> : null}
+        {needReply > 0 ? <p className="font-semibold" style={{ color: "var(--mg-warn,#8a5a12)" }}>{tt("needReply", { count: needReply })}</p> : null}
         {hiddenComments > 0 ? <p style={{ color: muted }}>{tt("hiddenCount", { count: hiddenComments })}</p> : null}
       </div>
     </div>

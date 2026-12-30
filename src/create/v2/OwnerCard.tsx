@@ -17,7 +17,8 @@ const FACT_ICONS = [Wallet, Percent, Tag, CreditCard, Eye];
 
 export function OwnerAvatarV2({ shape, src, name }: { shape: "square" | "round"; src: string | null; name: string }) {
   const initial = (name || "?").trim().slice(0, 1).toUpperCase();
-  const frame = `flex h-[52px] w-[52px] shrink-0 items-center justify-center overflow-hidden border border-black/[.08] bg-[#fff] ${shape === "square" ? "rounded-[14px]" : "rounded-full"}`;
+  // fixed-colour: a logo or a photo is drawn on white, whatever the page
+  const frame = `flex h-[52px] w-[52px] shrink-0 items-center justify-center overflow-hidden border border-black/[.08] ${src ? "bg-[#fff]" : "bg-[color:var(--mg-well-flat,#fff)]"} ${shape === "square" ? "rounded-[14px]" : "rounded-full"}`;
   return (
     <span aria-hidden className={frame}>
       {src ? (
@@ -94,9 +95,9 @@ export function OwnerCardV2({
               <span className="text-[13.5px] leading-snug text-zinc-500">{sub}</span>
             </span>
           </span>
-          <span className="flex flex-col border-t border-[#f1e8e1]">
+          <span className="flex flex-col border-t border-[color:var(--mg-line,#f1e8e1)]">
             {rows.map((r, i) => (
-              <span key={i} className="flex min-h-[52px] items-center justify-between gap-3 border-b border-[#f1e8e1] text-[13px]">
+              <span key={i} className="flex min-h-[52px] items-center justify-between gap-3 border-b border-[color:var(--mg-line,#f1e8e1)] text-[13px]">
                 <span className="text-zinc-500">{r.label}</span>
                 <b className="text-right text-[14.5px] font-bold text-zinc-900">{r.value}</b>
               </span>
@@ -104,7 +105,7 @@ export function OwnerCardV2({
           </span>
           {status ? (
             <span
-              className={`mt-auto flex min-h-[52px] items-center gap-2.5 rounded-[14px] px-3.5 text-[14px] font-semibold text-zinc-900 ${status.tone === "live" ? "bg-[#e8f4ec]" : "bg-[#fbf1dc]"}`}
+              className={`mt-auto flex min-h-[52px] items-center gap-2.5 rounded-[14px] px-3.5 text-[14px] font-semibold text-zinc-900 ${status.tone === "live" ? "bg-[color:var(--mg-ok-wash,#e8f4ec)]" : "bg-[color:var(--mg-warn-wash,#fbf1dc)]"}`}
               data-status={status.tone}
             >
               {status.tone === "live" ? <Check size={20} strokeWidth={2} aria-hidden /> : <Clock size={20} strokeWidth={2} aria-hidden />}
@@ -128,12 +129,12 @@ export function OwnerCardV2({
           return (
             <span
               key={i}
-              className={`flex items-start gap-[11px] text-[13.5px] leading-[1.45] text-zinc-700 ${warn ? "-mx-2.5 rounded-xl bg-[#fffbeb] px-2.5 py-2" : ""}`}
+              className={`flex items-start gap-[11px] text-[13.5px] leading-[1.45] text-zinc-700 ${warn ? "-mx-2.5 rounded-xl bg-[color:var(--mg-warn-wash,#fffbeb)] px-2.5 py-2" : ""}`}
             >
               <span
-                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] ${warn ? "bg-[#fef3c7] text-[#b45309]" : ""}`}
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] ${warn ? "bg-[color:var(--mg-warn-wash,#fef3c7)] text-[color:var(--mg-warn,#b45309)]" : ""}`}
                 // The accent's wash and ink, with the copper pair they replaced as the fallback.
-                style={warn ? undefined : { background: "color-mix(in srgb, var(--brand-color, #cc8450) 10%, #fff)", color: "var(--brand-text, #a65a2a)" }}
+                style={warn ? undefined : { background: "color-mix(in srgb, var(--brand-color, #cc8450) 10%, var(--mg-paper,#fff))", color: "var(--brand-text, #a65a2a)" }}
               >
                 <Icon size={15} strokeWidth={2} />
               </span>

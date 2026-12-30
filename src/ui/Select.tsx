@@ -269,11 +269,11 @@ export function Select({
       ? {
           height: OPTION_H,
           borderRadius: 10,
-          background: "#fff",
-          border: `1px solid ${open ? WIZARD_ACCENT : "rgba(21,21,21,.12)"}`,
+          background: "var(--mg-paper,#fff)",
+          border: `1px solid ${open ? WIZARD_ACCENT : "color-mix(in srgb,var(--mg-ink,#151515) 12%,transparent)"}`,
           boxShadow: open ? `0 0 0 3px ${WIZARD_ACCENT_TINT(14)}` : "none",
           fontWeight: 500,
-          color: "#18181b",
+          color: "var(--mg-ink,#18181b)",
           whiteSpace: "nowrap",
         }
       : {
@@ -310,9 +310,9 @@ export function Select({
         ? {
             margin: 0,
             padding: 6,
-            background: "#fff",
-            color: "#18181b",
-            border: "1px solid rgba(21,21,21,.08)",
+            background: "var(--mg-paper,#fff)",
+            color: "var(--mg-ink,#18181b)",
+            border: "1px solid color-mix(in srgb,var(--mg-ink,#151515) 8%,transparent)",
             borderRadius: 14,
             boxShadow: "0 1px 3px #00000005, 0 2px 7px #00000008, 0 7px 29px #0000000d, 0 20px 80px #0000000f",
           }

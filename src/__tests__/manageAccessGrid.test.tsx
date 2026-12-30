@@ -16,6 +16,7 @@ import {
 } from "../manage/ManageAccessGrid";
 import { MANAGEMENT_UI_MESSAGES_EN } from "../i18n/messages.en";
 import { ManagementCopyProvider, createSharedTranslator } from "../i18n";
+import { lightLook } from "../theme/namedColours";
 
 const FSC = { kind: "community" as const, name: "Finance Social Club" };
 const ANA = { kind: "person" as const, name: "Ana Costa" };
@@ -197,7 +198,7 @@ describe("ManageAccessGrid", () => {
   });
 
   it("reads as facts, not buttons: one faint band, no edges, no icon wells", () => {
-    expect(MANAGE_ACCESS_CSS).toMatch(/\.cbtm-ag\{[^}]*background:rgba\(21,21,21,\.025\)/);
+    expect(lightLook(MANAGE_ACCESS_CSS)).toMatch(/\.cbtm-ag\{[^}]*background:rgba\(21,21,21,\.025\)/);
     expect(MANAGE_ACCESS_CSS).not.toMatch(/\.cbtm-ag(-cell)?\{[^}]*border:/);
     expect(MANAGE_ACCESS_CSS).not.toMatch(/box-shadow/);
     expect(MANAGE_ACCESS_CSS).toMatch(/\.cbtm-ag-cell\+\.cbtm-ag-cell\{border-top:0;border-left:1px solid/);
@@ -215,7 +216,7 @@ describe("ManageAccessGrid", () => {
 
   it("the count says it opens with a chevron, not an underline", () => {
     expect(MANAGE_ACCESS_CSS).not.toMatch(/underline/);
-    expect(MANAGE_ACCESS_CSS).toMatch(/\.cbtm-ag-link:hover \.cbtm-ag-chev\{color:#151515/);
+    expect(lightLook(MANAGE_ACCESS_CSS)).toMatch(/\.cbtm-ag-link:hover \.cbtm-ag-chev\{color:#151515/);
     render(<ManageAccessGrid {...base({})} onOpenListings={vi.fn()} />);
     const link = screen.getByRole("button", { name: "1 community" });
     const chev = screen.getByTestId("manage-access-listed-chevron");

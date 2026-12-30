@@ -107,7 +107,7 @@ export function CreatedStep({ kind, name, preview, onViewPage, onManage }: Creat
       <Hero title={t("title")} body={kind === "event" ? t("bodyEvent", { name }) : t("bodyOther", { name, kind })} />
       <p className="mt-6 text-[12.5px] font-medium text-zinc-400">{tt("heading")}</p>
       <CreateTracker kind={kind} position={{ at: 1, listIt: "next" }} className="cw2-rise mt-2.5" />
-      <div className="cw2-rise cw2-tilt mt-[18px] rounded-[14px] border p-3.5" style={{ background: "#fff", borderColor: "rgba(21,21,21,.08)" }}>
+      <div className="cw2-rise cw2-tilt mt-[18px] rounded-[14px] border p-3.5" style={{ background: "var(--mg-paper,#fff)", borderColor: "color-mix(in srgb,var(--mg-ink,#151515) 8%,transparent)" }}>
         <p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-zinc-600">
           <Lock size={13} />
           {t("privateNote")}
@@ -149,7 +149,7 @@ export function LiveStep({ kind, name, communityName, preview, link, onViewPage,
         title={t("title")}
         body={kind === "event" ? t("bodyEvent", { name, community: communityName }) : t("bodyOther", { name, community: communityName, kind })}
       />
-      <div className="cw2-rise cw2-tilt mt-[18px] rounded-[14px] border p-3.5" style={{ background: "#fff", borderColor: "rgba(21,21,21,.08)" }}>
+      <div className="cw2-rise cw2-tilt mt-[18px] rounded-[14px] border p-3.5" style={{ background: "var(--mg-paper,#fff)", borderColor: "color-mix(in srgb,var(--mg-ink,#151515) 8%,transparent)" }}>
         {preview}
         <div className="mt-2.5 flex h-11 items-center gap-2.5 rounded-xl bg-zinc-900 py-0 pl-4 pr-2 text-white">
           <span className="min-w-0 flex-1 truncate text-sm">{link}</span>
@@ -198,7 +198,7 @@ export function WaitingStep({ kind, name, communityName, preview, onManage }: Wa
     <div className="cw2 relative">
       <WizardMotionStyles />
       <Hero title={t("title")} body={t("body", { name, community: communityName })} icon={<Clock size={34} strokeWidth={3} />} />
-      <div className="cw2-rise cw2-tilt mt-[18px] rounded-[14px] border p-3.5" style={{ background: "#fff", borderColor: "rgba(21,21,21,.08)" }}>
+      <div className="cw2-rise cw2-tilt mt-[18px] rounded-[14px] border p-3.5" style={{ background: "var(--mg-paper,#fff)", borderColor: "color-mix(in srgb,var(--mg-ink,#151515) 8%,transparent)" }}>
         <p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-zinc-600">
           <Lock size={13} />
           {t("privateNote")}
@@ -241,7 +241,7 @@ export function RequestSentStep({ kind, name, communityName, packageName, packag
       <h2 className="m-0 mt-3.5 text-center text-[34px] font-semibold text-zinc-900" style={HEADING}>{t("title")}</h2>
       <p className="mt-2 text-center text-[15px] text-zinc-600">{t("body", { community: communityName, name })}</p>
       <div className="cw2-card cw2-rise mt-7 overflow-hidden">
-        <div className="flex items-center gap-3.5 border-b border-zinc-100 px-[18px] py-3.5" style={{ background: "#fbf6f1" }}>
+        <div className="flex items-center gap-3.5 border-b border-zinc-100 px-[18px] py-3.5" style={{ background: "var(--mg-wash,#fbf6f1)" }}>
           <span className="flex h-10 w-10 flex-none items-center justify-center rounded-[13px]" style={{ background: "var(--cw2-wash)", color: "var(--cw2-ink)" }}>
             <Store size={18} />
           </span>

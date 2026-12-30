@@ -112,7 +112,7 @@ function Avatar({ community, size = 40 }: { community: ListHereCommunity; size?:
     <span
       aria-hidden="true"
       className="flex flex-none items-center justify-center rounded-full text-[13px] font-semibold"
-      style={{ width: size, height: size, background: "rgba(21,21,21,.06)", color: "rgba(21,21,21,.64)" }}
+      style={{ width: size, height: size, background: "color-mix(in srgb,var(--mg-ink,#151515) 6%,transparent)", color: "color-mix(in srgb,var(--mg-ink,#151515) 64%,transparent)" }}
     >
       {initials}
     </span>
@@ -125,7 +125,7 @@ export function ManageListingCue() {
   return (
     <span className="cbt-lh-cue inline-flex flex-none items-center gap-1.5 whitespace-nowrap text-[14.5px] font-semibold text-zinc-900">
       {t("manageListing")}
-      <ChevronRight size={18} aria-hidden="true" className="cbt-lh-chev" style={{ color: "rgba(21,21,21,.35)" }} />
+      <ChevronRight size={18} aria-hidden="true" className="cbt-lh-chev" style={{ color: "color-mix(in srgb,var(--mg-ink,#151515) 35%,transparent)" }} />
     </span>
   );
 }
@@ -133,17 +133,17 @@ export function ManageListingCue() {
 /** The small "Also sold by" label over the communities that already sell it. */
 export function AlsoSoldByLabel() {
   const t = useSharedT("shared.managementUi.listHere");
-  return <p className="mb-2.5 mt-7 text-[12.5px] font-medium" style={{ color: "rgba(21,21,21,.44)" }}>{t("alsoSoldBy")}</p>;
+  return <p className="mb-2.5 mt-7 text-[12.5px] font-medium" style={{ color: "color-mix(in srgb,var(--mg-ink,#151515) 44%,transparent)" }}>{t("alsoSoldBy")}</p>;
 }
 
 export const LIST_HERE_CSS = `
-.cbt-lh-box{background:#fff;border:1px solid rgba(21,21,21,.09);border-radius:16px;overflow:hidden}
-.cbt-lh-row{display:flex;align-items:center;gap:16px;min-height:76px;padding:16px 20px;color:#18181b;text-decoration:none;box-sizing:border-box}
+.cbt-lh-box{background:var(--mg-paper,#fff);border:1px solid color-mix(in srgb,var(--mg-ink,#151515) 9%,transparent);border-radius:16px;overflow:hidden}
+.cbt-lh-row{display:flex;align-items:center;gap:16px;min-height:76px;padding:16px 20px;color:var(--mg-ink,#18181b);text-decoration:none;box-sizing:border-box}
 a.cbt-lh-row{cursor:pointer;transition:background-color .15s ease}
-a.cbt-lh-row:hover{background:rgba(21,21,21,.02)}
+a.cbt-lh-row:hover{background:color-mix(in srgb,var(--mg-ink,#151515) 2%,transparent)}
 a.cbt-lh-row:focus-visible{outline:2px solid var(--brand-color,#cc8450);outline-offset:-2px}
 .cbt-lh-chev{transition:transform .15s ease,color .15s ease}
-a:hover .cbt-lh-chev{color:#151515 !important;transform:translateX(2px)}
+a:hover .cbt-lh-chev{color:var(--mg-ink,#151515) !important;transform:translateX(2px)}
 .cbt-lh-btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:var(--button-radius,12px);font-size:14.5px;font-weight:600;white-space:nowrap;background:var(--brand-color,#18181b);color:var(--brand-on,#fff)}
 .cbt-lh-btn:focus-visible{outline:2px solid var(--brand-color,#cc8450);outline-offset:2px}
 @media (max-width:767px){
@@ -376,10 +376,10 @@ export function ListHereFlow(props: ListHereFlowProps) {
       data-testid="list-here-flow"
       data-at={at}
       className="cw2 fixed inset-0 flex flex-col"
-      style={{ zIndex: LAYERS.modal, background: "#fdfbf9", color: "#18181b" }}
+      style={{ zIndex: LAYERS.modal, background: "var(--mg-wash,#fdfbf9)", color: "var(--mg-ink,#18181b)" }}
     >
       <WizardMotionStyles />
-      <div className="flex flex-none items-center gap-3 border-b bg-white py-3 pl-5 pr-3 md:pl-7" style={{ borderColor: "#f0ebe6" }}>
+      <div className="flex flex-none items-center gap-3 border-b bg-white py-3 pl-5 pr-3 md:pl-7" style={{ borderColor: "var(--mg-line,#f0ebe6)" }}>
         <Avatar community={community} size={32} />
         <span className="min-w-0 flex-1 truncate text-[14.5px] font-semibold">{t("flowHeader", { name: itemName, community: community.name })}</span>
         <button
@@ -457,7 +457,7 @@ export function ListHereFlow(props: ListHereFlowProps) {
         </div>
       </div>
 
-      <div className="flex flex-none flex-wrap items-center justify-end gap-3 border-t bg-white px-5 py-3.5 md:px-7" style={{ borderColor: "#f0ebe6" }}>
+      <div className="flex flex-none flex-wrap items-center justify-end gap-3 border-t bg-white px-5 py-3.5 md:px-7" style={{ borderColor: "var(--mg-line,#f0ebe6)" }}>
         {footer}
       </div>
     </div>

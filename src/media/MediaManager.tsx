@@ -417,7 +417,7 @@ function Tile<T extends ManagedMedia>({
     zIndex: isDragging ? 10 : undefined,
     opacity: isDragging ? 0.85 : undefined,
   };
-  const btn = "h-8 w-8 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center cursor-pointer transition-colors";
+  const btn = "h-8 w-8 rounded-full bg-black/60 hover:bg-black/80 text-[#fff] flex items-center justify-center cursor-pointer transition-colors";
   return (
     <div
       ref={setNodeRef}
@@ -658,7 +658,7 @@ function UploadModal({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={q.src} alt="" className="h-full w-full object-cover" />
                   <button type="button" aria-label={t("remove")} onClick={() => setQueue((x) => x.filter((y) => y.key !== q.key))}
-                    className="absolute right-0.5 top-0.5 h-5 w-5 rounded-full bg-black/60 text-white flex items-center justify-center cursor-pointer">
+                    className="absolute right-0.5 top-0.5 h-5 w-5 rounded-full bg-black/60 text-[#fff] flex items-center justify-center cursor-pointer">
                     <X className="h-3 w-3" aria-hidden="true" />
                   </button>
                 </div>

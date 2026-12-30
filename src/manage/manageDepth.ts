@@ -23,13 +23,13 @@
 export const MANAGE_DEPTH_CLASS = "mg-depth";
 
 export const MANAGE_DEPTH_CSS = `
-.mg-depth{--mg-surf:linear-gradient(180deg,#fff 0%,#fafafa 100%);--mg-hair:1px solid rgba(24,24,27,.10);--mg-raised:0 1px 0 rgba(255,255,255,.9) inset,0 1px 2px rgba(24,24,27,.07),0 6px 14px -6px rgba(24,24,27,.14);--mg-raised-h:0 1px 0 rgba(255,255,255,.9) inset,0 2px 4px rgba(24,24,27,.09),0 10px 20px -8px rgba(24,24,27,.20);--mg-well:linear-gradient(180deg,#fafafa,#ececee);--mg-sunk:inset 0 1px 3px rgba(24,24,27,.10)}
+.mg-depth{--mg-surf:var(--mg-paper,linear-gradient(180deg,#fff 0%,#fafafa 100%));--mg-hair:1px solid var(--mg-line,rgba(24,24,27,.10));--mg-raised:0 1px 0 var(--mg-shine,rgba(255,255,255,.9)) inset,0 1px 2px rgba(24,24,27,.07),0 6px 14px -6px rgba(24,24,27,.14);--mg-raised-h:0 1px 0 var(--mg-shine,rgba(255,255,255,.9)) inset,0 2px 4px rgba(24,24,27,.09),0 10px 20px -8px rgba(24,24,27,.20);--mg-well:var(--mg-well-flat,linear-gradient(180deg,#fafafa,#ececee));--mg-sunk:inset 0 1px 3px rgba(24,24,27,.10)}
 /* Header: kind badge, facts, quick actions */
-.mg-depth [class*="-hd-badge"]{background:var(--mg-well)!important;border:var(--mg-hair)!important;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 1px 2px rgba(24,24,27,.08),0 8px 18px -8px rgba(24,24,27,.22)!important;color:#3f3f46!important}
+.mg-depth [class*="-hd-badge"]{background:var(--mg-well)!important;border:var(--mg-hair)!important;box-shadow:0 1px 0 var(--mg-shine,rgba(255,255,255,.9)) inset,0 1px 2px rgba(24,24,27,.08),0 8px 18px -8px rgba(24,24,27,.22)!important;color:var(--mg-ink2,#3f3f46)!important}
 .mg-depth [class*="-hd-card"]{background:var(--mg-surf)!important;border:var(--mg-hair)!important;box-shadow:var(--mg-raised)!important}
 .mg-depth [class*="-hd-btn"],.mg-depth [class*="-qa-tile"]{background:var(--mg-surf)!important;border:var(--mg-hair)!important;box-shadow:var(--mg-raised)!important;transition:box-shadow .15s,transform .15s}
 .mg-depth [class*="-hd-btn"]:hover,.mg-depth [class*="-qa-tile"]:hover{box-shadow:var(--mg-raised-h)!important;transform:translateY(-1px)}
-.mg-depth [class*="-qa-ico"],.mg-depth [class*="-hd-ico"],.mg-depth [class*="-hd-wash"]{background:var(--mg-well)!important;color:#52525b!important;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 1px 2px rgba(24,24,27,.08)!important}
+.mg-depth [class*="-qa-ico"],.mg-depth [class*="-hd-ico"],.mg-depth [class*="-hd-wash"]{background:var(--mg-well)!important;color:var(--mg-ink2,#52525b)!important;box-shadow:0 1px 0 var(--mg-shine,rgba(255,255,255,.9)) inset,0 1px 2px rgba(24,24,27,.08)!important}
 /* Access strip */
 .mg-depth .cbtm-ag{background:var(--mg-surf)!important;border:var(--mg-hair)!important;box-shadow:var(--mg-raised)!important;border-radius:14px}
 /* Pricing tiles, variant rows */
@@ -41,20 +41,20 @@ export const MANAGE_DEPTH_CSS = `
 .mg-depth [class~="bg-white"][class*="rounded-"][class*="ring-"]:not(button){background:var(--mg-surf)!important;border:var(--mg-hair)!important;box-shadow:var(--mg-raised)!important;--tw-ring-shadow:0 0 #0000!important}
 /* Sunk inputs. Not a field marked bg-transparent: that one sits inside its own drawn box (the attendee
    search pill) and must keep no ground, or it paints a white box inside the pill. */
-.mg-depth input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.bg-transparent),.mg-depth textarea:not(.bg-transparent),.mg-depth select:not(.bg-transparent){background:#fff!important;border:var(--mg-hair)!important;box-shadow:var(--mg-sunk)!important}
+.mg-depth input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.bg-transparent),.mg-depth textarea:not(.bg-transparent),.mg-depth select:not(.bg-transparent){background:var(--mg-paper,#fff)!important;border:var(--mg-hair)!important;box-shadow:var(--mg-sunk)!important}
 /* Tinted chip buttons (bg-black/[.04]) become raised */
 .mg-depth button[class*="bg-black/[.04]"],.mg-depth button[class*="bg-black/[.05]"],.mg-depth button[class*="bg-zinc-100"]{background:var(--mg-surf)!important;border:var(--mg-hair)!important;box-shadow:var(--mg-raised)!important}
 .mg-depth button[class*="bg-black/[.04]"]:hover,.mg-depth button[class*="bg-zinc-100"]:hover{box-shadow:var(--mg-raised-h)!important}
 /* Dashed empty boxes: sunk */
-.mg-depth [class*="border-dashed"]{background:linear-gradient(180deg,#fcfcfc,#f8f8f9)!important;box-shadow:inset 0 1px 3px rgba(24,24,27,.05)!important}
+.mg-depth [class*="border-dashed"]{background:var(--mg-wash,linear-gradient(180deg,#fcfcfc,#f8f8f9))!important;box-shadow:inset 0 1px 3px rgba(24,24,27,.05)!important}
 @media (prefers-reduced-motion:reduce){.mg-depth [class*="-hd-btn"],.mg-depth [class*="-qa-tile"]{transition:none}.mg-depth [class*="-hd-btn"]:hover,.mg-depth [class*="-qa-tile"]:hover{transform:none}}
 
 /* Icon wells carry an inline brand-tinted colour: neutral, embossed */
-.mg-depth span[aria-hidden="true"][style*="color-mix"]{background:var(--mg-well)!important;color:#52525b!important;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 1px 2px rgba(24,24,27,.08)!important}
+.mg-depth span[aria-hidden="true"][style*="color-mix"]:not([style*="--mg-"]){background:var(--mg-well)!important;color:var(--mg-ink2,#52525b)!important;box-shadow:0 1px 0 var(--mg-shine,rgba(255,255,255,.9)) inset,0 1px 2px rgba(24,24,27,.08)!important}
 /* Overview figures: one raised panel with dividers */
 .mg-depth .cw2-kpis{background:var(--mg-surf)!important;border:var(--mg-hair)!important;box-shadow:var(--mg-raised)!important;border-radius:14px!important;padding:22px 0!important;overflow:hidden}
 .mg-depth .cw2-kpi{padding:0 22px!important}
-.mg-depth .cw2-kpi+.cw2-kpi{border-left:1px solid rgba(24,24,27,.08)!important}
+.mg-depth .cw2-kpi+.cw2-kpi{border-left:1px solid color-mix(in srgb,var(--mg-ink,#18181b) 8%,transparent)!important}
 /* Checkout link card (inline hairline) */
 .mg-depth [class*="rounded-xl"][style*="rgba(128, 128, 128, 0.15)"]{background:var(--mg-surf)!important;border:var(--mg-hair)!important;box-shadow:var(--mg-raised)!important;border-radius:14px!important}
 .mg-depth button[style*="rgba(128, 128, 128, 0.12)"]{background:var(--mg-surf)!important;border:var(--mg-hair)!important;box-shadow:var(--mg-raised)!important}
@@ -64,7 +64,7 @@ export const MANAGE_DEPTH_CSS = `
 .mg-depth .cb2-module{border-radius:16px}
 .mg-depth .cb2-row,.mg-depth .cb2-setting{border-radius:12px}
 .mg-depth .cb2-gbtn:hover,.mg-depth .cb2-addcard:hover{box-shadow:var(--mg-raised-h)!important}
-.mg-depth .cb2-bub,.mg-depth .cb2-num{background:var(--mg-well)!important;color:#52525b!important;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 1px 2px rgba(24,24,27,.08)!important}
-.mg-depth .cb2-field{background:#fff!important;border:var(--mg-hair)!important;box-shadow:var(--mg-sunk)!important}
+.mg-depth .cb2-bub,.mg-depth .cb2-num{background:var(--mg-well)!important;color:var(--mg-ink2,#52525b)!important;box-shadow:0 1px 0 var(--mg-shine,rgba(255,255,255,.9)) inset,0 1px 2px rgba(24,24,27,.08)!important}
+.mg-depth .cb2-field{background:var(--mg-paper,#fff)!important;border:var(--mg-hair)!important;box-shadow:var(--mg-sunk)!important}
 .mg-depth .cb2-addcard[class*="border-dashed"],.mg-depth .cb2-addcard[style*="dashed"]{background:transparent!important;box-shadow:none!important}
 `;

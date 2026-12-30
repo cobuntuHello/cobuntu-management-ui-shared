@@ -83,7 +83,7 @@ export function PackageStep({ kind, itemName, communityName, packages, tiers, va
   const cols = packages.length;
   const colWidth = cols > 3 ? "150px" : "minmax(0,1fr)";
   const grid = { gridTemplateColumns: `112px repeat(${cols}, ${colWidth})` };
-  const cell = (selected: boolean, extra = "") => `px-4 py-3.5 border-t border-zinc-100 ${extra}` + (selected ? " bg-[#fbf3ec]" : " bg-white");
+  const cell = (selected: boolean, extra = "") => `px-4 py-3.5 border-t border-zinc-100 ${extra}` + (selected ? " bg-[color:var(--mg-wash,#fbf3ec)]" : " bg-white");
 
   return (
     <div className="cw2 relative">
@@ -114,9 +114,9 @@ export function PackageStep({ kind, itemName, communityName, packages, tiers, va
       </div>
       <div className="cw2-card mt-2.5 overflow-x-auto">
         <div role="radiogroup" aria-label={t("compare")} className="grid min-w-max sm:min-w-0" style={grid}>
-          <div className="bg-[#fbf6f1]" />
+          <div className="bg-[color:var(--mg-wash,#fbf6f1)]" />
           {packages.map((p) => (
-            <div key={p.id} className="flex items-center gap-2 bg-[#fbf6f1] px-4 py-4">
+            <div key={p.id} className="flex items-center gap-2 bg-[color:var(--mg-wash,#fbf6f1)] px-4 py-4">
               <span className="h-2 w-2 flex-none rounded-full" style={{ background: "var(--cw2-accent)" }} />
               <b className="text-lg font-semibold text-zinc-900" style={{ fontFamily: "var(--heading-font, inherit)" }}>{p.name}</b>
             </div>
@@ -217,9 +217,10 @@ function SaleSplitCard({ kind, communityName, packageName, rate, priceMinor, fee
   const R = 65;
   const C = 2 * Math.PI * R;
   const parts = [
-    { v: s.keep, color: "#2f7a57" },
+    { v: s.keep, color: "var(--mg-ok,#2f7a57)" },
     { v: s.community, color: "var(--cw2-accent)" },
     { v: s.processing, color: "#635bff" },
+    // fixed-colour: a slice of the split bar, not text
     { v: s.cobuntu, color: "#4a5260" },
   ];
   let offset = 0;
@@ -257,7 +258,7 @@ function SaleSplitCard({ kind, communityName, packageName, rate, priceMinor, fee
       </div>
       <div className="flex min-w-[240px] flex-1 flex-col gap-1.5">
         {rows.map((r) => (
-          <div key={r.title} className="cw2-rise flex items-center gap-3 rounded-[14px] bg-[#faf7f4] px-3 py-2.5">
+          <div key={r.title} className="cw2-rise flex items-center gap-3 rounded-[14px] bg-[color:var(--mg-wash,#faf7f4)] px-3 py-2.5">
             <span className="h-2 w-2 flex-none rounded-full" style={{ background: r.dot }} />
             <span className="flex h-[30px] w-[30px] flex-none items-center justify-center rounded-full border border-zinc-100 bg-white text-zinc-600">{r.icon}</span>
             <span className="flex min-w-0 flex-1 flex-col gap-px">
@@ -267,7 +268,7 @@ function SaleSplitCard({ kind, communityName, packageName, rate, priceMinor, fee
             <b className="text-sm font-semibold text-zinc-700">{r.amount}</b>
           </div>
         ))}
-        <div className="cw2-rise flex items-center gap-3 rounded-[14px] px-3 py-2.5" style={{ background: "#eef7f1", boxShadow: "inset 0 -3px 0 #d5ecdd" }}>
+        <div className="cw2-rise flex items-center gap-3 rounded-[14px] px-3 py-2.5" style={{ background: "var(--mg-ok-wash,#eef7f1)", boxShadow: "inset 0 -3px 0 #d5ecdd" }}>
           <span className="h-2 w-2 flex-none rounded-full bg-[#2f7a57]" />
           <span className="flex min-w-0 flex-1 flex-col gap-px">
             <b className="text-sm font-medium text-zinc-900">{t("keep")}</b>
@@ -303,7 +304,7 @@ function PremiumUpsell({ more, price, kind, onSeePremium, onHide, t }: {
         background: PREMIUM.cream,
         borderColor: PREMIUM.line,
         color: PREMIUM.navy,
-        boxShadow: "0 1px 0 rgba(255,255,255,.8) inset, 0 1px 2px rgba(28,36,49,.08), 0 2px 6px rgba(28,36,49,.06), 0 14px 28px -14px rgba(28,36,49,.28)",
+        boxShadow: "0 1px 0 var(--mg-shine,rgba(255,255,255,.8)) inset, 0 1px 2px rgba(28,36,49,.08), 0 2px 6px rgba(28,36,49,.06), 0 14px 28px -14px rgba(28,36,49,.28)",
       }}
     >
       <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -329,7 +330,7 @@ function PremiumUpsell({ more, price, kind, onSeePremium, onHide, t }: {
             letterSpacing: ".14em",
             background: PREMIUM.terra,
             color: PREMIUM.navy,
-            boxShadow: "0 1px 0 rgba(255,255,255,.35) inset, 0 2px 4px rgba(28,36,49,.25), 0 10px 18px -8px rgba(28,36,49,.45)",
+            boxShadow: "0 1px 0 var(--mg-shine,rgba(255,255,255,.35)) inset, 0 2px 4px rgba(28,36,49,.25), 0 10px 18px -8px rgba(28,36,49,.45)",
           }}
         >
           {t("seePremium")}

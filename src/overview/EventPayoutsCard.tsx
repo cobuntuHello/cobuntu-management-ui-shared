@@ -204,45 +204,45 @@ export function EventPayoutsCard({ money, destination: dest, payee, connectStrip
  * tighter. Connect Stripe spans the card at every width.
  */
 const PAY_CSS = `
-.cw2-pay{display:flex;flex-direction:column;min-width:0;box-sizing:border-box;background:#fff;border:1px solid rgba(21,21,21,.08);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 1px 4px rgba(0,0,0,.03);padding:24px 24px 20px;color:#151515}
+.cw2-pay{display:flex;flex-direction:column;min-width:0;box-sizing:border-box;background:var(--mg-paper,#fff);border:1px solid color-mix(in srgb,var(--mg-ink,#151515) 8%,transparent);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 1px 4px rgba(0,0,0,.03);padding:24px 24px 20px;color:var(--mg-ink,#151515)}
 .cw2-pay p{margin:0}
 .cw2-pay-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .cw2-pay-mark{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:8px;background:#635BFF;color:#fff}
 .cw2-pay-mark svg{width:17px;height:17px}
-.cw2-pay-h{margin:0;font-family:inherit;font-size:16px;font-weight:600;line-height:1.3;letter-spacing:normal;text-transform:none;color:#18181b}
+.cw2-pay-h{margin:0;font-family:inherit;font-size:16px;font-weight:600;line-height:1.3;letter-spacing:normal;text-transform:none;color:var(--mg-ink,#18181b)}
 .cw2-pay-grow{flex:1}
 .cw2-pay-chip{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:0;font-size:12.5px;font-weight:500}
 .cw2-pay-chip i{width:7px;height:7px;border-radius:99px;display:inline-block}
-.cw2-pay-chip-ok{color:#14653a}
+.cw2-pay-chip-ok{color:var(--mg-ok,#14653a)}
 .cw2-pay-chip-ok i{background:#1a7f45}
-.cw2-pay-chip-none{color:rgba(21,21,21,.64)}
+.cw2-pay-chip-none{color:color-mix(in srgb,var(--mg-ink,#151515) 64%,transparent)}
 .cw2-pay-chip-none i{background:#a1a1aa}
-.cw2-pay-account{margin-top:6px!important;font-size:13px;line-height:1.45;color:#52525b}
-.cw2-pay-box{margin-top:22px;padding:18px 20px;border-radius:12px;background:rgba(21,21,21,.04)}
-.cw2-pay-box-label{font-size:13px;font-weight:600;color:#52525b}
+.cw2-pay-account{margin-top:6px!important;font-size:13px;line-height:1.45;color:var(--mg-ink2,#52525b)}
+.cw2-pay-box{margin-top:22px;padding:18px 20px;border-radius:12px;background:color-mix(in srgb,var(--mg-ink,#151515) 4%,transparent)}
+.cw2-pay-box-label{font-size:13px;font-weight:600;color:var(--mg-ink2,#52525b)}
 .cw2-pay-box-amount{margin-top:6px!important;font-size:32px;font-weight:600;line-height:1.1;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.cw2-pay-small{margin-top:4px!important;font-size:13px;line-height:1.4;color:#52525b}
+.cw2-pay-small{margin-top:4px!important;font-size:13px;line-height:1.4;color:var(--mg-ink2,#52525b)}
 .cw2-pay-cta{margin-top:auto;padding-top:20px;display:flex}
 .cw2-pay-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 20px;box-sizing:border-box;border-radius:10px;background:#635BFF;color:#fff;border:0;font-size:15px;font-weight:600;line-height:1;text-decoration:none;white-space:nowrap;transition:background-color .15s ease}
 .cw2-pay-btn:hover{color:#fff;background:#5851ea}
 .cw2-pay-btn:focus-visible{outline:3px solid #635BFF;outline-offset:2px}
 .cw2-pay-lines{margin:14px 0 0}
 .cw2-pay-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 0;font-size:14px}
-.cw2-pay-row+.cw2-pay-row{border-top:1px solid rgba(21,21,21,.08)}
-.cw2-pay-row dt{color:#52525b}
+.cw2-pay-row+.cw2-pay-row{border-top:1px solid color-mix(in srgb,var(--mg-ink,#151515) 8%,transparent)}
+.cw2-pay-row dt{color:var(--mg-ink2,#52525b)}
 .cw2-pay-row dd{margin:0;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
-.cw2-pay-row.cw2-pay-total{border-top:1px solid rgba(21,21,21,.14);font-weight:600}
-.cw2-pay-total dt{color:#18181b}
+.cw2-pay-row.cw2-pay-total{border-top:1px solid color-mix(in srgb,var(--mg-ink,#151515) 14%,transparent);font-weight:600}
+.cw2-pay-total dt{color:var(--mg-ink,#18181b)}
 .cw2-pay-total dd{font-weight:600}
 .cw2-pay-vat{font-size:12px;color:#71717a}
-.cw2-prem{--cob-display:var(--premium-font-anton),Anton,'Arial Narrow',sans-serif;--cob-label:var(--premium-font-oswald),Oswald,'Arial Narrow',sans-serif;--cob-body:var(--premium-font-archivo),Archivo,system-ui,-apple-system,'Segoe UI',sans-serif;margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:#F7F0E3;border:1.5px solid #E7D8BE;color:#1C2431;font-family:var(--cob-body);color-scheme:light}
-.cw2-prem-mark{width:36px;height:36px;flex:none;border-radius:10px;background:#fff;box-shadow:0 0 0 1px #E7D8BE;display:flex;align-items:center;justify-content:center}
+/* fixed-colour: Cobuntu's own card */.cw2-prem{--cob-display:var(--premium-font-anton),Anton,'Arial Narrow',sans-serif;--cob-label:var(--premium-font-oswald),Oswald,'Arial Narrow',sans-serif;--cob-body:var(--premium-font-archivo),Archivo,system-ui,-apple-system,'Segoe UI',sans-serif;margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:#F7F0E3;border:1.5px solid #E7D8BE;color:#1C2431;font-family:var(--cob-body);color-scheme:light}
+.cw2-prem-mark{width:36px;height:36px;flex:none;border-radius:10px;background:var(--mg-paper,#fff);box-shadow:0 0 0 1px #E7D8BE;display:flex;align-items:center;justify-content:center}
 .cw2-prem-txt{flex:1 1 200px;min-width:0}
 .cw2-prem-t{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-family:var(--cob-display);font-weight:400;font-size:19px;line-height:1.1;letter-spacing:.01em;text-transform:uppercase}
-.cw2-prem-tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:#CE8147;color:#1C2431;font-family:var(--cob-label);font-weight:600;font-size:10.5px;letter-spacing:.1em}
-.cw2-prem-s{margin-top:4px!important;font-size:13px;line-height:1.4;color:#56617A}
-.cw2-prem-go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;background:#CE8147;color:#1C2431;font-family:var(--cob-label);font-weight:600;font-size:13.5px;letter-spacing:.07em;text-transform:uppercase;text-decoration:none;white-space:nowrap;transition:background-color .15s ease}
-.cw2-prem-go:hover{background:#C37639;color:#1C2431}
+/* fixed-colour: Cobuntu's own card */.cw2-prem-tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:#CE8147;color:#1C2431;font-family:var(--cob-label);font-weight:600;font-size:10.5px;letter-spacing:.1em}
+/* fixed-colour: Cobuntu's own card */.cw2-prem-s{margin-top:4px!important;font-size:13px;line-height:1.4;color:#56617A}
+/* fixed-colour: Cobuntu's own card */.cw2-prem-go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;background:#CE8147;color:#1C2431;font-family:var(--cob-label);font-weight:600;font-size:13.5px;letter-spacing:.07em;text-transform:uppercase;text-decoration:none;white-space:nowrap;transition:background-color .15s ease}
+/* fixed-colour: Cobuntu's own card */.cw2-prem-go:hover{background:#C37639;color:#1C2431}
 .cw2-prem-go:focus-visible{outline:3px solid #1C2431;outline-offset:2px}
 @media (max-width:639px){
   .cw2-pay{padding:18px 16px 14px}

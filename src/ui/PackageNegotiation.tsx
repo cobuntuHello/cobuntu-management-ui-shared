@@ -177,7 +177,7 @@ export function PackageNegotiation({
 
       {/* Counter form — a package list, never a number. */}
       {countering ? (
-        <div className="border-t border-zinc-100 bg-[#fbfaf9] px-5 py-4">
+        <div className="border-t border-zinc-100 bg-[color:var(--mg-wash,#fbfaf9)] px-5 py-4">
           <p className="m-0 mb-2.5 text-[12.5px] font-medium text-zinc-500">
             {t("suggestDifferentPackage")}
           </p>

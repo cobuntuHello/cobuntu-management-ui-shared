@@ -237,7 +237,7 @@ function DonationsWindow({
         {needsStripe && (
           <div role="note" data-testid="donations-stripe-notice" className="flex items-center gap-3 rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-zinc-100">
             {stripePair ?? (
-              <span aria-hidden className="grid h-9 w-9 flex-none place-items-center rounded-[10px] text-[17px] font-extrabold text-white" style={{ background: "#635bff" }}>S</span>
+              <span aria-hidden className="grid h-9 w-9 flex-none place-items-center rounded-[10px] text-[17px] font-extrabold text-[#fff]" style={{ background: "#635bff" }}>S</span>
             )}
             <div className="min-w-0 flex-1">
               <p className="text-[13.5px] font-semibold leading-snug text-zinc-900">{t("needsStripe")}</p>
@@ -247,7 +247,7 @@ function DonationsWindow({
               <button
                 type="button"
                 onClick={receive.onConnect}
-                className="flex-none h-9 rounded-[10px] px-3.5 text-[12.5px] font-semibold text-white cursor-pointer"
+                className="flex-none h-9 rounded-[10px] px-3.5 text-[12.5px] font-semibold text-[#fff] cursor-pointer"
                 style={{ background: "#635bff" }}
               >
                 {t("connectStripe")}

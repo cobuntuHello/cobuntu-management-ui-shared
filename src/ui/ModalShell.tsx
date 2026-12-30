@@ -274,7 +274,7 @@ export function ModalShell({
                   background: "color-mix(in srgb, var(--text-color, #18181b) 6%, transparent)",
                 }}
               >
-                {v2 ? (<span className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-[#ececee] text-zinc-600"><X className="size-4" /></span>) : <X className="size-4" />}
+                {v2 ? (<span className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-[color:var(--mg-well-flat,#ececee)] text-zinc-600"><X className="size-4" /></span>) : <X className="size-4" />}
               </button>
             )}
           </header>
@@ -287,7 +287,7 @@ export function ModalShell({
         {footer && (
           <footer
             className={v2
-              ? "px-7 py-4 rounded-b-[22px] border-t border-[#ececee] bg-white"
+              ? "px-7 py-4 rounded-b-[22px] border-t border-[color:var(--mg-line,#ececee)] bg-white"
               // A drawer sits on the screen's bottom edge: square corners there, and clear of the home indicator.
               : `px-6 py-4 ${sheetOnPhone ? "sm:rounded-b-xl pb-[max(1rem,env(safe-area-inset-bottom))]" : "rounded-b-xl"} ${plain ? "pt-2" : "border-t"}`}
             style={plain || v2 ? undefined : {

@@ -31,8 +31,8 @@ const CSS = `
 .cbtm-sk{display:block;color-scheme:light}
 .cbtm-sk-b{display:block;border-radius:8px;background:linear-gradient(90deg,#efeff1 0%,#f7f7f8 40%,#efeff1 80%);background-size:200% 100%;animation:cbtm-sk 1.4s ease-in-out infinite}
 @keyframes cbtm-sk{0%{background-position:100% 0}100%{background-position:-100% 0}}
-@media (prefers-reduced-motion:reduce){.cbtm-sk-b{animation:none;background:#efeff1}}
-.cbtm-sk-card{background:#fff;border:1px solid rgba(21,21,21,.08);border-radius:14px;padding:16px;box-sizing:border-box;min-width:0}
+@media (prefers-reduced-motion:reduce){.cbtm-sk-b{animation:none;background:var(--mg-well-flat,#efeff1)}}
+.cbtm-sk-card{background:var(--mg-paper,#fff);border:1px solid color-mix(in srgb,var(--mg-ink,#151515) 8%,transparent);border-radius:14px;padding:16px;box-sizing:border-box;min-width:0}
 .cbtm-sk-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .cbtm-sk-head{display:flex;gap:16px;margin-top:20px}
 .cbtm-sk-badge{width:56px;height:56px;border-radius:15px;flex:none}
@@ -43,7 +43,7 @@ const CSS = `
 .cbtm-sk-fact>div{display:flex;flex-direction:column;gap:7px}
 .cbtm-sk-acts{display:flex;gap:8px;margin-top:22px;overflow:hidden}
 .cbtm-sk-acts>*{flex:none}
-.cbtm-sk-tabs{display:flex;gap:22px;margin-top:24px;padding-bottom:13px;border-bottom:1px solid rgba(21,21,21,.08);overflow:hidden}
+.cbtm-sk-tabs{display:flex;gap:22px;margin-top:24px;padding-bottom:13px;border-bottom:1px solid color-mix(in srgb,var(--mg-ink,#151515) 8%,transparent);overflow:hidden}
 .cbtm-sk-tabs>*{flex:none}
 .cbtm-sk-acc{display:grid;grid-template-columns:1fr;gap:12px;margin-top:20px}
 .cbtm-sk-acc .cbtm-sk-card{display:flex;gap:14px;align-items:center}
@@ -54,7 +54,7 @@ const CSS = `
 .cbtm-sk-lower{display:grid;grid-template-columns:1fr;gap:20px;margin-top:20px}
 .cbtm-sk-bars{display:flex;align-items:flex-end;gap:6px;height:150px;margin-top:24px}
 .cbtm-sk-bars>*{flex:1;border-radius:4px 4px 0 0}
-.cbtm-sk-pay{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid rgba(21,21,21,.06)}
+.cbtm-sk-pay{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid color-mix(in srgb,var(--mg-ink,#151515) 6%,transparent)}
 @media (min-width:640px){
   .cbtm-sk-kpis{gap:14px}
   .cbtm-sk-kpis-4{grid-template-columns:repeat(4,minmax(0,1fr))}

@@ -380,7 +380,7 @@ export function DiscountCodeEditor({
         )}
       </div>
       {usedAlready && <p className="mt-1 text-[12px]" style={{ color: muted }}>{t("usedKeepsName")}</p>}
-      {!codeValid && draft.code.length > 0 && <p className="mt-1 text-[12px]" style={{ color: "#b42318" }}>{t("codeRule")}</p>}
+      {!codeValid && draft.code.length > 0 && <p className="mt-1 text-[12px]" style={{ color: "var(--mg-danger,#b42318)" }}>{t("codeRule")}</p>}
       {/* A saved code's link (T-368): only once it exists, so the link always works. */}
       {existing && shareUrl && (
         <div className="mt-2 rounded-xl px-3 py-2.5" style={{ background: soft }} data-testid="code-link">
@@ -444,7 +444,7 @@ export function DiscountCodeEditor({
             invalid={amountTooHigh}
           />
           {amountTooHigh && (
-            <p className="mt-1 text-[12px]" style={{ color: "#b42318" }} role="alert" data-testid="amount-above-price">
+            <p className="mt-1 text-[12px]" style={{ color: "var(--mg-danger,#b42318)" }} role="alert" data-testid="amount-above-price">
               {t("amountAbovePrice", { price: money(maxPrice!, codeCurrency) })}
             </p>
           )}
@@ -464,7 +464,7 @@ export function DiscountCodeEditor({
                 <span className="block text-[12px]" style={{ color: muted }}>
                   {r.who}
                   {r.row.warnings.length > 0 && (
-                    <span className="ml-1.5 inline-flex items-center gap-1 font-semibold" style={{ color: "#8a5a12" }}>
+                    <span className="ml-1.5 inline-flex items-center gap-1 font-semibold" style={{ color: "var(--mg-warn,#8a5a12)" }}>
                       <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ background: "#d99a2b" }} aria-hidden />
                       {r.row.warnings.includes("FREE") ? t("badgeFree") : r.row.warnings.includes("BELOW_MINIMUM") ? t("badgeBelowMinimum")
                         : t("badgePercent", { percent: Math.round((1 - r.row.price / Math.max(1, r.list)) * 100) })}
@@ -483,14 +483,14 @@ export function DiscountCodeEditor({
 
       {/* The warning, its sentence and its tick: one block. */}
       {warnings.length > 0 && !amountTooHigh && (
-        <div className="mt-3 rounded-xl px-3 py-2.5 text-[12.5px]" style={{ background: "#fdf4e3", color: "#8a5a12" }}>
+        <div className="mt-3 rounded-xl px-3 py-2.5 text-[12.5px]" style={{ background: "var(--mg-warn-wash,#fdf4e3)", color: "var(--mg-warn,#8a5a12)" }}>
           <div className="flex items-start gap-2">
             <TriangleAlert size={16} className="mt-0.5 shrink-0" aria-hidden />
             <span>{warningSentence(warnings, t)}</span>
           </div>
           <label className="mt-2 flex cursor-pointer items-center gap-2 font-medium" style={{ color: "var(--text-color, #16181d)" }}>
             <input type="checkbox" className="sr-only" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
-            <span className="grid h-4 w-4 place-items-center rounded-[5px] border" style={checked ? { background: "var(--text-color, #18181b)", borderColor: "transparent" } : { borderColor: "rgba(138,90,18,.55)", background: "#fff" }}>
+            <span className="grid h-4 w-4 place-items-center rounded-[5px] border" style={checked ? { background: "var(--text-color, #18181b)", borderColor: "transparent" } : { borderColor: "rgba(138,90,18,.55)", background: "var(--mg-paper,#fff)" }}>
               {checked && <Check size={11} color="#fff" strokeWidth={3.5} aria-hidden />}
             </span>
             {t("checkedPrices")}
@@ -534,7 +534,7 @@ export function DiscountCodeEditor({
         </div>
       )}
 
-      {error && <p className="mt-3 text-[12.5px]" style={{ color: "#b42318" }} role="alert">{error}</p>}
+      {error && <p className="mt-3 text-[12.5px]" style={{ color: "var(--mg-danger,#b42318)" }} role="alert">{error}</p>}
     </ModalShell>
   );
 }
