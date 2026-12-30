@@ -575,11 +575,11 @@ describe("adds and free gifts", () => {
     const add = movement({ kind: "add", gross: 0, communityCut: 0, sellerNet: 0, status: "ADDED", buyerName: "Malgo", byName: "Stella" });
     const gift = movement({ kind: "gift", gross: 0, communityCut: 0, sellerNet: 0, status: "OPENED", buyerName: "Bea", byName: "Stella" });
 
-    it("are listed as Added and Gift, Free, with who gave them", () => {
+    it("are listed as Added and Gift, No charge, with who gave them", () => {
         renderIt([add, gift]);
         expect(screen.getAllByText("Added").length).toBeGreaterThan(0);
         expect(screen.getByText("Gift")).toBeInTheDocument();
-        expect(screen.getAllByText("Free")).toHaveLength(2);
+        expect(screen.getAllByText("No charge")).toHaveLength(2);
         expect(screen.getAllByText(/by Stella/, { selector: "p" })).toHaveLength(2);
         expect(screen.getByText("Malgo")).toBeInTheDocument();
         expect(screen.getByText(/Opened/)).toBeInTheDocument();
