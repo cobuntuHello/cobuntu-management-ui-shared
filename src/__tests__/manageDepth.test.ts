@@ -61,7 +61,7 @@ describe("manage depth skin", () => {
     /** How far an outer shadow reaches past its box on each side. */
     function reach(shadow: string) {
       const out = { top: 0, side: 0, bottom: 0 };
-      for (const layer of shadow.split(/,(?![^(]*\))/)) {
+      for (const layer of splitSelectors(shadow)) {
         if (layer.includes("inset")) continue;
         const [, y, blur, spread = 0] = layer.replace(/rgba\([^)]*\)/, "").trim().split(/\s+/).map((v) => parseFloat(v));
         out.top = Math.max(out.top, blur! + spread - y!);
