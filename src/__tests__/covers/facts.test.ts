@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coverFacts, type CoverArticle, type CoverCopy, type CoverEvent, type CoverProduct } from "../../covers";
+import { coverFacts, coverFromEvent, type CoverArticle, type CoverCopy, type CoverEvent, type CoverProduct } from "../../covers";
 
 const copy: CoverCopy = {
     dateTba: "Date to be announced",
@@ -47,6 +47,20 @@ describe("coverFacts: events", () => {
         expect(f.line).toBe("Date to be announced");
         expect(f.time).toBeNull();
         expect(JSON.stringify(f)).not.toMatch(/\d/);
+    });
+
+    it("[ENG-011] time to be announced: the day alone, with no hour", () => {
+        const f = facts({ startDate: "2026-12-12T00:00:00Z", endDate: "2026-12-12T23:59:00Z", timeToBeAnnounced: true });
+        expect(f.device).toEqual({ type: "date", day: "12", month: "DEC" });
+        expect(f.line).toMatch(/Sat.*12.*Dec/);
+        expect(f.line).not.toMatch(/:/);
+        expect(f.time).toBeNull();
+    });
+
+    it("[ENG-011] an event carries the missing hour to its cover, and one with an hour is unchanged", () => {
+        const row = { id: "evt", name: "Dinner", startDate: "2026-12-12T00:00:00Z", timezone: "Europe/Lisbon" };
+        expect(coverFromEvent({ ...row, timeToBeAnnounced: true }).timeToBeAnnounced).toBe(true);
+        expect(coverFromEvent({ ...row, timeToBeAnnounced: false })).not.toHaveProperty("timeToBeAnnounced");
     });
 
     it("an unreadable start date counts as not announced", () => {

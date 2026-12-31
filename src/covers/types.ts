@@ -50,6 +50,8 @@ export interface CoverEvent extends CoverListingBase {
     /** ISO date-time. Null: "Date to be announced". */
     startDate: string | null;
     endDate?: string | null;
+    /** The day is set and its hour is not: the dates cover the whole day, so no hour is printed. */
+    timeToBeAnnounced?: boolean | null;
     /** IANA zone the event's dates are shown in. */
     timezone?: string | null;
     locationFormat?: CoverLocationFormat | null;
