@@ -134,7 +134,7 @@ export function RichEditor({
       handlers.current.addPhotos(photos);
       return true;
     },
-    handleDrop: (view: Editor["view"], e: DragEvent, _slice: unknown, moved: boolean) => {
+    handleDrop: (view: Editor["view"], e: DragEvent, _slice: unknown, moved: unknown) => {
       if (moved || !e.dataTransfer?.files.length) return false;
       const photos = handlers.current.canPhoto ? imageFiles(e.dataTransfer.files) : [];
       if (photos.length) {

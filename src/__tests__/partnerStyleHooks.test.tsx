@@ -17,6 +17,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ManageSectionHeader } from "../ui/ManageSectionHeader";
+import { descriptionBox, loadDescriptionEditor } from "../testing/descriptionEditor";
 import { DonationsField, type DonationDraft } from "../donations";
 import { MarkdownEditor } from "../editor/MarkdownEditor";
 import { ManageOverview } from "../overview/ManageOverview";
@@ -58,11 +59,12 @@ describe("the donations window", () => {
 });
 
 describe("the description editor", () => {
-  it("marks the frame that reads as the field", () => {
+  it("marks the frame that reads as the field", async () => {
+    await loadDescriptionEditor();
     const { container } = render(<MarkdownEditor value="Hello" onChange={() => {}} />);
     const frame = container.querySelector("[data-editor-frame]") as HTMLElement;
     expect(frame).not.toBeNull();
-    expect(frame.querySelector("textarea")).not.toBeNull();
+    expect(descriptionBox(frame)).toHaveTextContent("Hello");
   });
 });
 

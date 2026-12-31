@@ -359,7 +359,9 @@ const ADDRESS = /((?:https?:\/\/|www\.)\S+|\S+@\S+\.\S+)/i;
 /** Addresses are left alone: a backslash inside one would become part of it. */
 const escapeText = (s: string) => s.split(ADDRESS).map((part, i) => (i % 2 ? part : part
   .replace(/[\\`*_[\]<>~#|]/g, "\\$&")
-  .replace(/&(?=#?\w+;)/g, "\\&"))).join("");
+  .replace(/&(?=#?\w+;)/g, "\\&")
+  // "Come![tickets](...)" is a photo to markdown, not an exclamation and a link.
+  .replace(/!$/, "\\!"))).join("");
 const escapeStart = (s: string) => s.replace(/^([+\-=])/, "\\$1").replace(/^(\d{1,9})([.)])/, "$1\\$2");
 
 const address = (href: string) => (/[\s()<>]/.test(href) ? `<${href.replace(/[<>\n]/g, encodeURIComponent)}>` : href);

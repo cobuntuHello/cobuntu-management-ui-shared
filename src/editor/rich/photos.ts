@@ -11,6 +11,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Plugin, PluginKey, TextSelection, type EditorState, type Transaction } from "@tiptap/pm/state";
+import type { Node as PMNode } from "@tiptap/pm/model";
 import type { Editor } from "@tiptap/react";
 import { ImageUploadError } from "../RichTextServices";
 import type { ImageCropHost, ImageCropRequest } from "../imageCropHost";
@@ -48,6 +49,8 @@ export const photoUploads = (uploads: Uploads) => new Plugin({
     uploads.size && trs.some((tr) => tr.docChanged || tr.getMeta(settledKey)) ? settle(state, uploads) : null,
 });
 
+const isEmptyLine = (node: PMNode | null) => node?.type.name === "paragraph" && node.content.size === 0;
+
 /**
  * Put a photo where the person is writing: in place of the empty line they are
  * on, or under the line they are in, never through the middle of a sentence.
@@ -61,7 +64,10 @@ function insertPhoto(editor: Editor, attrs: Record<string, unknown>, at: number)
   if ($at.depth > 0) {
     to = $at.after(1);
     const line = $at.node(1);
-    from = line.type.name === "paragraph" && line.content.size === 0 ? $at.before(1) : to;
+    from = isEmptyLine(line) ? $at.before(1) : to;
+  } else if (isEmptyLine($at.nodeBefore)) {
+    // At the very end, when the person has not been in the text yet: an empty description is one empty line.
+    from = to - $at.nodeBefore!.nodeSize;
   }
   const photo = state.schema.nodes.image.create(attrs);
   const tr = state.tr.replaceWith(from, to, photo);

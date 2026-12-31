@@ -88,12 +88,12 @@ describe("opening and changing a description", () => {
     expect(onValue).not.toHaveBeenCalled();
   });
 
-  it("shows what the markdown means, not its symbols", () => {
+  it("shows what the markdown means, not its symbols", async () => {
     render(<Harness initial={"## Title\n**Bold** and @[Ana Costa](user:u_ana-1)\n![](https://x.test/a.png)"} />);
     expect(screen.getByRole("heading", { name: "Title" })).toBeInTheDocument();
     expect(descriptionBox().querySelector("strong")).toHaveTextContent("Bold");
     expect(descriptionBox().querySelector("[data-mention]")).toHaveTextContent("@Ana Costa");
-    expect(screen.getByRole("img", { name: "Photo in the description" })).toHaveAttribute("src", "https://x.test/a.png");
+    expect(await screen.findByRole("img", { name: "Photo in the description" })).toHaveAttribute("src", "https://x.test/a.png");
     expect(descriptionText()).not.toContain("**");
   });
 
@@ -139,7 +139,10 @@ describe("opening and changing a description", () => {
 });
 
 describe("the tools", () => {
-  const select = (from: number, to: number) => act(async () => { descriptionEditor().commands.setTextSelection({ from, to }); });
+  const select = (from: number, to: number) => act(async () => {
+    descriptionEditor().commands.setTextSelection({ from, to });
+    descriptionBox().dispatchEvent(new FocusEvent("focus"));
+  });
   const click = (name: string, role = "button") => act(async () => { fireEvent.click(screen.getByRole(role, { name })); });
 
   it("every one says what it is", () => {
@@ -201,7 +204,8 @@ describe("the tools", () => {
     render(<Harness initial="Party" />);
     await click("Emoji");
     const search = screen.getByRole("textbox", { name: "Search emojis" });
-    await waitFor(() => expect(screen.getByRole("button", { name: "grinning face" })).toBeInTheDocument());
+    // By its label: asking for the role would look at every one of a thousand emojis, each time.
+    await waitFor(() => expect(document.querySelector('[data-emoji][aria-label="grinning face"]')).not.toBeNull());
     fireEvent.change(search, { target: { value: "party popper" } });
     await act(async () => { fireEvent.keyDown(search, { key: "Enter" }); });
     expect(value()).toBe("Party🎉");

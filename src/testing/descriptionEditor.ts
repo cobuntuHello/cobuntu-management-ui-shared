@@ -9,7 +9,11 @@ import type { Editor } from "@tiptap/core";
 import { preloadDescriptionEditor } from "../editor/MarkdownEditor";
 
 /** Call before the first render, so the editor is there from the start. */
-export const loadDescriptionEditor = (): Promise<void> => preloadDescriptionEditor();
+export function loadDescriptionEditor(): Promise<void> {
+  // The test browsers have no Selection.modify, which the editor calls to step past a photo or a mention.
+  if (typeof Selection !== "undefined" && typeof Selection.prototype.modify !== "function") Selection.prototype.modify = () => {};
+  return preloadDescriptionEditor();
+}
 
 export function descriptionBox(within: ParentNode = document): HTMLElement {
   const box = within.querySelector<HTMLElement>(".cobuntu-rich-text");

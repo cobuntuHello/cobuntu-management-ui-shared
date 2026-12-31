@@ -102,6 +102,16 @@ describe("any document at all", () => {
   });
 });
 
+describe("an exclamation mark right before a link", () => {
+  it("is still a sentence and a link, not a photo", () => {
+    const { doc } = open("Come\\![tickets](https://x.t/a)");
+    const back = open(serializeMarkdown(doc)).doc;
+    expect(nodeKey(back)).toBe(nodeKey(doc));
+    expect(back.childCount).toBe(1);
+    expect(back.textContent).toBe("Come!tickets");
+  });
+});
+
 describe("the length a writer sees", () => {
   it("counts a name as its words, a photo as one and an address not at all", () => {
     expect(visibleLength(open("Hi @[Ana Costa](user:u_ana-1)").doc)).toBe(13);
