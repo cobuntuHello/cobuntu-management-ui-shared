@@ -19,6 +19,7 @@ export interface EventForCover {
     name?: string | null;
     startDate?: string | Date | null;
     endDate?: string | Date | null;
+    timeToBeAnnounced?: boolean | null;
     timezone?: string | null;
     bannerUrl?: string | null;
     cardImageUrl?: string | null;
@@ -73,6 +74,7 @@ export function coverFromEvent(row: EventForCover): CoverEvent {
         bannerUrl: row.bannerUrl ?? null,
         startDate: iso(row.startDate),
         endDate: iso(row.endDate),
+        ...(row.timeToBeAnnounced ? { timeToBeAnnounced: true } : {}),
         timezone: row.timezone ?? null,
         locationFormat: locationFormatOf(locations),
         venueName: venueOf(locations),

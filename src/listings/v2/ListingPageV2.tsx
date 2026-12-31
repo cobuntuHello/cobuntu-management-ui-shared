@@ -1083,7 +1083,8 @@ export function ListingPageV2(props: ListingPageV2Props) {
         };
         const place: string | null = typeof item?.location === "string" ? item.location : (item?.location?.name ?? item?.venue?.name ?? item?.venueName ?? null);
         const times = startIso && size === "page"
-            ? (item?.endDate ? say("mbTimeRange", { from: clockOf(startIso, tz), to: clockOf(item.endDate, tz) }) : clockOf(startIso, tz)) : "";
+            ? item?.timeToBeAnnounced ? say("mbTimeTba")
+            : (item?.endDate ? say("mbTimeRange", { from: clockOf(startIso, tz), to: clockOf(item.endDate, tz) }) : clockOf(startIso, tz)) : "";
         const kindKey = item?.productType === "PHYSICAL" ? "drwKindPhysical" : "drwKindDigital";
         const dateLine = kind === "event"
             ? [startIso ? longDate(startIso) : "", times, place ?? ""].filter(Boolean).join(" · ")

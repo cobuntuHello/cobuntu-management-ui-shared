@@ -7,6 +7,7 @@ import type { CoverArticle, CoverCopy, CoverEvent, CoverFacts, CoverListing, Cov
  * A cover prints only facts the listing has. Nothing is invented and nothing
  * is shown as a blank, and a street address is never printed:
  *   date to be announced   no number anywhere: a calendar mark, and the line says so
+ *   time to be announced   the day alone, with no hour
  *   place to be announced  the place is left out
  *   online                 "Online", never the meeting link
  *   in person and online   "<venue> and online"
@@ -43,8 +44,11 @@ function eventFacts(event: CoverEvent, locale: string, copy: CoverCopy): CoverFa
     return {
         ...base,
         device: { type: "date", day: day(start), month: month(start) },
-        line: format(start, locale, { timeZone, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }),
-        time: format(start, locale, { timeZone, hour: "2-digit", minute: "2-digit" }),
+        line: format(start, locale, {
+            timeZone, weekday: "short", day: "numeric", month: "short",
+            ...(event.timeToBeAnnounced ? {} : { hour: "2-digit", minute: "2-digit" }),
+        }),
+        time: event.timeToBeAnnounced ? null : format(start, locale, { timeZone, hour: "2-digit", minute: "2-digit" }),
     };
 }
 

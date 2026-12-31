@@ -639,6 +639,7 @@ export const LISTING_PAGE_COPY = {
     mbTomorrow: "Tomorrow",
     mbDays: "{count} days to go",
     mbTimeRange: "{from} to {to}",
+    mbTimeTba: "Time to be announced",
     mbStartsOn: "Starts {date}",
     mbListedOn: "Listed on {community}",
     mbSentTo: "Sent to {community}",

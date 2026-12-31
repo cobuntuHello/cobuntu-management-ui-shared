@@ -537,6 +537,17 @@ describe("Overview", () => {
         expect(within(top).getByText("Owner")).toBeTruthy();
     });
 
+    it("[ENG-011] an event whose time is to be announced shows its day and says so, never 00:00", async () => {
+        const t = transport("community");
+        const event = { ...eventListing().event, startDate: "2026-12-09T00:00:00Z", endDate: "2026-12-09T23:59:00Z", timezone: "UTC", timeToBeAnnounced: true };
+        (t.listing as any).mockImplementation(async () => ({ ...eventListing(), event }));
+        mount(t, "community");
+        await screen.findByRole("heading", { level: 1 });
+        const top = document.querySelector(".cbtl-ov-top") as HTMLElement;
+        expect(within(top).getByText("Wed 9 Dec, Time to be announced")).toBeTruthy();
+        expect(document.body.textContent).not.toMatch(/00:00|23:59/);
+    });
+
     it("reads the description as an article under its heading, as text, never as markup", async () => {
         const t = transport("community");
         (t.listing as any).mockImplementation(async () => eventListing());
