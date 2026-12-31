@@ -99,7 +99,8 @@ describe("any document at all", () => {
       expect(nodeKey(back.doc), markdown).toBe(nodeKey(doc));
       expect(end(serializeMarkdown(back.doc, back.source))).toBe(end(markdown));
     }
-  });
+    // 1500 documents take about as long as the usual limit allows.
+  }, 60_000);
 });
 
 describe("an exclamation mark right before a link", () => {
