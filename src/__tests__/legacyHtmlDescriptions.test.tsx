@@ -3,11 +3,14 @@
  * box (event, product, course, module, lesson) goes through MarkdownEditor, so
  * it must show them as the markdown they mean, never as tags and entities.
  */
-import { describe, it, expect } from "vitest";
+import { beforeAll, describe, it, expect } from "vitest";
 import * as React from "react";
 import { render, screen } from "@testing-library/react";
 import { MarkdownEditor } from "../editor/MarkdownEditor";
 import { legacyHtmlToMarkdown, looksLikeLegacyHtml, richTextToPlain, toMarkdownSource } from "../editor/richText";
+import { descriptionText, loadDescriptionEditor } from "../testing/descriptionEditor";
+
+beforeAll(() => loadDescriptionEditor());
 
 describe("legacyHtmlToMarkdown", () => {
   it("turns the reported module description into its words", () => {
@@ -57,8 +60,7 @@ describe("MarkdownEditor", () => {
   it("shows an HTML description as text, with the count of what is shown", () => {
     // A JS string, as stored: a JSX string attribute would decode the entities first.
     render(<MarkdownEditor value={"<p>Why&nbsp;&amp;&nbsp;How</p>"} onChange={() => {}} mentions={false} images={false} />);
-    const box = screen.getByRole("textbox") as HTMLTextAreaElement;
-    expect(box.value).toBe("Why & How");
+    expect(descriptionText()).toBe("Why & How");
     expect(screen.getByText("9 / 2000")).toBeTruthy();
   });
 });

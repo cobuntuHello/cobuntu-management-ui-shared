@@ -3,11 +3,14 @@
  * draft: Done hands it over, Cancel drops it, and Esc / a backdrop click only
  * dismiss while nothing has been typed, so a stray click cannot lose writing.
  */
-import { describe, it, expect, vi } from "vitest";
+import { beforeAll, describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, act, waitFor, within } from "@testing-library/react";
 import { useEffect } from "react";
 import { DescriptionDialog } from "../editor/DescriptionDialog";
 import { RichTextServicesProvider } from "../editor/RichTextServices";
+import { descriptionBox, descriptionText, loadDescriptionEditor, rewriteDescription } from "../testing/descriptionEditor";
+
+beforeAll(() => loadDescriptionEditor());
 
 /*
  * The crop step is a second step of THIS window, not a window over it. The cropper and
@@ -40,7 +43,9 @@ function setup(over: Partial<React.ComponentProps<typeof DescriptionDialog>> = {
   return { ...utils, onCancel, onDone, props };
 }
 
-const textarea = () => screen.getByRole("dialog").querySelector("textarea") as HTMLTextAreaElement;
+const box = () => descriptionBox(screen.getByRole("dialog"));
+const text = () => descriptionText(screen.getByRole("dialog"));
+const write = (words: string) => act(async () => rewriteDescription(words, screen.getByRole("dialog")));
 const backdrop = () => screen.getByTestId("description-dialog-backdrop");
 function clickBackdrop() {
   fireEvent.mouseDown(backdrop());
@@ -52,11 +57,11 @@ describe("DescriptionDialog", () => {
     setup();
     expect(screen.getByRole("dialog", { name: "Description" })).toBeTruthy();
     expect(screen.getByText("What will customers get?")).toBeTruthy();
-    expect(textarea().value).toBe("Saved text");
+    expect(text()).toBe("Saved text");
     expect(screen.getByRole("button", { name: "Close" })).toBeTruthy();
   });
 
-  it("puts Add image, the counter and both buttons in one row under the text", () => {
+  it("puts the counter and both buttons in one row under the text", () => {
     setup();
     const cancel = screen.getByRole("button", { name: "Cancel" });
     const row = cancel.parentElement!.parentElement!;
@@ -64,9 +69,9 @@ describe("DescriptionDialog", () => {
     expect(row.contains(screen.getByRole("button", { name: "Done" }))).toBe(true);
   });
 
-  it("Done hands over the draft; Cancel drops it", () => {
+  it("Done hands over the draft; Cancel drops it", async () => {
     const { onDone, onCancel } = setup();
-    fireEvent.change(textarea(), { target: { value: "New text" } });
+    await write("New text");
     fireEvent.click(screen.getByRole("button", { name: "Done" }));
     expect(onDone).toHaveBeenCalledWith("New text");
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
@@ -80,28 +85,28 @@ describe("DescriptionDialog", () => {
     expect(onCancel).toHaveBeenCalledTimes(2);
   });
 
-  it("Esc and a backdrop click do NOT discard typed text", () => {
+  it("Esc and a backdrop click do NOT discard typed text", async () => {
     const { onCancel } = setup();
-    fireEvent.change(textarea(), { target: { value: "Half a sentence" } });
+    await write("Half a sentence");
     fireEvent.keyDown(window, { key: "Escape" });
     clickBackdrop();
     expect(onCancel).not.toHaveBeenCalled();
-    expect(textarea().value).toBe("Half a sentence");
+    expect(text()).toBe("Half a sentence");
   });
 
   it("a press that starts in the panel and ends on the backdrop does not close", () => {
     const { onCancel } = setup();
-    fireEvent.mouseDown(textarea());
+    fireEvent.mouseDown(box());
     fireEvent.click(backdrop());
     expect(onCancel).not.toHaveBeenCalled();
   });
 
-  it("re-seeds from the saved value each time it opens", () => {
+  it("re-seeds from the saved value each time it opens", async () => {
     const { rerender, props } = setup();
-    fireEvent.change(textarea(), { target: { value: "Abandoned draft" } });
+    await write("Abandoned draft");
     rerender(<DescriptionDialog {...props} open={false} />);
     rerender(<DescriptionDialog {...props} open />);
-    expect(textarea().value).toBe("Saved text");
+    expect(text()).toBe("Saved text");
   });
 
   it("shows the busy label and blocks Done while saving", () => {
@@ -115,13 +120,27 @@ describe("DescriptionDialog", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("stacks the image tools above the buttons on a phone, one row from 640px up", () => {
+  it("keeps the counter on one line beside the buttons", () => {
     setup();
-    const row = screen.getByRole("button", { name: "Cancel" }).parentElement!.parentElement!;
-    expect(row.className).toContain("flex-col");
-    expect(row.className).toContain("sm:flex-row");
-    // Nothing in the tools group may wrap: a wrapped "268 / 2000" is what clipped Done.
+    // A wrapped "268 / 2000" is what once clipped Done on a phone.
     expect(screen.getByText("10 / 2000").className).toContain("whitespace-nowrap");
+    expect(screen.getByRole("button", { name: "Done" }).className).toContain("whitespace-nowrap");
+  });
+
+  it("on a phone, a link's own buttons take the place of the window's", async () => {
+    const real = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ matches: q.includes("639px"), media: q, addEventListener() {}, removeEventListener() {} })) as any;
+    const { onCancel } = setup();
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Link" })); });
+    expect(screen.queryByRole("button", { name: "Done" })).toBeNull();
+    const [words, address] = within(screen.getByRole("group", { name: "Add link" })).getAllByRole("textbox");
+    fireEvent.change(words, { target: { value: "site" } });
+    fireEvent.change(address, { target: { value: "https://a.test" } });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Add link" })); });
+    expect(text()).toBe("Saved textsite");
+    expect(screen.getByRole("button", { name: "Done" })).toBeTruthy();
+    expect(onCancel).not.toHaveBeenCalled();
+    window.matchMedia = real;
   });
 });
 
@@ -145,26 +164,26 @@ describe("DescriptionDialog: the crop step", () => {
 
   it("swaps this same window to the crop, with no second window, and keeps the draft", async () => {
     withUploads(vi.fn(async () => "https://x.test/a.png"));
-    fireEvent.change(textarea(), { target: { value: "Lunch with notes" } });
+    await write("Lunch with notes");
     await choose();
     // One window, now titled for the crop; the writing step is hidden but still mounted.
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
     expect(screen.getByRole("heading", { name: "Crop image" })).toBeTruthy();
     expect(screen.getByTestId("cropper")).toBeTruthy();
-    expect(textarea().value).toBe("Lunch with notes");
-    expect(textarea().closest(".hidden")).not.toBeNull();
+    expect(text()).toBe("Lunch with notes");
+    expect(box().closest(".hidden")).not.toBeNull();
   });
 
   it("Cancel goes back to writing and keeps the draft; the dialog itself stays open", async () => {
     const { onCancel } = withUploads(vi.fn(async () => "https://x.test/a.png"));
-    fireEvent.change(textarea(), { target: { value: "Keep me" } });
+    await write("Keep me");
     await choose();
     // The hidden writing step still has its own Cancel in the DOM; the crop step's comes first.
     fireEvent.click(within(screen.getByRole("dialog")).getAllByRole("button", { name: "Cancel" })[0]);
     expect(screen.queryByTestId("cropper")).toBeNull();
     expect(screen.getByRole("heading", { name: "Description" })).toBeTruthy();
-    expect(textarea().value).toBe("Keep me");
-    expect(textarea().closest(".hidden")).toBeNull();
+    expect(text()).toBe("Keep me");
+    expect(box().closest(".hidden")).toBeNull();
     expect(onCancel).not.toHaveBeenCalled();
   });
 
@@ -201,7 +220,24 @@ describe("DescriptionDialog: the crop step", () => {
     await act(async () => { finish("https://x.test/a.png"); });
     await waitFor(() => expect((screen.getByRole("button", { name: "Done" }) as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(screen.getByRole("button", { name: "Done" }));
-    expect(onDone).toHaveBeenCalledWith("Lunch\n![](https://x.test/a.png)\n");
+    expect(onDone).toHaveBeenCalledWith("Lunch\n\n![](https://x.test/a.png)");
+  });
+
+  it("with several photos, each has its turn in the same window", async () => {
+    const uploadImage = vi.fn(async (f: File) => `https://x.test/${f.name}`);
+    const { onDone } = withUploads(uploadImage);
+    const input = screen.getByRole("dialog").querySelector('input[type="file"]') as HTMLInputElement;
+    const named = (name: string) => new File([new Uint8Array([1])], name, { type: "image/png" });
+    await act(async () => { fireEvent.change(input, { target: { files: [named("1.png"), named("2.png")] } }); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Apply" })); });
+    // The second is up at once, on a crop of its own.
+    expect(screen.getByTestId("cropper")).toBeTruthy();
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Apply" })); });
+    expect(screen.queryByTestId("cropper")).toBeNull();
+    await waitFor(() => expect(uploadImage).toHaveBeenCalledTimes(2));
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Done" })); });
+    expect(onDone).toHaveBeenCalledWith("Lunch\n\n![](https://x.test/1.png)\n\n![](https://x.test/2.png)");
   });
 
   it("an animated GIF shows its notice in this window and is added as it is", async () => {
@@ -211,7 +247,6 @@ describe("DescriptionDialog: the crop step", () => {
     await choose(gif);
     expect(screen.getByRole("heading", { name: "Animated GIF" })).toBeTruthy();
     expect(screen.queryByTestId("cropper")).toBeNull();
-    // Two "Add image" buttons exist (the hidden editor's and the notice's); the notice comes first.
     await act(async () => { fireEvent.click(within(screen.getByRole("dialog")).getAllByRole("button", { name: "Add image" })[0]); });
     await waitFor(() => expect(uploadImage).toHaveBeenCalledWith(gif));
   });

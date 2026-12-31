@@ -439,10 +439,10 @@ export { MANAGEMENT_UI_MESSAGES_EN, flattenMessageKeys } from "./i18n/messages.e
 export { safeLocale, useLocale, useMoney, useNumber, currentLocale } from "./i18n/locale";
 
 // ─── Description editor (T-321) ─────────────────────────────
-// The one markdown editor for event / product / course descriptions, with
-// @mentions and images when the host mounts RichTextServicesProvider, plus the
+// The one editor for event / product / course descriptions: written as it will
+// look, stored as markdown, with @mentions and photos when the host mounts RichTextServicesProvider, plus the
 // text conventions a renderer needs to show them.
-export { MarkdownEditor, renderEditorOverlay } from "./editor/MarkdownEditor";
+export { MarkdownEditor, preloadDescriptionEditor } from "./editor/MarkdownEditor";
 export type { MarkdownEditorProps } from "./editor/MarkdownEditor";
 export { DescriptionDialog } from "./editor/DescriptionDialog";
 export type { DescriptionDialogProps } from "./editor/DescriptionDialog";
@@ -469,8 +469,6 @@ export {
   IMAGE_PATTERN,
   mentionQueryAt,
   mentionToken,
-  insertMention,
-  insertImage,
   mentionHref,
   mentionUrlTransform,
   richTextToPlain,

@@ -1,8 +1,8 @@
 /**
  * Mentions and images in a markdown description (T-321), as plain text.
  *
- * The description editor's value IS its markdown source, so both features are
- * text conventions rather than editor state:
+ * What is stored is markdown, so both features are text conventions (the
+ * editor shows them as a name and a picture, see rich/markdown.ts):
  *
  *   - a mention is `@[Label](user:<id>)`, the format the feed already stores.
  *     It carries the immutable user id, so the link survives a handle change
@@ -10,7 +10,7 @@
  *     only display text, snapshotted when the mention was written.
  *   - an image is ordinary markdown, `![](https://...)`, on its own line.
  *
- * Pure functions only, so the editor and its tests share one definition.
+ * Pure functions only, shared by the editor, the feed and what renders them.
  */
 
 /** One mention in stored text. Global: use with matchAll / replace. */
@@ -54,126 +54,6 @@ export function mentionLabel(person: MentionPerson): string {
 /** The stored token for a person. */
 export function mentionToken(person: MentionPerson): string {
   return `@[${mentionLabel(person)}](user:${person.id})`;
-}
-
-/**
- * Replace the half-typed `@query` (from `start` to `caret`) with the person's
- * token plus a space, and say where the caret goes next.
- */
-export function insertMention(
-  text: string, start: number, caret: number, person: MentionPerson,
-): { text: string; caret: number } {
-  const token = `${mentionToken(person)} `;
-  return { text: text.slice(0, start) + token + text.slice(caret), caret: start + token.length };
-}
-
-/**
- * Stored markdown → what the editor SHOWS: every mention token becomes plain
- * `@Label`, and the label → id pairs come back so the edit can be turned into
- * stored markdown again.
- *
- * The editor used to show the token itself, so tagging someone put
- * `(user:bb05b515-...)` in front of the host while they wrote. The id is
- * storage, not prose.
- */
-export function mentionsToDisplay(markdown: string): { display: string; labels: Map<string, string> } {
-  const labels = new Map<string, string>();
-  const display = markdown.replace(MENTION_PATTERN, (_, label: string, id: string) => {
-    labels.set(label, id);
-    return `@${label}`;
-  });
-  return { display, labels };
-}
-
-function escapeRegExp(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-/**
- * What the editor shows → stored markdown: every `@Label` whose label is a
- * known mention becomes its token again. Longest labels first, so "Ana Costa"
- * wins over "Ana". A label edited by even one character no longer matches, so
- * that mention simply turns back into plain text, which is what deleting into
- * it should do.
- *
- * `mentionsToDisplay(displayToMentions(d, labels).display)` is `d` itself, so a
- * controlled textarea keeps its caret across the round trip.
- */
-export function displayToMentions(display: string, labels: Map<string, string>): string {
-  const pattern = displayMentionPattern([...labels.keys()]);
-  if (!pattern) return display;
-  return display.replace(pattern, (_, lead: string, label: string) => `${lead}@[${label}](user:${labels.get(label)})`);
-}
-
-/**
- * Matches a shown `@Label` for any of `labels`: group 1 is the character
- * before the `@` (start of text, or anything that is not part of a word or an
- * email), group 2 the label. Null when there are no labels.
- */
-export function displayMentionPattern(labels: string[]): RegExp | null {
-  if (labels.length === 0) return null;
-  const names = [...labels].sort((a, b) => b.length - a.length).map(escapeRegExp);
-  return new RegExp(`(^|[^\\p{L}\\p{N}_@])@(${names.join("|")})(?![\\p{L}\\p{N}_])`, "gu");
-}
-
-/**
- * Insert an image at the caret, on a line of its own (markdown renders an
- * image mid-sentence inline, which is never what a host adding a photo wants).
- */
-export function insertImage(text: string, caret: number, url: string): { text: string; caret: number } {
-  const before = text.slice(0, caret);
-  const after = text.slice(caret);
-  const lead = before.length === 0 || before.endsWith("\n") ? "" : "\n";
-  const trail = after.startsWith("\n") ? "" : "\n";
-  const block = `${lead}![](${url})${trail}`;
-  return { text: before + block + after, caret: before.length + block.length };
-}
-
-/**
- * Stored markdown → what the editor SHOWS for images: each `![alt](url)`
- * becomes a short numbered placeholder, `[Image 1]`, `[Image 2]` (the word
- * comes from `label`, so it is translated). The long storage URL was the only
- * thing a host saw of a picture while writing.
- *
- * Numbers follow the order the images appear in, so they match the thumbnail
- * strip under the editor. `tokens` maps each placeholder back to its URL.
- */
-export function imagesToDisplay(
-  markdown: string,
-  label: (n: number) => string,
-): { display: string; tokens: Map<string, string>; urls: string[] } {
-  const tokens = new Map<string, string>();
-  const urls: string[] = [];
-  const display = markdown.replace(IMAGE_PATTERN, (_m, _alt: string, url: string) => {
-    urls.push(url);
-    const token = `[${label(urls.length)}]`;
-    tokens.set(token, url);
-    return token;
-  });
-  return { display, tokens, urls };
-}
-
-/**
- * The reverse: every placeholder still in the shown text becomes its stored
- * image again. A placeholder edited by even one character no longer matches
- * and stays plain text, so the image is gone, which is what deleting into it
- * should do.
- */
-export function displayToImages(display: string, tokens: Map<string, string>): string {
-  if (tokens.size === 0) return display;
-  const names = [...tokens.keys()].sort((a, b) => b.length - a.length).map(escapeRegExp);
-  return display.replace(new RegExp(names.join("|"), "g"), (token) => `![](${tokens.get(token)})`);
-}
-
-/** The text without its `n`-th image (0-based) or the line break that held it. */
-export function removeImageAt(markdown: string, index: number): string {
-  let i = -1;
-  return markdown.replace(/(^|\n)!\[[^\]\n]*\]\((https:\/\/[^\s)]+)\)(?=\n|$)\n?|!\[[^\]\n]*\]\((https:\/\/[^\s)]+)\)/g, (m, lead: string | undefined) => {
-    i += 1;
-    if (i !== index) return m;
-    // A whole image line goes with its newline; keep the line break before it.
-    return lead ?? "";
-  });
 }
 
 /*
