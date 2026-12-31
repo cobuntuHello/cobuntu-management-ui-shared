@@ -28,8 +28,19 @@ export const MANAGE_DEPTH_CSS = `
 .mg-depth [class*="-hd-badge"]{background:var(--mg-well)!important;border:var(--mg-hair)!important;box-shadow:0 1px 0 var(--mg-shine,rgba(255,255,255,.9)) inset,0 1px 2px rgba(24,24,27,.08),0 8px 18px -8px rgba(24,24,27,.22)!important;color:var(--mg-ink2,#3f3f46)!important}
 .mg-depth [class*="-hd-card"]{background:var(--mg-surf)!important;border:var(--mg-hair)!important;box-shadow:var(--mg-raised)!important}
 .mg-depth [class*="-hd-btn"],.mg-depth [class*="-qa-tile"]{background:var(--mg-surf)!important;border:var(--mg-hair)!important;box-shadow:var(--mg-raised)!important;transition:box-shadow .15s,transform .15s}
-.mg-depth [class*="-hd-btn"]:hover,.mg-depth [class*="-qa-tile"]:hover{box-shadow:var(--mg-raised-h)!important;transform:translateY(-1px)}
-.mg-depth [class*="-qa-ico"],.mg-depth [class*="-hd-ico"],.mg-depth [class*="-hd-wash"]{background:var(--mg-well)!important;color:var(--mg-ink2,#52525b)!important;box-shadow:0 1px 0 var(--mg-shine,rgba(255,255,255,.9)) inset,0 1px 2px rgba(24,24,27,.08)!important}
+/* An action that is off stays put: lifting under the mouse says it can be pressed. */
+.mg-depth [class*="-hd-btn"]:hover,.mg-depth [class*="-qa-tile"]:not(:disabled):not([aria-disabled="true"]):hover{box-shadow:var(--mg-raised-h)!important;transform:translateY(-1px)}
+/* The quick actions slide sideways, and a sliding row cuts off whatever leaves its box, shadows included.
+   So the row gets room for the hover shadow (22px below, 12px at the sides) and gives the same room back
+   as negative margin: nothing around it moves. flow-root keeps that margin inside the wrapper, whose own
+   box (the arrows are placed on it) stays the size it was. The fade grows by the same side room. */
+.mg-depth [class*="-qa-wrap"]{display:flow-root;--qa-fade:64px}
+.mg-depth [class*="-qa-wrap"]>nav{padding:6px 14px 24px;margin:-4px -14px -16px;scroll-padding:0 14px}
+/* Only a real well is painted, one with a size and a radius of its own. The quick actions' glyph (-qa-ico)
+   is a bare 18px slot: painted, it became a grey square stuck to the icon. It only takes a solid ink (a
+   see-through one darkens where the strokes cross), and Delete keeps its red. */
+.mg-depth [class*="-qa-tile"]:not([class*="-qa-del"]) [class*="-qa-ico"]{color:var(--mg-ink2,#52525b)}
+.mg-depth [class*="-hd-wash"]{background:var(--mg-well)!important;color:var(--mg-ink2,#52525b)!important;box-shadow:0 1px 0 var(--mg-shine,rgba(255,255,255,.9)) inset,0 1px 2px rgba(24,24,27,.08)!important}
 /* Access strip */
 .mg-depth .cbtm-ag{background:var(--mg-surf)!important;border:var(--mg-hair)!important;box-shadow:var(--mg-raised)!important;border-radius:14px}
 /* Pricing tiles, variant rows */
@@ -47,7 +58,7 @@ export const MANAGE_DEPTH_CSS = `
 .mg-depth button[class*="bg-black/[.04]"]:hover,.mg-depth button[class*="bg-zinc-100"]:hover{box-shadow:var(--mg-raised-h)!important}
 /* Dashed empty boxes: sunk */
 .mg-depth [class*="border-dashed"]{background:var(--mg-wash,linear-gradient(180deg,#fcfcfc,#f8f8f9))!important;box-shadow:inset 0 1px 3px rgba(24,24,27,.05)!important}
-@media (prefers-reduced-motion:reduce){.mg-depth [class*="-hd-btn"],.mg-depth [class*="-qa-tile"]{transition:none}.mg-depth [class*="-hd-btn"]:hover,.mg-depth [class*="-qa-tile"]:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){.mg-depth [class*="-hd-btn"],.mg-depth [class*="-qa-tile"]{transition:none}.mg-depth [class*="-hd-btn"]:hover,.mg-depth [class*="-qa-tile"]:not(:disabled):not([aria-disabled="true"]):hover{transform:none}}
 
 /* Icon wells carry an inline brand-tinted colour: neutral, embossed */
 .mg-depth span[aria-hidden="true"][style*="color-mix"]:not([style*="--mg-"]){background:var(--mg-well)!important;color:var(--mg-ink2,#52525b)!important;box-shadow:0 1px 0 var(--mg-shine,rgba(255,255,255,.9)) inset,0 1px 2px rgba(24,24,27,.08)!important}
