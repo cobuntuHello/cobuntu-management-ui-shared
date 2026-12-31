@@ -50,4 +50,62 @@ describe("manage depth skin", () => {
     expect(fields.length).toBe(3);
     for (const f of fields) expect(f).toContain(":not(.bg-transparent)");
   });
+
+  // The quick actions (Share, Settings, Delete) are drawn by the events and products packages; this
+  // skin repaints them on all three Manage pages.
+  describe("quick actions", () => {
+    const css = MANAGE_DEPTH_CSS.replace(/\/\*[\s\S]*?\*\//g, "");
+    const ruleFor = (selector: string) => css.split("}").find((r) => r.split("{")[0]!.trim() === selector)?.split("{")[1] ?? "";
+    const px = (value: string) => value.trim().split(/\s+/).map((v) => parseFloat(v));
+
+    /** How far an outer shadow reaches past its box on each side. */
+    function reach(shadow: string) {
+      const out = { top: 0, side: 0, bottom: 0 };
+      for (const layer of splitSelectors(shadow)) {
+        if (layer.includes("inset")) continue;
+        const [, y, blur, spread = 0] = layer.replace(/rgba\([^)]*\)/, "").trim().split(/\s+/).map((v) => parseFloat(v));
+        out.top = Math.max(out.top, blur! + spread - y!);
+        out.side = Math.max(out.side, blur! + spread);
+        out.bottom = Math.max(out.bottom, blur! + spread + y!);
+      }
+      return out;
+    }
+
+    // The icon slot is 18px with no radius: a ground on it is a grey square stuck to the icon.
+    it("paints no ground behind the icons", () => {
+      const painted = css.split("}").filter((r) => /-(qa|hd)-ico/.test(r.split("{")[0]!) && /background|box-shadow/.test(r.split("{")[1] ?? ""));
+      expect(painted).toEqual([]);
+    });
+
+    it("leaves Delete's icon red, like its label", () => {
+      const inked = css.split("}").map((r) => r.split("{")[0]!.trim()).filter((sel) => /-qa-ico/.test(sel));
+      expect(inked).toHaveLength(1);
+      expect(inked[0]).toContain(':not([class*="-qa-del"])');
+    });
+
+    // The row scrolls sideways, so it cuts off anything outside its padding.
+    it("leaves the row enough room for the whole hover shadow", () => {
+      const hover = css.match(/--mg-raised-h:([^;}]*(?:\([^)]*\)[^;}]*)*)/)![1]!;
+      const need = reach(hover);
+      expect(need.bottom).toBeGreaterThan(8);
+      const [top, side, bottom] = px(ruleFor('.mg-depth [class*="-qa-wrap"]>nav').match(/padding:([^;]+)/)![1]!);
+      expect(bottom!).toBeGreaterThanOrEqual(need.bottom);
+      expect(side!).toBeGreaterThanOrEqual(need.side);
+      // The tile also lifts by 1px.
+      expect(top!).toBeGreaterThanOrEqual(need.top + 1);
+    });
+
+    // The packages draw the row with 2px above and 8px below; what is added must be given back.
+    it("gives the added room back, so nothing around the row moves", () => {
+      const rule = ruleFor('.mg-depth [class*="-qa-wrap"]>nav');
+      const [top, side, bottom] = px(rule.match(/padding:([^;]+)/)![1]!);
+      expect(px(rule.match(/margin:([^;]+)/)![1]!)).toEqual([2 - top!, -side!, 8 - bottom!]);
+    });
+
+    it("does not lift an action that is off", () => {
+      const lifts = css.split("}").map((r) => r.split("{")[0]!).filter((sel) => /-qa-tile[^,]*:hover/.test(sel));
+      expect(lifts.length).toBeGreaterThan(0);
+      for (const sel of lifts) expect(sel).toContain(':not(:disabled):not([aria-disabled="true"]):hover');
+    });
+  });
 });
