@@ -839,7 +839,7 @@ export function OverviewSection({ say, kind, item, m, listingPrice, owner, cover
     const valueLines: Array<{ value?: number }> = Array.isArray(item?.valueLines) ? item.valueLines : [];
     const valueTotal = valueLines.reduce((s, l) => s + (Number(l?.value) || 0), 0);
     const when = kind === "event" && item?.startDate
-        ? `${new Date(item.startDate).toLocaleDateString("en-GB", { weekday: "short", ...(tz ? { timeZone: tz } : {}) })} ${shortDate(item.startDate, tz)}, ${clockOf(item.startDate, tz)}${item?.endDate ? ` to ${clockOf(item.endDate, tz)}` : ""}`
+        ? `${new Date(item.startDate).toLocaleDateString("en-GB", { weekday: "short", ...(tz ? { timeZone: tz } : {}) })} ${shortDate(item.startDate, tz)}, ${item?.timeToBeAnnounced ? say("mbTimeTba") : `${clockOf(item.startDate, tz)}${item?.endDate ? ` to ${clockOf(item.endDate, tz)}` : ""}`}`
         : "";
     const paras = paragraphsOf(item?.description);
     const shownFacts = facts.map((g) => ({ ...g, rows: g.rows.filter(([, v]) => v && (!Array.isArray(v) || v.length)) })).filter((g) => g.rows.length);
