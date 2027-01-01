@@ -364,7 +364,7 @@ export function RichEditor({
           <PhotoToolsContext.Provider value={photoTools}>
             <EditorContent
               editor={editor}
-              className={`flex w-full flex-1 flex-col [&>.${TEXT_CLASS}]:flex-1 ${fill ? "" : "mx-auto max-w-[680px]"}`}
+              className={`flex w-full flex-1 flex-col ${fill ? "" : "mx-auto max-w-[680px]"}`}
               style={fill ? undefined : { minHeight: Math.min(minRows, showBox ? 3 : 6) * 24 }}
             />
           </PhotoToolsContext.Provider>
