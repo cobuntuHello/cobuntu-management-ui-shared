@@ -49,7 +49,7 @@ export function EmojiPanel({ locale, text, onPick, onClose }: { locale: string; 
         const name = names?.get(emoji)?.name;
         return (
           <button key={emoji} type="button" data-emoji="" tabIndex={-1} aria-label={name ?? emoji} title={name} onClick={() => pick(emoji)}
-            className="grid h-[38px] cursor-pointer place-items-center rounded-lg text-[22px] leading-none hover:bg-[#F4F4F5] focus:bg-[#E9E9EC] focus:outline-none">
+            className="grid h-[38px] cursor-pointer place-items-center rounded-lg text-[22px] leading-none hover:bg-[color:var(--mg-well-flat,#F4F4F5)] focus:bg-[color:var(--mg-track,#E9E9EC)] focus:outline-none">
             {emoji}
           </button>
         );
@@ -66,11 +66,11 @@ export function EmojiPanel({ locale, text, onPick, onClose }: { locale: string; 
 
   return (
     <div ref={root} onKeyDown={onKeyDown}>
-      <label className="flex h-10 items-center gap-2 rounded-[10px] border border-[#D4D4D8] px-3 focus-within:border-[#18181B]">
+      <label className="flex h-10 items-center gap-2 rounded-[10px] border border-[color:var(--mg-track,#D4D4D8)] px-3 focus-within:border-[color:var(--mg-ink,#18181B)]">
         <Search className="h-4 w-4 shrink-0" style={{ color: FAINT_INK }} aria-hidden />
         <input ref={input} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={text.search} aria-label={text.search}
           autoComplete="off" spellCheck={false}
-          className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[14px] outline-none placeholder:text-[#A1A1AA]" style={{ color: INK }} />
+          className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[14px] outline-none placeholder:text-[color:var(--mg-ink3,#A1A1AA)]" style={{ color: INK }} />
       </label>
       <div className="-mx-1.5 max-h-[264px] overflow-y-auto overscroll-contain px-1.5">
         {found ? (

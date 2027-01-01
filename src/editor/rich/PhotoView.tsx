@@ -4,7 +4,7 @@ import { createContext, useContext } from "react";
 import { NodeViewWrapper, ReactNodeViewRenderer, type NodeViewProps } from "@tiptap/react";
 import { RefreshCw, Trash2 } from "lucide-react";
 import { DescriptionImage } from "./schema";
-import { BRAND_INK, INK, LINE, SOFT_INK } from "./styles";
+import { BRAND_INK, INK, LINE, PAPER, SOFT_INK } from "./styles";
 
 export interface PhotoTools {
   phone: boolean;
@@ -23,7 +23,7 @@ function PhotoView({ node, selected, editor, getPos, deleteNode }: NodeViewProps
   const uploading = !!uploadId;
   const phone = !!tools?.phone;
   const active = selected && !uploading && !tools?.disabled;
-  const button = "inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap px-3 text-[13px] font-medium first:rounded-l-[10px] last:rounded-r-[10px] hover:bg-zinc-100";
+  const button = "inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap px-3 text-[13px] font-medium first:rounded-l-[10px] last:rounded-r-[10px] hover:bg-[color:var(--mg-well-flat,#F4F4F5)]";
   const height = { height: phone ? 44 : 36, color: INK };
   const here = () => { const pos = getPos(); return typeof pos === "number" ? pos : null; };
 
@@ -33,11 +33,11 @@ function PhotoView({ node, selected, editor, getPos, deleteNode }: NodeViewProps
       data-selected={active || undefined}
       className="relative my-3.5 w-fit max-w-full overflow-hidden rounded-xl"
       style={{
-        background: "#EDEFF2",
+        background: "var(--mg-well-flat,#EDEFF2)",
         // A small photo still has room for what is shown over it.
         minHeight: active || uploading ? 64 : 24,
         minWidth: active || uploading ? "min(100%, 250px)" : undefined,
-        boxShadow: active ? `0 0 0 2px #fff, 0 0 0 4px ${BRAND_INK}` : undefined,
+        boxShadow: active ? `0 0 0 2px ${PAPER}, 0 0 0 4px ${BRAND_INK}` : undefined,
       }}
     >
       <img
@@ -51,12 +51,12 @@ function PhotoView({ node, selected, editor, getPos, deleteNode }: NodeViewProps
       />
       {uploading && (
         <span role="status" className="absolute inset-0 flex items-center justify-center gap-2.5 text-[13px] font-medium" style={{ color: INK }}>
-          <span className="cobuntu-photo-spin h-5 w-5 rounded-full border-[2.5px] border-black/20" style={{ borderTopColor: INK }} />
+          <span className="cobuntu-photo-spin h-5 w-5 rounded-full border-[2.5px] " style={{ borderColor: `color-mix(in srgb, ${INK} 20%, transparent)`, borderTopColor: INK }} />
           {tools?.text.uploading}
         </span>
       )}
       {active && tools && (
-        <span contentEditable={false} className="absolute right-2.5 top-2.5 inline-flex items-center rounded-[10px] bg-[#fff] shadow-[0_2px_10px_rgba(0,0,0,0.18)]">
+        <span contentEditable={false} className="absolute right-2.5 top-2.5 inline-flex items-center rounded-[10px] bg-[color:var(--mg-paper,#fff)] shadow-[0_2px_10px_rgba(0,0,0,0.18)]">
           {tools.replace && (
             <>
               <button type="button" className={button} style={height} onMouseDown={(e) => e.preventDefault()}

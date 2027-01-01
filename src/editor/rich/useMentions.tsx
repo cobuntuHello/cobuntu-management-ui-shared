@@ -122,7 +122,7 @@ export function useMentions({ editor, search, frame, bottomGap, text }: {
       ref={list}
       role="listbox"
       aria-label={text.label}
-      className="absolute z-30 overflow-hidden rounded-xl border bg-[#fff] py-1 shadow-[0_12px_36px_rgba(0,0,0,0.18)]"
+      className="absolute z-30 overflow-hidden rounded-xl border bg-[color:var(--mg-paper,#fff)] py-1 shadow-[0_12px_36px_rgba(0,0,0,0.18)]"
       style={{ borderColor: LINE, width: WIDTH, maxWidth: "calc(100% - 16px)", visibility: place ? undefined : "hidden", ...place }}
     >
       {people.length === 0 ? (
@@ -135,11 +135,11 @@ export function useMentions({ editor, search, frame, bottomGap, text }: {
             // On press, not on click: a click takes the focus first, and that closes the list.
             onMouseDown={(e) => { e.preventDefault(); pick(p); }}
             onMouseEnter={() => setActive(i)}
-            className={`flex min-h-11 w-full cursor-pointer items-center gap-2.5 px-3 text-left text-[13.5px] sm:min-h-9 ${i === active ? "bg-[#F4F4F5]" : ""}`}
+            className={`flex min-h-11 w-full cursor-pointer items-center gap-2.5 px-3 text-left text-[13.5px] sm:min-h-9 ${i === active ? "bg-[color:var(--mg-well-flat,#F4F4F5)]" : ""}`}
           >
             {p.profileImage
               ? <img src={p.profileImage} alt="" className="h-6 w-6 shrink-0 rounded-full object-cover" />
-              : <span className="h-6 w-6 shrink-0 rounded-full bg-[#E4E4E7]" />}
+              : <span className="h-6 w-6 shrink-0 rounded-full bg-[color:var(--mg-track,#E4E4E7)]" />}
             <span className="min-w-0 truncate" style={{ color: INK }}>{p.name || p.usertag}</span>
             {p.usertag && <span className="min-w-0 truncate" style={{ color: FAINT_INK }}>@{p.usertag}</span>}
           </button>

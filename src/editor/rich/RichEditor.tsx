@@ -37,7 +37,7 @@ import { pastedHtml, pastedText } from "./paste";
 import { ACCEPTED_PHOTOS, imageFiles, usePhotos, type Uploads } from "./photos";
 import { PhotoToolsContext, type PhotoTools } from "./PhotoView";
 import { descriptionExtensions } from "./schema";
-import { LINE, INK, MUTED_INK, RICH_TEXT_CSS, SOFT_INK, TEXT_CLASS } from "./styles";
+import { FAINT_INK, LINE, INK, MUTED_INK, RICH_TEXT_CSS, SOFT_INK, TEXT_CLASS } from "./styles";
 import { Toolbar, type Panel } from "./Toolbar";
 import { useMentions } from "./useMentions";
 
@@ -337,11 +337,11 @@ export function RichEditor({
         ref={frame}
         // A stable hook for partner stylesheets: the frame is what reads as the field.
         data-editor-frame=""
-        className={`relative flex flex-col rounded-xl border bg-[#fff] transition-[border-color,box-shadow] duration-150 ${fill ? "min-h-[120px] flex-1" : ""} ${disabled ? "opacity-60" : ""}`}
+        className={`relative flex flex-col rounded-xl border bg-[color:var(--mg-paper,#fff)] transition-[border-color,box-shadow] duration-150 ${fill ? "min-h-[120px] flex-1" : ""} ${disabled ? "opacity-60" : ""}`}
         style={{
           color: INK,
-          borderColor: writing && !disabled ? "#A1A1AA" : LINE,
-          boxShadow: writing && !disabled ? "0 0 0 4px rgba(24,24,27,0.05)" : undefined,
+          borderColor: writing && !disabled ? FAINT_INK : LINE,
+          boxShadow: writing && !disabled ? `0 0 0 4px color-mix(in srgb, ${INK} 5%, transparent)` : undefined,
         }}
         onDragOver={(e) => { if (canPhoto && e.dataTransfer.types.includes("Files")) e.preventDefault(); }}
         onDrop={(e) => {
@@ -374,7 +374,7 @@ export function RichEditor({
             type="button"
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => choosePhotos()}
-            className={`flex shrink-0 cursor-pointer items-center justify-center gap-3.5 rounded-xl border-[1.5px] border-dashed border-[#D4D4D8] bg-[#FAFAFA] px-4 text-left hover:border-[#A1A1AA] hover:bg-[#F4F4F5] ${phone ? "mx-3 mb-3 py-[18px]" : fill ? "mx-4 mb-4 py-5" : "mx-auto mb-5 w-[680px] max-w-[calc(100%-32px)] py-5"}`}
+            className={`flex shrink-0 cursor-pointer items-center justify-center gap-3.5 rounded-xl border-[1.5px] border-dashed border-[color:var(--mg-track,#D4D4D8)] bg-[color:var(--mg-wash,#FAFAFA)] px-4 text-left hover:border-[color:var(--mg-ink3,#A1A1AA)] hover:bg-[color:var(--mg-well-flat,#F4F4F5)] ${phone ? "mx-3 mb-3 py-[18px]" : fill ? "mx-4 mb-4 py-5" : "mx-auto mb-5 w-[680px] max-w-[calc(100%-32px)] py-5"}`}
           >
             <ImageIcon className="h-[26px] w-[26px] shrink-0" strokeWidth={1.6} style={{ color: SOFT_INK }} aria-hidden />
             <span className="min-w-0">
@@ -392,7 +392,7 @@ export function RichEditor({
           ref={pinned}
           data-editor-pinned=""
           onBlur={onLeave}
-          className="fixed inset-x-0 bg-[#fff] shadow-[0_-4px_14px_rgba(0,0,0,0.06)]"
+          className="fixed inset-x-0 bg-[color:var(--mg-paper,#fff)] shadow-[0_-4px_14px_rgba(0,0,0,0.06)]"
           style={{ bottom: keyboard, zIndex: LAYERS.popoverInModal }}
         >
           {tools}

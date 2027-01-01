@@ -80,7 +80,7 @@ export function Toolbar({ phone, state, text, panel, setPanel, run, onAddPhotos,
       data-opens={opens}
       onMouseDown={keepFocus}
       onClick={onClick}
-      className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[9px] text-[13px] font-medium leading-none ${phone ? "h-11 px-[11px]" : "h-9 px-2.5"} ${on || (opens && panel === opens) ? "bg-[#E9E9EC]" : "hover:bg-[#F4F4F5]"}`}
+      className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[9px] text-[13px] font-medium leading-none ${phone ? "h-11 px-[11px]" : "h-9 px-2.5"} ${on || (opens && panel === opens) ? "bg-[color:var(--mg-track,#E9E9EC)]" : "hover:bg-[color:var(--mg-well-flat,#F4F4F5)]"}`}
       style={{ color: INK }}
     >
       <Icon className="h-4 w-4" style={{ color: on ? INK : SOFT_INK }} aria-hidden />
@@ -94,7 +94,7 @@ export function Toolbar({ phone, state, text, panel, setPanel, run, onAddPhotos,
       type="button"
       onMouseDown={keepFocus}
       onClick={onAddPhotos}
-      className={`inline-flex shrink-0 cursor-pointer items-center gap-[7px] whitespace-nowrap rounded-[10px] border-[1.5px] bg-[#fff] text-[13px] font-semibold leading-none hover:bg-[#FAFAFA] ${phone ? "mr-1 h-11 px-3.5" : "ml-auto h-9 px-[13px]"}`}
+      className={`inline-flex shrink-0 cursor-pointer items-center gap-[7px] whitespace-nowrap rounded-[10px] border-[1.5px] bg-[color:var(--mg-paper,#fff)] text-[13px] font-semibold leading-none hover:bg-[color:var(--mg-well-flat,#FAFAFA)] ${phone ? "mr-1 h-11 px-3.5" : "ml-auto h-9 px-[13px]"}`}
       style={{ borderColor: BRAND_INK, color: BRAND_INK }}
     >
       <ImageIcon className="h-[17px] w-[17px]" aria-hidden />
@@ -121,7 +121,7 @@ export function Toolbar({ phone, state, text, panel, setPanel, run, onAddPhotos,
       aria-checked={on}
       onMouseDown={keepFocus}
       onClick={() => { onClick(); setPanel(null); }}
-      className={`flex w-full cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-lg px-2.5 text-left text-[13px] font-medium hover:bg-[#F4F4F5] ${phone ? "h-11" : "h-9"}`}
+      className={`flex w-full cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-lg px-2.5 text-left text-[13px] font-medium hover:bg-[color:var(--mg-well-flat,#F4F4F5)] ${phone ? "h-11" : "h-9"}`}
       style={{ color: INK }}
     >
       <Icon className="h-4 w-4 shrink-0" style={{ color: SOFT_INK }} aria-hidden />
@@ -130,7 +130,7 @@ export function Toolbar({ phone, state, text, panel, setPanel, run, onAddPhotos,
     </button>
   );
 
-  const popover = "absolute z-20 rounded-[14px] border bg-[#fff] shadow-[0_12px_36px_rgba(0,0,0,0.18)]";
+  const popover = "absolute z-20 rounded-[14px] border bg-[color:var(--mg-paper,#fff)] shadow-[0_12px_36px_rgba(0,0,0,0.18)]";
   const place = (which: Panel): React.CSSProperties => ({
     left, width: WIDTHS[which], maxWidth: "calc(100% - 16px)", borderColor: LINE,
     ...(phone ? { bottom: "calc(100% + 6px)" } : { top: "calc(100% - 1px)" }),
@@ -139,14 +139,14 @@ export function Toolbar({ phone, state, text, panel, setPanel, run, onAddPhotos,
   return (
     <div ref={root} className="relative shrink-0" data-editor-tools="">
       {phone ? (
-        <div className="relative overflow-hidden rounded-b-[inherit] bg-[#fff]" style={{ borderTop: `1px solid ${LINE}` }}>
+        <div className="relative overflow-hidden rounded-b-[inherit] bg-[color:var(--mg-paper,#fff)]" style={{ borderTop: `1px solid ${LINE}` }}>
           <div role="toolbar" aria-label={text.tools} data-sheet-drag="off" className="cobuntu-tools flex items-center gap-0.5 overflow-x-auto overscroll-x-contain py-1.5 pl-1.5 pr-9">
             {photos}{tools}
           </div>
-          <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-9 bg-gradient-to-r from-[rgba(255,255,255,0)] to-[#fff]" />
+          <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-9 bg-gradient-to-r from-transparent to-[color:var(--mg-paper,#fff)]" />
         </div>
       ) : (
-        <div role="toolbar" aria-label={text.tools} className="flex flex-wrap items-center gap-0.5 rounded-t-[11px] bg-[#fff] px-2 py-[7px]" style={{ borderBottom: `1px solid ${LINE}` }}>
+        <div role="toolbar" aria-label={text.tools} className="flex flex-wrap items-center gap-0.5 rounded-t-[11px] bg-[color:var(--mg-paper,#fff)] px-2 py-[7px]" style={{ borderBottom: `1px solid ${LINE}` }}>
           {tools}{photos}
         </div>
       )}

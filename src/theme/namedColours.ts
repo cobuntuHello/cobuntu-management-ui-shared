@@ -34,6 +34,7 @@ export const NAMED_COLOURS = {
   "--mg-ink3": "Third text: hints",
   "--mg-on-ink": "Text on a fill of --mg-ink",
   "--mg-on-brand": "Text on a fill of the brand colour",
+  "--mg-brand-ink": "The community's colour as text or an outline on --mg-paper: a link, an outlined button",
   "--mg-paper": "A card, a window, a row",
   "--mg-wash": "A faint panel behind cards",
   "--mg-well-flat": "An icon's tile, a segmented control, a quiet button",

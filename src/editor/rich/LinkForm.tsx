@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { Editor } from "@tiptap/react";
 import { MODAL_BUTTON_PRIMARY, MODAL_BUTTON_PRIMARY_STYLE, MODAL_BUTTON_SECONDARY } from "../../ui/ModalShell";
 import { isSafeHref } from "./schema";
-import { INK } from "./styles";
+import { INK, LINE } from "./styles";
 
 export interface LinkText { text: string; address: string; add: string; save: string; remove: string; cancel: string; bad: string }
 
@@ -108,7 +108,7 @@ export function LinkForm({ phone, target, text, onSubmit, onRemove, onCancel, su
         placeholder={address ? "https://" : undefined}
         aria-invalid={address && bad ? true : undefined}
         aria-describedby={address && bad ? `${id}-bad` : undefined}
-        className="block h-11 w-full rounded-[10px] border border-[#D4D4D8] bg-[#fff] px-3 text-[16px] outline-none placeholder:text-[#A1A1AA] focus:border-[1.5px] focus:border-[#18181B] sm:text-[14px]"
+        className="block h-11 w-full rounded-[10px] border border-[color:var(--mg-track,#D4D4D8)] bg-[color:var(--mg-paper,#fff)] px-3 text-[16px] outline-none placeholder:text-[color:var(--mg-ink3,#A1A1AA)] focus:border-[1.5px] focus:border-[color:var(--mg-ink,#18181B)] sm:text-[14px]"
         style={{ color: INK }}
       />
     </div>
@@ -120,8 +120,8 @@ export function LinkForm({ phone, target, text, onSubmit, onRemove, onCancel, su
     <div
       role="group"
       aria-label={target.editing ? text.save : text.add}
-      className={phone ? "flex flex-col gap-3 bg-[#fff] p-3" : "flex flex-col gap-3"}
-      style={phone ? { borderTop: "1px solid #E4E4E7" } : undefined}
+      className={phone ? "flex flex-col gap-3 bg-[color:var(--mg-paper,#fff)] p-3" : "flex flex-col gap-3"}
+      style={phone ? { borderTop: `1px solid ${LINE}` } : undefined}
       onKeyDown={(e) => {
         // Closes this, not the window around it.
         if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); onCancel(); }
@@ -136,9 +136,9 @@ export function LinkForm({ phone, target, text, onSubmit, onRemove, onCancel, su
       {(!bare || target.editing) && (
         <div className="flex flex-wrap items-center justify-end gap-2 pt-0.5">
           {target.editing && (
-            <button type="button" onClick={onRemove} className={`${quiet} mr-auto bg-[#F1F1F2]`} style={{ color: INK }}>{text.remove}</button>
+            <button type="button" onClick={onRemove} className={`${quiet} mr-auto bg-[color:var(--mg-well-flat,#F1F1F2)]`} style={{ color: INK }}>{text.remove}</button>
           )}
-          {phone && !bare && <button type="button" onClick={onCancel} className={`${quiet} bg-[#F1F1F2]`} style={{ color: INK }}>{text.cancel}</button>}
+          {phone && !bare && <button type="button" onClick={onCancel} className={`${quiet} bg-[color:var(--mg-well-flat,#F1F1F2)]`} style={{ color: INK }}>{text.cancel}</button>}
           {!bare && (
             <button type="button" onClick={submit} className={`${MODAL_BUTTON_PRIMARY} whitespace-nowrap`} style={{ ...MODAL_BUTTON_PRIMARY_STYLE, color: "var(--brand-contrast, #fff)" }}>
               {target.editing ? text.save : text.add}

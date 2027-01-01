@@ -96,10 +96,10 @@ function PlainEditor({ value, onChange, placeholder, disabled, minRows = 6, maxL
     box.current.style.height = `${box.current.scrollHeight}px`;
   }, [text, loading, fill]);
 
-  const field = "w-full whitespace-pre-wrap rounded-xl border-0 bg-transparent p-3.5 text-[15px] leading-6 text-[#27272A] outline-none [overflow-wrap:anywhere] sm:px-5 sm:py-[18px]";
+  const field = "w-full whitespace-pre-wrap rounded-xl border-0 bg-transparent p-3.5 text-[15px] leading-6 text-[color:var(--mg-ink,#27272A)] outline-none [overflow-wrap:anywhere] sm:px-5 sm:py-[18px]";
   return (
     <div className={fill ? "flex h-full min-h-0 flex-1 flex-col gap-4" : undefined}>
-      <div data-editor-frame="" className={`relative flex flex-col overflow-hidden rounded-xl border border-[#E4E4E7] bg-[#fff] ${fill ? "min-h-[120px] flex-1" : ""}`} aria-busy={loading || undefined}>
+      <div data-editor-frame="" className={`relative flex flex-col overflow-hidden rounded-xl border border-[color:var(--mg-line,#E4E4E7)] bg-[color:var(--mg-paper,#fff)] ${fill ? "min-h-[120px] flex-1" : ""}`} aria-busy={loading || undefined}>
         {loading ? (
           <div className={`${field} ${fill ? "min-h-0 flex-1 overflow-hidden" : "mx-auto max-w-[720px]"}`} style={{ minHeight }}>{richTextToPlain(text)}</div>
         ) : (
@@ -111,7 +111,7 @@ function PlainEditor({ value, onChange, placeholder, disabled, minRows = 6, maxL
             onBlur={() => onBlur?.()}
             placeholder={placeholder || t("startWriting")}
             disabled={disabled}
-            className={`${field} resize-none placeholder:text-[#A1A1AA] ${fill ? "min-h-0 flex-1" : ""}`}
+            className={`${field} resize-none placeholder:text-[color:var(--mg-ink3,#A1A1AA)] ${fill ? "min-h-0 flex-1" : ""}`}
             style={{ minHeight }}
           />
         )}
