@@ -148,6 +148,9 @@ export function RichEditor({
   }), [label]);
 
   const editor = useEditor({
+    // This file is only ever loaded in the browser (MarkdownEditor.tsx). Unless told so, the library
+    // returns no editor on the first render inside Next.js, and everything below reads it.
+    immediatelyRender: true,
     extensions,
     content: first.content,
     editable: !disabled,
