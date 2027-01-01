@@ -7,10 +7,13 @@
  * `![](https://...)` on its own line.
  */
 import { describe, it, expect, vi, beforeAll } from "vitest";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { render, screen, fireEvent, waitFor, act, within } from "@testing-library/react";
 import { useEffect, useState } from "react";
 import { mentionQueryAt, mentionToken, mentionUrlTransform, MENTION_PATTERN } from "../editor/richText";
 import { MarkdownEditor, type MarkdownEditorProps } from "../editor/MarkdownEditor";
+import { RICH_TEXT_CSS, TEXT_CLASS } from "../editor/rich/styles";
 import { RichTextServicesProvider, ImageUploadError, type RichTextServices } from "../editor/RichTextServices";
 import { descriptionBox, descriptionEditor, descriptionText, loadDescriptionEditor, rewriteDescription, typeInDescription } from "../testing/descriptionEditor";
 
@@ -401,6 +404,21 @@ describe("photos", () => {
     await act(async () => { descriptionEditor().commands.redo(); });
     expect(value()).toContain("1.png");
     expect(screen.queryByText("Uploading")).toBeNull();
+  });
+});
+
+describe("the empty part of the field", () => {
+  it("is the text's own, so a click there writes", () => {
+    // No layout in this test, so the rule itself: without it the text is as tall as its lines.
+    expect(RICH_TEXT_CSS).toMatch(new RegExp(`\\.${TEXT_CLASS}\\{flex:1 0 auto;`));
+  });
+
+  it("no class is put together while the app runs: Tailwind reads the source and would give it no style", () => {
+    const dir = join(__dirname, "../editor");
+    const files = (readdirSync(dir, { recursive: true }) as string[]).filter((f) => f.endsWith(".tsx"));
+    expect(files.length).toBeGreaterThan(5);
+    const built = files.filter((f) => /\[[^\]\s`"']*\$\{[^}]*\}[^\]\s`"']*\]:/.test(readFileSync(join(dir, f), "utf8")));
+    expect(built).toEqual([]);
   });
 });
 

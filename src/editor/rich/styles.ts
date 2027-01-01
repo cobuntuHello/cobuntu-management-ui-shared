@@ -18,10 +18,16 @@ export const BRAND_INK = "var(--editor-brand)";
 /** One dash of `ch`: tests and pictures find the text through it. */
 export const TEXT_CLASS = "cobuntu-rich-text";
 
+/*
+ * The text fills its field (flex), so a click anywhere in the empty part puts
+ * the cursor in it. It is said here because a class name put together while the
+ * app runs (`[&>.${TEXT_CLASS}]:flex-1`) is never seen by Tailwind, which reads
+ * the source, and gets no style at all.
+ */
 export const RICH_TEXT_CSS = `
 [data-editor-frame],[data-editor-pinned]{--editor-brand:var(--mg-brand-ink,color-mix(in srgb,var(--brand-color,#18181B) 78%,#000))}
 @supports (color:oklch(from red l c h)){[data-editor-frame],[data-editor-pinned]{--editor-brand:var(--mg-brand-ink,oklch(from var(--brand-color,#18181B) min(l,0.52) c h))}}
-.${TEXT_CLASS}{outline:none;font-size:15px;line-height:24px;color:var(--mg-ink,#27272A);overflow-wrap:anywhere;caret-color:${INK};white-space:pre-wrap}
+.${TEXT_CLASS}{flex:1 0 auto;outline:none;font-size:15px;line-height:24px;color:var(--mg-ink,#27272A);overflow-wrap:anywhere;caret-color:${INK};white-space:pre-wrap}
 .${TEXT_CLASS} ::selection{background:var(--mg-track,#CFE0F5)}
 .${TEXT_CLASS} p{margin:0;min-height:24px}
 .${TEXT_CLASS} :is(h1,h2,h3,h4,h5,h6){margin:4px 0 6px;font-family:var(--heading-font,inherit);font-weight:600;font-size:19px;line-height:26px;color:${INK}}
