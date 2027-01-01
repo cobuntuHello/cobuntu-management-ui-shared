@@ -11,11 +11,12 @@
  * flight with only the latest value queued, a failure that keeps the text and
  * retries, flushing on unmount and page exit, and read-only saving nothing.
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vitest";
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { useState } from "react";
 import { MarkdownEditor } from "../editor/MarkdownEditor";
 import { AutosaveStatus } from "../editor/AutosaveStatus";
+import { descriptionBox, descriptionText, loadDescriptionEditor, rewriteDescription } from "../testing/descriptionEditor";
 import { useAutosave, AUTOSAVE_DELAY_MS, type AutosaveSaveOptions } from "../editor/useAutosave";
 
 type Save = (value: string, options: AutosaveSaveOptions) => Promise<unknown>;
@@ -35,9 +36,8 @@ function Harness({ initial = "Hello", save, enabled = true }: { initial?: string
   );
 }
 
-const textarea = () => screen.getByRole("textbox") as HTMLTextAreaElement;
 const status = () => screen.getByRole("status");
-const type = (value: string) => fireEvent.change(textarea(), { target: { value } });
+const type = (value: string) => act(() => { rewriteDescription(value); });
 const wait = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
 /** Let a settled save's promise chain run to the end. */
 const settle = () => act(async () => { for (let i = 0; i < 10; i++) await Promise.resolve(); });
@@ -49,6 +49,7 @@ function deferred() {
   return { promise, resolve, reject };
 }
 
+beforeAll(() => loadDescriptionEditor());
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); });
 
@@ -92,7 +93,7 @@ describe("blur", () => {
     const save = vi.fn<Save>().mockResolvedValue(undefined);
     render(<Harness save={save} />);
     type("Hello there");
-    fireEvent.blur(textarea());
+    fireEvent.blur(descriptionBox());
     expect(save).toHaveBeenCalledTimes(1);
     expect(save).toHaveBeenCalledWith("Hello there", { keepalive: false });
     await settle();
@@ -105,14 +106,14 @@ describe("an unchanged value is never sent", () => {
   it("not on blur, not after typing back to the saved text, not for whitespace the save trims", () => {
     const save = vi.fn<Save>().mockResolvedValue(undefined);
     render(<Harness save={save} initial="Hello" />);
-    fireEvent.blur(textarea());
+    fireEvent.blur(descriptionBox());
     type("Hello!");
     type("Hello");
     wait(2000);
-    fireEvent.blur(textarea());
+    fireEvent.blur(descriptionBox());
     type("Hello   ");
     wait(2000);
-    fireEvent.blur(textarea());
+    fireEvent.blur(descriptionBox());
     expect(save).not.toHaveBeenCalled();
     expect(status()).toBeEmptyDOMElement();
   });
@@ -142,7 +143,7 @@ describe("one request in flight", () => {
     type("A12");
     wait(AUTOSAVE_DELAY_MS);
     type("A123");
-    fireEvent.blur(textarea());
+    fireEvent.blur(descriptionBox());
     wait(AUTOSAVE_DELAY_MS);
     // Still only the first: nothing else goes out while it is in flight.
     expect(save).toHaveBeenCalledTimes(1);
@@ -181,7 +182,7 @@ describe("a failed save", () => {
     wait(AUTOSAVE_DELAY_MS);
     await settle();
     expect(status()).toHaveTextContent("Couldn't save.");
-    expect(textarea().value).toBe("Hello world");
+    expect(descriptionText()).toBe("Hello world");
 
     wait(10_000);
     expect(save).toHaveBeenCalledTimes(1);
@@ -191,7 +192,7 @@ describe("a failed save", () => {
     expect(save).toHaveBeenLastCalledWith("Hello world", { keepalive: false });
     await settle();
     expect(status()).toHaveTextContent("Saved");
-    expect(textarea().value).toBe("Hello world");
+    expect(descriptionText()).toBe("Hello world");
   });
 
   it("a synchronous throw is a failure too, not a crash", async () => {
@@ -201,7 +202,7 @@ describe("a failed save", () => {
     wait(AUTOSAVE_DELAY_MS);
     await settle();
     expect(status()).toHaveTextContent("Couldn't save.");
-    expect(textarea().value).toBe("Hello world");
+    expect(descriptionText()).toBe("Hello world");
   });
 
   it("clears once the text is back to what the server has", async () => {
@@ -268,7 +269,7 @@ describe("read-only", () => {
     expect(screen.queryByRole("status")).toBeNull();
     type("Changed");
     wait(2000);
-    fireEvent.blur(textarea());
+    fireEvent.blur(descriptionBox());
     act(() => { window.dispatchEvent(new Event("pagehide")); });
     unmount();
     expect(save).not.toHaveBeenCalled();

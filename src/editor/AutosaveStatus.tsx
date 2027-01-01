@@ -43,9 +43,15 @@ export function AutosaveStatus({ state, onRetry, savedVisibleMs = 2000 }: Autosa
       aria-live="polite"
       data-state={state}
       data-faded={state === "saved" && faded ? "true" : undefined}
-      className={`inline-flex min-w-0 items-center gap-1 text-[11px] leading-none transition-opacity duration-500 ${
+      className={`inline-flex min-w-0 items-center gap-1 text-[12px] leading-none transition-opacity duration-500 ${
         state === "saved" && faded ? "opacity-0" : "opacity-100"
-      } ${state === "error" ? "text-red-500" : "text-zinc-400"}`}
+      } ${state === "error" ? "text-red-600" : ""}`}
+      // Mixed with the page's own ink, so both read on a dark community too.
+      style={state === "error" ? undefined : {
+        color: state === "saved"
+          ? "color-mix(in srgb, #2F8F56 78%, var(--text-color, #18181b))"
+          : "color-mix(in srgb, var(--text-color, #18181b) 55%, transparent)",
+      }}
     >
       {state === "saving" && (
         <>
@@ -55,7 +61,7 @@ export function AutosaveStatus({ state, onRetry, savedVisibleMs = 2000 }: Autosa
       )}
       {state === "saved" && (
         <>
-          <Check className="h-3 w-3 shrink-0" strokeWidth={2.5} aria-hidden="true" />
+          <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} aria-hidden="true" />
           {t("saved")}
         </>
       )}
